@@ -1,0 +1,91 @@
+import { E } from '../utils/format.js';
+import { I } from '../utils/icons.js';
+import { B,iconButton } from '../components/actions.js';
+import { F,showFieldErrors } from '../components/forms.js';
+import { status,D,emptyState } from '../components/data-display.js';
+import { toast,notification } from '../components/feedback.js';
+import { showDialog } from '../components/overlays.js';
+import { employeeStore } from '../services/employee-store.js';
+export function createEmployeePage(root,onView,isActive){
+  let view='list',query='',statusFilter='active',positionFilter='all',gradeFilter='all',selected=null,notice='',draft=null,original=null;
+  const current=()=>employeeStore.find(selected),master=type=>employeeStore.masters(type);
+  const formData=e=>({name:e?.name||'',position:e?.positionId==null?'':String(e.positionId),grade:e?.gradeId==null?'':String(e.gradeId),phone:e?.phone||'',date:e?.date||'',note:e?.note||'',newPosition:'',newGrade:''});
+  const effective=d=>({...d,newPosition:d.position==='__new'?d.newPosition:'',newGrade:d.grade==='__new'?d.newGrade:''});
+  const dirty=()=>draft&&JSON.stringify(effective(draft))!==JSON.stringify(effective(original));
+  const dateLabel=v=>v?new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):'—';
+  const go=v=>{view=v;render();window.scrollTo(0,0);};
+  const shell=html=>{root.innerHTML=(notice?toast(notice):'')+html;onView(view);};
+  const resetFilters=()=>{query='';statusFilter='active';positionFilter=gradeFilter='all';};
+  function filtered(){
+    const q=query.trim().toLowerCase();
+    return employeeStore.list().filter(e=>(statusFilter==='all'||e.active===(statusFilter==='active'))&&(positionFilter==='all'||String(e.positionId)===positionFilter)&&(gradeFilter==='all'||String(e.gradeId)===gradeFilter)&&(!q||(e.name+' '+e.position+' '+e.grade).toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'id',{sensitivity:'base'})||a.id-b.id);
+  }
+  const option=(value,label,selectedValue)=>'<option value="'+E(value)+'" '+(String(value)===selectedValue?'selected':'')+'>'+E(label)+'</option>';
+  function filterSelect(type,value,label){
+    return '<div class="filter"><select id="emp-'+type+'-filter" aria-label="'+label+'">'+option('all','Semua '+label.toLowerCase(),value)+master(type).map(m=>option(m.id,m.name,value)).join('')+'</select></div>';
+  }
+  function rows(){
+    const all=employeeStore.list(),a=filtered();
+    if(!all.length)return emptyState('Belum ada pegawai.',B('emp-add',I('plus',15)+' Tambah Pegawai','primary'))+'<div class="foot">0 pegawai</div>';
+    if(!a.length)return emptyState('Tidak ada hasil.',B('emp-reset','Reset filter'))+'<div class="foot">0 pegawai</div>';
+    const action=e=>iconButton('emp-detail','eye','Detail '+E(e.name),'data-id="'+e.id+'"');
+    return '<div class="desktop-data tablewrap"><table class="employee-table"><thead><tr><th>Nama pegawai</th><th>Posisi</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+a.map(e=>'<tr><td><button class="namebutton" data-a="emp-detail" data-id="'+e.id+'">'+E(e.name)+'</button></td><td>'+E(e.position||'—')+'</td><td>'+E(e.grade||'—')+'</td><td>'+status(e)+'</td><td>'+action(e)+'</td></tr>').join('')+'</tbody></table></div><div class="mobile-data">'+a.map(e=>'<div class="compact-item compact-master"><div class="compact-identity"><div class="itemname">'+E(e.name)+'</div>'+([e.position,e.grade].some(Boolean)?'<div class="muted">'+[e.position,e.grade].filter(Boolean).map(E).join(' · ')+'</div>':'')+'</div><div class="compact-record-status">'+status(e)+'</div>'+action(e)+'</div>').join('')+'</div><div class="foot">'+a.length+' pegawai</div>';
+  }
+  function list(){
+    shell('<h1>Pegawai</h1><section class="panel"><div class="toolbar employee-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+[['active','Aktif'],['inactive','Nonaktif'],['all','Semua status']].map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+B('emp-add',I('plus',15)+' Tambah Pegawai','primary')+'</div><div id="emp-results">'+rows()+'</div></section>');
+  }
+  function masterField(type,label,key){
+    const isNew=draft[type]==='__new';
+    return '<div class="field"><label for="emp-'+type+'">'+label+'</label><select id="emp-'+type+'" name="'+type+'">'+option('','Pilih '+label.toLowerCase(),draft[type])+master(type).map(m=>option(m.id,m.name,draft[type])).join('')+option('__new','+ '+label+' baru',draft[type])+'</select><span class="field-error" data-error="'+type+'" aria-live="polite"></span><div class="field" data-emp-new="'+type+'" '+(isNew?'':'hidden')+'>'+F('Nama '+label.toLowerCase()+' *',key,draft[key],'text',isNew?'required':'disabled')+'</div></div>';
+  }
+  function form(){
+    const edit=view==='edit';
+    shell('<div class="formtop"><button class="back" data-a="emp-cancel" aria-label="Kembali">'+I('back')+'</button><h1>'+(edit?'Edit':'Tambah')+' Pegawai</h1></div><form id="employee-form" class="formpanel employee-form" novalidate><div class="fields">'+F('Nama pegawai *','name',draft.name,'text','required')+'<div class="two identity-fields">'+masterField('position','Posisi','newPosition')+masterField('grade','Jabatan','newGrade')+'</div><div class="two identity-fields">'+F('Nomor HP','phone',draft.phone,'tel','autocomplete="tel"','08xxxxxxxxxx')+F('Tanggal mulai bekerja','date',draft.date,'date')+'</div><label class="field"><span>Catatan <span class="optional">(opsional)</span></span><textarea name="note" rows="3">'+E(draft.note)+'</textarea></label></div><div id="emp-error" class="error" role="alert"></div><div class="formfoot">'+B('emp-cancel','Batal')+'<button type="submit" class="btn primary" '+(edit&&!dirty()?'disabled':'')+'>Simpan</button></div></form>');
+  }
+  function startForm(edit=false){notice='';view=edit?'edit':'add';original=formData(edit?current():null);draft={...original};go(view);}
+  function detail(){
+    const e=current();if(!e){view='list';return list();}
+    shell('<div class="formtop"><button class="back" data-a="emp-back" aria-label="Kembali">'+I('back')+'</button><h1>Detail Pegawai</h1></div><section class="formpanel employee-detail"><div class="detailhead employee-detailhead"><h2 class="employee-text">'+E(e.name)+'</h2>'+status(e)+'</div><div class="detailgrid">'+D('Posisi',E(e.position||'—'))+D('Jabatan',E(e.grade||'—'))+D('Nomor HP',E(e.phone||'—'))+D('Tanggal mulai bekerja',E(dateLabel(e.date)))+'</div>'+(e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':'')+'<div class="formfoot">'+B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')+'</div></section>');
+  }
+  function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
+  function abandon(next){if(['add','edit'].includes(view)&&dirty())showDialog({title:'Buang perubahan?',content:'<p>Data yang belum disimpan akan hilang.</p>',confirmLabel:'Buang',cancelLabel:'Lanjut mengisi',destructive:true,onConfirm:next});else next();}
+  function cancel(){abandon(()=>{const edit=view==='edit';draft=original=null;notice='';go(edit?'detail':'list');});}
+  function leave(next){abandon(()=>{draft=original=null;view='list';notice='';next();});}
+  function updateInput(t){
+    if(!draft||!Object.prototype.hasOwnProperty.call(draft,t.name))return;
+    draft[t.name]=t.value;
+    if(t.name==='position'||t.name==='grade'){
+      const key=t.name==='position'?'newPosition':'newGrade',wrapper=root.querySelector('[data-emp-new="'+t.name+'"]'),input=root.querySelector('[name="'+key+'"]'),isNew=t.value==='__new';
+      wrapper.hidden=!isNew;input.disabled=!isNew;input.required=isNew;if(isNew)input.focus();
+      const newError=root.querySelector('[data-error="'+key+'"]');if(newError)newError.textContent='';
+      input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');
+    }
+    const error=root.querySelector('[data-error="'+t.name+'"]');if(error)error.textContent='';
+    t.removeAttribute?.('aria-invalid');t.removeAttribute?.('aria-describedby');
+    const button=root.querySelector('#employee-form button[type="submit"]');if(button&&view==='edit')button.disabled=!dirty();
+  }
+  function save(){
+    if(view==='edit'&&!dirty())return;
+    const r=employeeStore.save(view==='edit'?selected:null,draft);
+    if(!r.ok){showFieldErrors(root,r.errors);if(r.errors.form)root.querySelector('#emp-error').innerHTML=notification('error',r.errors.form);return;}
+    selected=r.employee.id;notice=view==='edit'?'Data pegawai berhasil diperbarui.':'Pegawai berhasil ditambahkan.';draft=original=null;go('detail');
+  }
+  root.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-a]');if(!b||!isActive())return;const a=b.dataset.a;
+    if(a==='dismiss-toast'){notice='';b.closest('.toast')?.remove();return;}
+    if(a==='emp-cancel'){cancel();return;}
+    if(a==='emp-add'){startForm();return;}
+    if(a==='emp-edit'&&current()){startForm(true);return;}
+    if(a==='emp-reset'){resetFilters();notice='';list();return;}
+    if(a==='emp-back'){notice='';go('list');return;}
+    if(a==='emp-detail'){selected=Number(b.dataset.id);notice='';go('detail');return;}
+    if(a==='emp-toggle'&&current()){
+      const e=current(),action=e.active?'Nonaktifkan':'Aktifkan';
+      showDialog({title:action+' pegawai?',content:'<p>'+E(e.name)+(e.active?' tidak dapat dipilih pada transaksi baru. Riwayat transaksi dan penghasilan tetap tersimpan.':' akan kembali tersedia untuk transaksi baru.')+'</p>',confirmLabel:action,destructive:e.active,onConfirm:()=>{const r=employeeStore.setActive(e.id,!e.active);if(r.ok){notice=e.active?'Pegawai berhasil dinonaktifkan.':'Pegawai berhasil diaktifkan.';detail();}}});
+    }
+  });
+  root.addEventListener('input',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-search'){query=t.value;root.querySelector('#emp-results').innerHTML=rows();}else if(['add','edit'].includes(view)&&t.name!=='position'&&t.name!=='grade')updateInput(t);});
+  root.addEventListener('change',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-status-filter')statusFilter=t.value;else if(t.id==='emp-position-filter')positionFilter=t.value;else if(t.id==='emp-grade-filter')gradeFilter=t.value;else{if(['add','edit'].includes(view))updateInput(t);return;}root.querySelector('#emp-results').innerHTML=rows();});
+  root.addEventListener('submit',ev=>{if(!isActive()||ev.target.id!=='employee-form')return;ev.preventDefault();save();});
+  return {render,leave,view:()=>view};
+}

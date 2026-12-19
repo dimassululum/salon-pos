@@ -1,0 +1,33 @@
+SalonPOS v0.5 — employee master verification
+Environment: V8 JS, actual generated app and UI Kit bundles with minimal DOM event harness. NOT browser or layout tests.
+
+PASS Independent master defaults, stable IDs and role boundaries
+PASS Store validation, atomic master creation and duplicate employee names
+PASS Edit preserves ID and inactive status; checkout excludes inactive
+PASS App routing, initial employee list, combined filters and reset
+PASS Add validation, independent new master values, saved detail and escaping
+PASS Edit disabled initially, draft protection and save
+PASS Status confirmation, cancel, deactivate, filter and reactivate
+PASS Catalog and stock state unchanged by employees; mobile and tablet markup present
+
+Stock engine regression:
+PASS Moving WAC, catalogue and snapshot
+PASS Exact total and last-unit rounding
+PASS Multi-item atomic validation and duplicates
+PASS Price zero, unknown cost and eligibility
+PASS Dates, role and backdate order
+PASS Mixed corrections, zero skip and contextual reason
+PASS Conflict detects intervening movement and is atomic
+PASS Void restores exact states and history, blocks later movement
+PASS Void usage and adjustment restores exact balances
+PASS New product and value limits
+
+Existing DOM regression:
+PASS App starts with original catalogue and stock routing
+PASS Restock form, multi-item picker and integrated WAC
+PASS Usage validation, cost, blocked restock void and successful usage void
+PASS Adjustment form, mixed signs, zero skip and reversal
+PASS Adjustment conflict requires fresh count and retains other inputs
+PASS UI Kit initializes shared actions
+
+Browser Playwright suites, full catalog regression and live Pages verification not run in this environment. No real authentication/persistence or payroll integration.

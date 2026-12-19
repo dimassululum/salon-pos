@@ -1,0 +1,12 @@
+import { E } from '../utils/format.js';
+import { I } from '../utils/icons.js';
+export const thumb=(x,s=34)=>`<div class="thumb" style="width:${s}px;height:${s}px">${x.image?`<img src="${E(x.image)}" alt="">`:I('package',s>40?24:17)}</div>`;
+export const statusLabel=(label,type='success',icon='')=>`<span class="status ${type}">${icon?I(icon,13):''}${E(label)}</span>`;
+export const status=x=>statusLabel(x.active?'Aktif':'Nonaktif',x.active?'success':'off',x.active?'check':'');
+export const stock=(x,showUnit=false)=>`<span class="stock-value"><b class="${x.stock===0?'red':x.stock<=5?'amber':''}">${x.stock}${showUnit?' unit':''}</b>${x.stock===0?statusLabel('Habis','error'):x.stock<=5?statusLabel('Menipis','warning','warn'):''}</span>`;
+export const D=(l,v,cls='')=>`<div><div class="muted">${l}</div><div class="detailvalue ${cls}">${v}</div></div>`;
+export const metricCards=(entries,active)=>`<div class="stats">${entries.map(([k,l,n,c])=>`<button type="button" class="stat ${active===k?'on':''}" data-a="stock" data-v="${k}" aria-pressed="${active===k}"><span>${E(l)}</span><strong class="${c}">${n}</strong></button>`).join('')}</div>`;
+export const emptyState=(message,extra='')=>`<div class="empty">${I('package',26)}<p>${E(message)}</p>${extra}</div>`;
+export const loadingState=()=>`<div class="empty" aria-busy="true" role="status">Memuat data...</div>`;
+export const errorState=(message,extra='')=>`<div class="empty" role="alert">${I('error',26)}<strong>Data gagal dimuat</strong><p>${E(message)}</p>${extra}</div>`;
+export const pagination=(page,total)=>`<nav class="pagination" aria-label="Pagination"><button type="button" class="btn secondary" data-a="page-prev" ${page<=1?'disabled':''}>Sebelumnya</button><span aria-live="polite">${page} / ${total}</span><button type="button" class="btn secondary" data-a="page-next" ${page>=total?'disabled':''}>Berikutnya</button></nav>`;

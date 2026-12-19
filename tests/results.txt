@@ -1,0 +1,26 @@
+PASS Module entry, original catalog seed and stats
+PASS Quick filters, status, category, search and reset
+PASS Services without metric cards and custom commission
+PASS Full detail, stock history, edit and preserved cost
+PASS Activation/deactivation with confirmation and cancel
+PASS Add product, inline validation, new category and fixed commission
+PASS Optional image, invalid file notification colors and draft retention
+PASS Tablet landscape/portrait and 390/320px phones; centered FAB and navigation
+PASS Standalone bundle loads and catalog seeds intact
+{
+  "passed": 11,
+  "tests": [
+    "Module entry, original catalog seed and stats",
+    "Quick filters, status, category, search and reset",
+    "Services without metric cards and custom commission",
+    "Full detail, stock history, edit and preserved cost",
+    "Activation/deactivation with confirmation and cancel",
+    "Add product, inline validation, new category and fixed commission",
+    "Optional image, invalid file notification colors and draft retention",
+    "Tablet landscape/portrait and 390/320px phones; centered FAB and navigation",
+    "Stock selection bottom sheet and route",
+    "Expandable tablet stock navigation",
+    "Standalone bundle loads and catalog seeds intact"
+  ],
+  "runtime_errors": []
+}
