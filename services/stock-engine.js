@@ -1,7 +1,7 @@
 import { catalogStore } from './catalog-store.js';
 export function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=true) {
   const SCALE=1000000n, MAX=BigInt(Number.MAX_SAFE_INTEGER)*SCALE;
-  const types={restock:{prefix:'RST',label:'Restock'},usage:{prefix:'OPS',label:'Pemakaian operasional'},adjustment:{prefix:'ADJ',label:'Koreksi stok'}};
+  const types={restock:{prefix:'RST',label:'Restock'},usage:{prefix:'OPS',label:'Pemakaian operasional'},adjustment:{prefix:'ADJ',label:'Koreksi stok'},sale:{prefix:'SLS',label:'Penjualan'}};
   const reasons={count:'Selisih stok fisik',damage:'Produk rusak',lost:'Produk hilang',expired:'Kedaluwarsa',other:'Lainnya'};
   const transactions=[],next={restock:1,usage:1,adjustment:1};
   let sequence=0;
@@ -23,7 +23,7 @@ export function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=t
     const value=typeof p.valueMicros==='bigint'?p.valueMicros:wac===null?(p.stock===0?0n:null):BigInt(p.stock)*wac;
     return {qty:p.stock,wac,value,revision:revision(p)};
   }
-  function eligible(kind,p){return kind==='restock'?p.active:kind==='usage'?p.stock>0:kind==='adjustment'}
+  function eligible(kind,p){return kind==='restock'?p.active:kind==='usage'?p.stock>0:kind==='sale'?p.active&&p.stock>0:kind==='adjustment'}
   const reasonKeys=delta=>delta>0?['count','other']:Object.keys(reasons);
   function amount(q,mode,price){
     if(!integer(q,1)||!integer(price)||!['unit','total'].includes(mode))return null;
@@ -51,7 +51,7 @@ export function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=t
       if(!Number.isSafeInteger(p.stock)||p.stock<0){errors.global='Data persediaan tidak valid.';continue;}
       const before=snapshot(p);
       if(kind==='adjustment'&&(raw.expectedStock!==p.stock||raw.expectedRevision!==revision(p))){conflicts.push({pid:id,name:p.name,before:raw.expectedStock,after:p.stock});continue;}
-      if(!eligible(kind,p)){errors['qty_'+id]=kind==='usage'?'Stok tidak tersedia.':'Produk tidak aktif.';continue;}
+      if(!eligible(kind,p)){errors['qty_'+id]=kind==='usage'||kind==='sale'?'Stok tidak tersedia atau produk nonaktif.':'Produk tidak aktif.';continue;}
       let qty,delta,value,cost,after,reason='',explanation='';
       if(kind==='restock'){
         if(!integer(raw.qty,1)){errors['qty_'+id]='Masukkan bilangan bulat minimal 1.';continue;}
@@ -63,8 +63,8 @@ export function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=t
         if(!Number.isSafeInteger(newQty)||newValue>MAX){errors.global='Jumlah atau nilai persediaan melebihi batas.';continue;}
         cost=rounded(value,BigInt(qty));after={qty:newQty,value:newValue,wac:rounded(newValue,BigInt(newQty))};
       }else {
-        if(kind==='usage'){
-          if(!integer(raw.qty,1)||num(raw.qty)>p.stock){errors['qty_'+id]='Jumlah pemakaian harus 1 sampai stok tersedia.';continue;}
+        if(kind==='usage'||kind==='sale'){
+          if(!integer(raw.qty,1)||num(raw.qty)>p.stock){errors['qty_'+id]='Jumlah harus 1 sampai stok tersedia.';continue;}
           qty=num(raw.qty);delta=-qty;
         }else{
           if(!integer(raw.actual)){errors['actual_'+id]='Masukkan bilangan bulat minimal 0.';continue;}
