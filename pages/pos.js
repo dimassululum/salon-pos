@@ -50,16 +50,16 @@ export function createPosPage(root, onViewChange, isActive) {
     return posStore.calculate({ cart, discountMode: discMode, trxDiscount: trxDisc, tips });
   }
 
-  function openConfirmDialog(title, text, confirmLabel, onYes) {
+  function openConfirmDialog(title, text, confirmLabel, onYes, onCancel) {
     const d = document.createElement('dialog');
     d.className = 'dialog';
     d.innerHTML = `<h2>${E(title)}</h2><div class="dialog-content"><p>${E(text)}</p></div><form method="dialog" class="formfoot"><button class="btn" value="cancel">Batal</button><button class="btn primary" value="confirm">${E(confirmLabel)}</button></form>`;
     document.body.append(d);
-    d.addEventListener('close', () => { const ok = d.returnValue === 'confirm'; d.remove(); if (ok) onYes(); }, { once: true });
+    d.addEventListener('close', () => { const ok = d.returnValue === 'confirm'; d.remove(); if (ok) onYes(); else onCancel?.(); }, { once: true });
     d.showModal();
   }
 
-  function openEditLineDialog(lineId) {
+  function openEditLineDialog(lineId, reopenCart = false) {
     const line = cart.find(l => l.lineId === lineId);
     if (!line) return;
     const emps = activeEmployees();
@@ -69,9 +69,9 @@ export function createPosPage(root, onViewChange, isActive) {
     let draftDiscType = line.discType || 'percent';
 
     const d = document.createElement('dialog');
-    d.className = 'dialog';
+    d.className = 'dialog pos-edit-dialog';
     d.innerHTML = `
-      <h2>${E(line.name)}</h2>
+      <div class="selection-head"><h2>${E(line.name)}</h2><button type="button" class="icon-action ghost" data-close aria-label="Tutup">${I('close', 18)}</button></div>
       <div class="dialog-content" style="display:flex;flex-direction:column;gap:12px">
         <div class="field">
           <label for="pos-edit-emp">${isService ? 'Pegawai (wajib)' : 'Pegawai (opsional)'}</label>
@@ -103,6 +103,8 @@ export function createPosPage(root, onViewChange, isActive) {
     `;
     document.body.append(d);
 
+    d.querySelector('[data-close]').addEventListener('click', () => { d.close(); if (reopenCart) openCartDialog(); });
+
     d.querySelectorAll('[data-dt]').forEach(btn => btn.addEventListener('click', () => {
       draftDiscType = btn.dataset.dt;
       d.querySelectorAll('[data-dt]').forEach(b => b.classList.toggle('active', b === btn));
@@ -113,6 +115,7 @@ export function createPosPage(root, onViewChange, isActive) {
       syncDiscMode();
       d.close();
       render();
+      if (reopenCart) openCartDialog();
     });
 
     d.querySelector('[data-act="save"]').addEventListener('click', () => {
@@ -128,6 +131,7 @@ export function createPosPage(root, onViewChange, isActive) {
         line.discValue = nextDisc;
         syncDiscMode();
         render();
+        if (reopenCart) openCartDialog();
       };
 
       d.close();
@@ -135,7 +139,7 @@ export function createPosPage(root, onViewChange, isActive) {
         openConfirmDialog('Ganti mode diskon?', 'Diskon transaksi akan dihapus jika memakai diskon per item.', 'Ganti', () => {
           trxDisc = { type: 'percent', value: 0 };
           apply();
-        });
+        }, () => { if (reopenCart) openCartDialog(); });
       } else {
         apply();
       }
@@ -145,7 +149,7 @@ export function createPosPage(root, onViewChange, isActive) {
     d.showModal();
   }
 
-  function openTrxDiscDialog() {
+  function openTrxDiscDialog(reopenCart = false) {
     let draftType = trxDisc.type || 'percent';
     const d = document.createElement('dialog');
     d.className = 'dialog';
@@ -177,6 +181,7 @@ export function createPosPage(root, onViewChange, isActive) {
       syncDiscMode();
       d.close();
       render();
+      if (reopenCart) openCartDialog();
     });
 
     d.querySelector('[data-act="apply"]').addEventListener('click', () => {
@@ -186,6 +191,7 @@ export function createPosPage(root, onViewChange, isActive) {
         trxDisc = { type: draftType, value: val };
         syncDiscMode();
         render();
+        if (reopenCart) openCartDialog();
       };
       d.close();
       if (val > 0 && discMode === 'item') {
@@ -247,7 +253,7 @@ export function createPosPage(root, onViewChange, isActive) {
   function openCartDialog() {
     const t = totals();
     const d = document.createElement('dialog');
-    d.className = 'dialog sheet';
+    d.className = 'dialog sheet pos-sheet';
     d.innerHTML = `
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="selection-head"><h2>Keranjang</h2><button type="button" class="icon-action ghost" data-close aria-label="Tutup">${I('close', 18)}</button></div>
@@ -269,10 +275,10 @@ export function createPosPage(root, onViewChange, isActive) {
       const lineEl = e.target.closest('[data-edit-line]');
       if (lineEl) {
         d.close();
-        openEditLineDialog(Number(lineEl.dataset.editLine));
+        openEditLineDialog(Number(lineEl.dataset.editLine), true);
         return;
       }
-      if (e.target.closest('[data-act="trx-disc"]')) { d.close(); openTrxDiscDialog(); return; }
+      if (e.target.closest('[data-act="trx-disc"]')) { d.close(); openTrxDiscDialog(true); return; }
       if (e.target.closest('[data-act="go-pay"]')) {
         d.close();
         view = 'payment';
@@ -413,7 +419,8 @@ export function createPosPage(root, onViewChange, isActive) {
       <div class="formtop"><button type="button" class="back" data-act="back-list" aria-label="Kembali">${I('back')}</button><h1>Pembayaran</h1></div>
       <div class="pos-pay-wrap">
         <div class="pos-receipt">
-          <div class="pos-sum-row"><span>Subtotal</span><span>${rp(t.salesTotal)}</span></div>
+          <div class="pos-sum-row"><span>Subtotal</span><span>${rp(t.grossSubtotal)}</span></div>
+          ${t.totalDiscount > 0 ? `<div class="pos-sum-row"><span>Diskon</span><span class="disc-val">−${rp(t.totalDiscount)}</span></div>` : ''}
           ${t.totalTips > 0 ? `<div class="pos-sum-row"><span>Tips</span><span>${rp(t.totalTips)}</span></div>` : ''}
           <div class="pos-sum-row total"><span>Total Bayar</span><span>${rp(t.grandTotal)}</span></div>
         </div>
