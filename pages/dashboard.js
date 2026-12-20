@@ -187,7 +187,7 @@ export function createDashboardPage(root, onView, isActive, onNavigate = () => {
 
   function chartCard(m) {
     const max = Math.max(0, ...m.buckets.map(b => b.total));
-    const title = period === 'today' ? 'Tren Penjualan (Per 2 Jam)' : 'Tren Penjualan';
+    const title = 'Tren Penjualan';
     if (max === 0) {
       return cardSection(title, `<div class="dash-empty-inline muted">Belum ada penjualan pada periode ini.</div>`, 'dash-card');
     }
@@ -208,7 +208,7 @@ export function createDashboardPage(root, onView, isActive, onNavigate = () => {
     const prdPct = 100 - svcPct;
     const segs = `${svcPct > 0 ? `<i class="svc" style="width:${svcPct}%"></i>` : ''}${prdPct > 0 ? `<i class="prd" style="width:${prdPct}%"></i>` : ''}`;
     const bar = `<div class="dash-mix-bar">${segs}</div>`;
-    const rows = `<div class="dash-mix-rows"><div class="dash-mix-row"><div class="dash-mix-lbl"><span class="dash-dot svc"></span><div><strong>Layanan</strong><div class="muted">${m.serviceQty} item · ${svcPct}%</div></div></div><strong>${rp(m.serviceSales)}</strong></div><div class="dash-mix-row"><div class="dash-mix-lbl"><span class="dash-dot prd"></span><div><strong>Produk</strong><div class="muted">${m.productQty} item · ${prdPct}%</div></div></div><strong>${rp(m.productSales)}</strong></div></div>`;
+    const rows = `<div class="dash-mix-rows"><div class="dash-mix-row"><div class="dash-mix-lbl"><span class="dash-dot svc"></span><div><strong>Layanan</strong><div class="muted">${m.serviceQty} item</div></div></div><strong>${rp(m.serviceSales)}</strong></div><div class="dash-mix-row"><div class="dash-mix-lbl"><span class="dash-dot prd"></span><div><strong>Produk</strong><div class="muted">${m.productQty} item</div></div></div><strong>${rp(m.productSales)}</strong></div></div>`;
     return cardSection('Komposisi Penjualan', bar + rows, 'dash-card');
   }
 
@@ -241,7 +241,7 @@ export function createDashboardPage(root, onView, isActive, onNavigate = () => {
       pct: m.totalSales ? Math.round((m.byMethod[k] / m.totalSales) * 100) : 0
     }));
     const subParts = m.trxCount
-      ? [`${m.trxCount} transaksi`, `Rata-rata ${rp(m.avgTrx)}`, ...(m.totalTips > 0 ? [`Termasuk tips ${rp(m.totalTips)}`] : [])]
+      ? [`${m.trxCount} transaksi`, ...(m.totalTips > 0 ? [`Termasuk tips ${rp(m.totalTips)}`] : [])]
       : ['Belum ada transaksi tercatat'];
 
     const hero = heroStat({

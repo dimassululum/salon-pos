@@ -9,8 +9,8 @@ Memberikan gambaran ringkas performa penjualan dan kontribusi pegawai secara jel
 **In Scope MVP:**
 - Filter periode cepat: **Hari ini** (default), **7 Hari**, **Bulan ini**, dan **Rentang tanggal**.
 - **Mode Owner:**
-  - Hero card **Total Penjualan** (total bayar pelanggan, jumlah & rata-rata transaksi, catatan tips jika > 0, serta rincian **Tunai / QRIS / Transfer** yang selalu identik 100% dengan Total Penjualan).
-  - **Komposisi Penjualan** (**Layanan** vs **Produk** dengan stacked bar & persentase).
+  - Hero card **Total Penjualan** (total bayar pelanggan, jumlah transaksi, catatan tips jika > 0, serta rincian **Tunai / QRIS / Transfer** yang selalu identik 100% dengan Total Penjualan).
+  - **Komposisi Penjualan** (**Layanan** vs **Produk** dengan jumlah item & total nominal).
   - **Grafik Tren Penjualan** (bar chart ringan pure HTML/CSS — **per 2 jam operasional** untuk Hari ini, per hari/grup tanggal untuk 7 Hari / Bulan ini / Rentang).
   - **Layanan & Produk Terlaris** (Top 5).
   - **Kontribusi Penjualan per Pegawai** (Top 5).
@@ -32,7 +32,7 @@ Memberikan gambaran ringkas performa penjualan dan kontribusi pegawai secara jel
 - **Total Penjualan** dan rincian **Tunai / QRIS / Transfer** sama-sama menggunakan `grandTotal` (konsisten dengan daftar Transaksi) sehingga `Total Penjualan === Tunai + QRIS + Transfer`. Jika terdapat tips, sub-info mencantumkan `Termasuk tips Rp...`.
 
 ## 4. Visualisasi & Ringkasan Performa (Owner)
-- **Komposisi Penjualan:** perbandingan nominal & persentase **Layanan** vs **Produk** berdasarkan `net` item terjual.
+- **Komposisi Penjualan:** perbandingan nominal & jumlah item **Layanan** vs **Produk** berdasarkan `net` item terjual.
 - **Tren Penjualan (Bar Chart):**
   - **Hari ini:** slot **per 2 jam operasional** (`09–11`, `11–13`, `13–15`, `15–17`, `17–19`, `19–21`, otomatis melebar bila ada transaksi di luar jam tersebut).
   - **7 Hari / Bulan ini / Rentang:** per hari (≤ 10 hari), dikelompokkan rata (11–90 hari), atau per bulan (> 90 hari) sehingga selalu mencakup seluruh rentang.
