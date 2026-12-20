@@ -8,6 +8,7 @@ import { showDialog, showReasonDialog } from '../components/overlays.js';
 import { heroStat, filterButton, filterChips, listCard, backNav, detailHead, cardSection, summaryRows, infoBlock, actionBar, openFilterSheet } from '../components/list-kit.js';
 import { payrollStore } from '../services/payroll-store.js';
 import { stockEngine } from '../services/stock-engine.js';
+import { settingsStore } from '../services/settings-store.js';
 
 export function createPayrollPage(root, onView, isActive, getRole = () => 'owner') {
   let view = 'list', query = '', statusFilter = 'active', selected = null, notice = '';
@@ -218,6 +219,8 @@ export function createPayrollPage(root, onView, isActive, getRole = () => 'owner
   }
 
   function payslipHtml(p, e) {
+    const prof = settingsStore.getProfile();
+    const logo = prof.logoDataUrl ? `<img class="r-logo" src="${E(prof.logoDataUrl)}" alt="">` : '';
     const line = (l, v, b = false) => `<div class="r-line${b ? ' r-bold' : ''}"><span>${E(l)}</span><span>${E(v)}</span></div>`;
     const rows = [];
     if (e.baseSalary > 0) rows.push(line('Gaji Pokok', rp(e.baseSalary)));
@@ -228,7 +231,7 @@ export function createPayrollPage(root, onView, isActive, getRole = () => 'owner
     if (e.bonus > 0) rows.push(line('Bonus' + (e.bonusNote ? ` (${e.bonusNote})` : ''), rp(e.bonus)));
     if (e.deduction > 0) rows.push(line('Potongan' + (e.deductionNote ? ` (${e.deductionNote})` : ''), '−' + rp(e.deduction)));
     const roleStr = [e.position, e.grade].filter(Boolean).join(' · ');
-    return `<div class="payslip"><div class="r-center"><strong>SLIP GAJI</strong><div>SalonPOS · Studio Barbershop</div></div>${p.status === 'voided' ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>Periode: ${E(rangeLabel(p))} (${E(p.id)})</div><div>Pegawai: <strong>${E(e.employeeName)}</strong>${roleStr ? ` (${E(roleStr)})` : ''}</div><hr>${rows.join('') || '<div>Tidak ada komponen</div>'}<hr>${line('TOTAL DITERIMA', rp(e.takeHomePay), true)}<hr>${e.paid ? `<div>Status: Dibayar (${E(e.paymentMethod)} · ${E(fmtDate(e.paidAt))})</div>${e.paymentNote ? `<div>Catatan: ${E(e.paymentNote)}</div>` : ''}` : '<div>Status: Belum dibayar</div>'}<hr><div class="r-center">Dicetak dari SalonPOS</div></div>`;
+    return `<div class="payslip"><div class="r-center">${logo}<strong>SLIP GAJI</strong><div>${E(prof.name)}</div>${prof.address ? `<div>${E(prof.address)}</div>` : ''}${prof.phone ? `<div>${E(prof.phone)}</div>` : ''}</div>${p.status === 'voided' ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>Periode: ${E(rangeLabel(p))} (${E(p.id)})</div><div>Pegawai: <strong>${E(e.employeeName)}</strong>${roleStr ? ` (${E(roleStr)})` : ''}</div><hr>${rows.join('') || '<div>Tidak ada komponen</div>'}<hr>${line('TOTAL DITERIMA', rp(e.takeHomePay), true)}<hr>${e.paid ? `<div>Status: Dibayar (${E(e.paymentMethod)} · ${E(fmtDate(e.paidAt))})</div>${e.paymentNote ? `<div>Catatan: ${E(e.paymentNote)}</div>` : ''}` : '<div>Status: Belum dibayar</div>'}<hr><div class="r-center">Dicetak dari SalonPOS</div></div>`;
   }
 
   function printPayslip(p, e) {

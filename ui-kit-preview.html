@@ -286,6 +286,39 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
   .payslip{width:320px;margin:0 auto;font:12px/1.45 monospace;color:#000}
   .payslip hr{border:0;border-top:1px dashed #000;margin:8px 0}
 }
+
+/* Pengaturan (Settings) styles */
+.set-stack{display:flex;flex-direction:column;gap:4px;max-width:760px}
+.set-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.set-field-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.set-hint{font-size:12px;margin-bottom:8px}
+.set-logo-row{align-items:flex-start}
+.set-logo-preview img{width:100%;height:100%;object-fit:cover}
+.set-logo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.set-foot{display:flex;justify-content:flex-end;margin-top:4px}
+.set-comm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#E6E6EA)}
+.set-comm-row:last-of-type{border-bottom:0}
+.set-comm-label{min-width:0}
+.set-comm-label .muted{font-size:12px;margin-top:2px}
+.set-comm-ctrl{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.set-comm-ctrl input{width:110px;text-align:right}
+.set-seg{display:inline-flex;gap:4px}
+.set-seg .lk-opt{padding:7px 12px;font-size:13px}
+.set-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.set-sec-head .lk-label{margin:0}
+.set-user-list{display:flex;flex-direction:column}
+.set-user-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,#E6E6EA);flex-wrap:wrap}
+.set-user-row:first-child{border-top:0;padding-top:4px}
+.set-user-actions{display:flex;gap:6px}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.role-pill{font-size:12px;padding:0 10px;min-height:32px;background:var(--warning-bg,#FBF3E2);color:var(--warning,#8D6018);border-color:transparent}
+.r-logo{display:block;max-width:72px;max-height:56px;margin:0 auto 6px;object-fit:contain}
+@media(max-width:640px){
+  .set-comm-row{flex-direction:column;align-items:stretch}
+  .set-comm-ctrl{justify-content:space-between}
+  .set-comm-ctrl input{flex:1;min-width:0}
+  .set-foot .btn{width:100%}
+}
 </style></head><body><header><div class="logo">Salon<span>POS</span></div><a class="btn" href="preview.html">Buka aplikasi</a></header><main class="kit-main" id="kit"></main><script>(()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
@@ -300,10 +333,155 @@ let services=[base(1,'Haircut','Potong rambut',50000),base(2,'Kids Haircut','Pot
 let products=[product(11,'Pomade Matte','Styling',40000,65000,10),product(12,'Hair Tonic','Perawatan',28000,55000,4),product(13,'Shampoo 250 ml','Perawatan',18000,35000,12),product(14,'Krim Pewarna','Pewarnaan',42000,75000,0),product(15,'Tisu Wajah','Perlengkapan',6000,12000,3),product(16,'Hair Powder','Styling',35000,65000,0),product(17,'Pomade Gloss','Styling',32000,60000,8,false)];
 products[1].history=[{date:'10 Des 2026',type:'Stok awal',delta:10,cost:28000,after:10},{date:'11 Des 2026',type:'Penjualan',delta:-5,cost:28000,after:5},{date:'12 Des 2026',type:'Pemakaian operasional',delta:-1,cost:28000,after:4}];
 
+function createSettingsStore({ seedUsers = true } = {}) {
+  const profile = {
+    name: 'Studio Barbershop',
+    address: 'Jl. Melati No. 12, Jakarta',
+    phone: '0812-3456-7890',
+    receiptFooter: 'Terima kasih atas kunjungan Anda',
+    logoDataUrl: '',
+    logoName: ''
+  };
+
+  const commissions = {
+    service: { type: 'percent', rate: 30 },
+    product: { type: 'percent', rate: 5 }
+  };
+
+  let payrollPeriodType = 'monthly';
+  let activeRole = 'owner';
+  let draftCheck = null;
+
+  const users = seedUsers
+    ? [
+        { id: 1, name: 'Pemilik Usaha', username: 'owner@studiobarbershop.id', role: 'owner', active: true },
+        { id: 2, name: 'Nadia Putri', username: 'kasir@studiobarbershop.id', role: 'cashier', active: true }
+      ]
+    : [{ id: 1, name: 'Pemilik Usaha', username: 'owner@studiobarbershop.id', role: 'owner', active: true }];
+  let nextUserId = Math.max(0, ...users.map(u => u.id)) + 1;
+
+  const clean = v => String(v ?? '').trim();
+  const denied = () => ({ ok: false, error: 'Akses hanya untuk owner.' });
+
+  function validateCommission(entry, label) {
+    if (!entry || !['percent', 'fixed'].includes(entry.type)) {
+      return { ok: false, error: `Tipe komisi ${label} tidak valid.` };
+    }
+    const raw = entry.rate;
+    const n = Number(raw);
+    if (raw === '' || raw == null || !Number.isFinite(n) || n < 0) {
+      return { ok: false, error: `Nominal komisi ${label} tidak valid.` };
+    }
+    if (entry.type === 'percent' && n > 100) {
+      return { ok: false, error: `Persentase komisi ${label} maksimal 100%.` };
+    }
+    if (entry.type === 'fixed' && !Number.isInteger(n)) {
+      return { ok: false, error: `Komisi nominal ${label} harus bilangan bulat.` };
+    }
+    return { ok: true, value: { type: entry.type, rate: n } };
+  }
+
+  function saveProfile(input = {}, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const name = clean(input.name);
+    if (!name) return { ok: false, errors: { name: 'Nama usaha wajib diisi.' }, error: 'Nama usaha wajib diisi.' };
+    profile.name = name;
+    profile.address = clean(input.address);
+    profile.phone = clean(input.phone);
+    profile.receiptFooter = clean(input.receiptFooter);
+    if (input.logoDataUrl !== undefined) {
+      profile.logoDataUrl = String(input.logoDataUrl || '');
+      profile.logoName = profile.logoDataUrl ? clean(input.logoName) || 'logo-usaha' : '';
+    }
+    return { ok: true, profile: { ...profile } };
+  }
+
+  function saveCommissions(input = {}, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const svc = validateCommission(input.service, 'layanan');
+    if (!svc.ok) return { ok: false, error: svc.error };
+    const prd = validateCommission(input.product, 'produk');
+    if (!prd.ok) return { ok: false, error: prd.error };
+    commissions.service = svc.value;
+    commissions.product = prd.value;
+    return { ok: true, commissions: { service: { ...commissions.service }, product: { ...commissions.product } } };
+  }
+
+  function savePayrollPeriodType(type, role = 'owner') {
+    if (role !== 'owner') return denied();
+    if (!['monthly', 'biweekly', 'weekly'].includes(type)) {
+      return { ok: false, error: 'Tipe periode penggajian tidak valid.' };
+    }
+    if (type !== payrollPeriodType && draftCheck && draftCheck()) {
+      return { ok: false, error: 'Tipe periode tidak dapat diubah saat masih ada Draft penggajian aktif. Selesaikan atau hapus Draft terlebih dahulu.' };
+    }
+    payrollPeriodType = type;
+    return { ok: true, periodType: payrollPeriodType };
+  }
+
+  function saveUser(id, input = {}, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const existing = id == null ? null : users.find(u => u.id === Number(id));
+    if (id != null && !existing) return { ok: false, error: 'Pengguna tidak ditemukan.' };
+    if (existing && existing.role === 'owner') return { ok: false, error: 'Akun Owner tidak dapat diubah dari daftar Kasir.' };
+    const name = clean(input.name);
+    const username = clean(input.username);
+    const errors = {};
+    if (!name) errors.name = 'Nama wajib diisi.';
+    if (!username) errors.username = 'Email / username wajib diisi.';
+    else if (users.some(u => u.id !== existing?.id && u.username.toLowerCase() === username.toLowerCase())) {
+      errors.username = 'Email / username sudah digunakan.';
+    }
+    if (Object.keys(errors).length) return { ok: false, errors, error: Object.values(errors)[0] };
+    if (existing) {
+      existing.name = name;
+      existing.username = username;
+      return { ok: true, user: { ...existing } };
+    }
+    const created = { id: nextUserId++, name, username, role: 'cashier', active: true };
+    users.push(created);
+    return { ok: true, user: { ...created } };
+  }
+
+  function setUserActive(id, active, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const u = users.find(x => x.id === Number(id));
+    if (!u) return { ok: false, error: 'Pengguna tidak ditemukan.' };
+    if (u.role === 'owner') return { ok: false, error: 'Akun Owner tidak dapat dinonaktifkan.' };
+    u.active = Boolean(active);
+    return { ok: true, user: { ...u } };
+  }
+
+  function setRole(nextRole) {
+    if (!['owner', 'cashier'].includes(nextRole)) return false;
+    activeRole = nextRole;
+    return true;
+  }
+
+  return {
+    getProfile: () => ({ ...profile }),
+    getCommissions: () => ({ service: { ...commissions.service }, product: { ...commissions.product } }),
+    defaultCommission: kind => ({ ...(kind === 'product' ? commissions.product : commissions.service) }),
+    getPayrollPeriodType: () => payrollPeriodType,
+    hasActiveDraft: () => Boolean(draftCheck && draftCheck()),
+    listUsers: (role = 'owner') => (role === 'owner' ? users.map(u => ({ ...u })) : []),
+    getRole: () => activeRole,
+    setRole,
+    setDraftCheck: fn => { draftCheck = fn; },
+    saveProfile,
+    saveCommissions,
+    savePayrollPeriodType,
+    saveUser,
+    setUserActive
+  };
+}
+
+const settingsStore = createSettingsStore();
+
 let nextId=30;
 const catalogStore={
   list(kind){return kind==='product'?products:services;},
-  defaultCommission(kind){return {type:'percent',rate:kind==='product'?5:30};},
+  defaultCommission(kind){return settingsStore.defaultCommission(kind);},
   find(kind,id){return this.list(kind).find(x=>x.id===id);},
   save(kind,id,info,initial){if(id!==null){const item=this.find(kind,id);Object.assign(item,info);return item;}const item={...info,id:nextId++,active:true};if(kind==='product'){const {buy,stock}=initial;Object.assign(item,{buy,stock,history:stock?[{date:today(),type:'Stok awal',delta:stock,cost:buy,after:stock,ref:'PRD-'+item.id,posted:new Date().toISOString(),actor:'Owner'}]:[]});}this.list(kind).unshift(item);return item;},
   toggle(kind,id){const x=this.find(kind,id);x.active=!x.active;return x;}
@@ -586,26 +764,46 @@ function openFilterSheet({ title = 'Filter', groups, values, defaults, today, on
 
 const mainRoutes=[['dashboard','Dashboard','home'],['cashier','Kasir','plus'],['transactions','Transaksi','receipt'],['catalog','Layanan & Produk','scissors'],['stock','Stok','package'],['employees','Pegawai','users'],['payroll','Penggajian','wallet'],['settings','Pengaturan','settings']];
 const stockRoutes=[['restock','Restock','plus'],['usage','Pemakaian Operasional','package'],['adjustment','Koreksi Stok','settings']];
+const ownerOnly=new Set(['catalog','employees','payroll','settings']);
+const visibleMainRoutes=(role=settingsStore.getRole())=>role==='owner'?mainRoutes:mainRoutes.filter(([id])=>!ownerOnly.has(id));
+const visibleStockRoutes=(role=settingsStore.getRole())=>role==='owner'?stockRoutes:stockRoutes.filter(([id])=>id!=='adjustment');
 const menuRoutes=mainRoutes.filter(([id])=>['catalog','employees','payroll','settings'].includes(id));
 const stockActive=id=>id==='stock'||stockRoutes.some(n=>n[0]===id);
 const navButton=(id,label,icon,active=false,extra='')=>`<button type="button" class="nav-btn ${active?'active':''}" data-nav="${id}" aria-label="${E(label)}" ${active?'aria-current="page"':''} ${extra}>${I(icon)}<span>${E(label)}</span></button>`;
-function sidebar(route,expanded){return `<div class="logo side-logo">Salon<span>POS</span></div><nav aria-label="Navigasi tablet">${mainRoutes.map(([id,label,ic])=>navButton(id,label,ic,id===route||id==='stock'&&stockActive(route),id==='stock'?`aria-expanded="${expanded}"`:'')+(id==='stock'&&expanded?`<div class="subnav">${stockRoutes.map(([sid,n,si])=>navButton(sid,n,si,sid===route)).join('')}</div>`:'')).join('')}</nav><div class="sidebar-account"><span class="avatar">S</span><div><b>Studio Barbershop</b><div class="muted">Owner</div></div></div>`;}
-function bottomNav(route){return `<nav class="bottom-inner" aria-label="Navigasi smartphone">${[['dashboard','Beranda','home'],['transactions','Transaksi','receipt'],['cashier','Tambah','plus'],['stock','Stok','package'],['menu','Menu','menu']].map(([id,label,ic])=>id==='cashier'?`<button class="bottom-btn add" data-nav="cashier" aria-label="Tambah transaksi"><span class="fab">${I('plus',28)}</span><span>Tambah</span></button>`:`<button class="bottom-btn ${id===route||id==='stock'&&stockActive(route)||id==='menu'&&menuRoutes.some(n=>n[0]===route)?'active':''}" data-nav="${id}" aria-label="${label}">${I(ic,24)}<span>${label}</span></button>`).join('')}</nav>`;}
+function sidebar(route,expanded){
+  const role=settingsStore.getRole(),prof=settingsStore.getProfile(),mains=visibleMainRoutes(role),stocks=visibleStockRoutes(role);
+  const initial=(prof.name||'S').trim().charAt(0).toUpperCase()||'S';
+  const av=prof.logoDataUrl?`<span class="avatar"><img src="${E(prof.logoDataUrl)}" alt=""></span>`:`<span class="avatar">${E(initial)}</span>`;
+  return `<div class="logo side-logo">Salon<span>POS</span></div><nav aria-label="Navigasi tablet">${mains.map(([id,label,ic])=>navButton(id,label,ic,id===route||id==='stock'&&stockActive(route),id==='stock'?`aria-expanded="${expanded}"`:'')+(id==='stock'&&expanded?`<div class="subnav">${stocks.map(([sid,n,si])=>navButton(sid,n,si,sid===route)).join('')}</div>`:'')).join('')}</nav><div class="sidebar-account">${av}<div><b>${E(prof.name)}</b><div class="muted">${role==='owner'?'Owner':'Kasir'}</div></div></div>`;
+}
+function bottomNav(route){
+  const role=settingsStore.getRole();
+  const items=role==='owner'?[['dashboard','Beranda','home'],['transactions','Transaksi','receipt'],['cashier','Tambah','plus'],['stock','Stok','package'],['menu','Menu','menu']]:[['dashboard','Beranda','home'],['transactions','Transaksi','receipt'],['cashier','Tambah','plus'],['stock','Stok','package']];
+  return `<nav class="bottom-inner" aria-label="Navigasi smartphone">${items.map(([id,label,ic])=>id==='cashier'?`<button class="bottom-btn add" data-nav="cashier" aria-label="Tambah transaksi"><span class="fab">${I('plus',28)}</span><span>Tambah</span></button>`:`<button class="bottom-btn ${id===route||id==='stock'&&stockActive(route)||id==='menu'&&menuRoutes.some(n=>n[0]===route)?'active':''}" data-nav="${id}" aria-label="${label}">${I(ic,24)}<span>${label}</span></button>`).join('')}</nav>`;
+}
 function routeList(routes){return `<div class="panel menu-list">${routes.map(([id,label,ic])=>`<button class="menu-row" data-nav="${id}">${I(ic,22)}<span>${E(label)}</span>${I('chevron',18)}</button>`).join('')}</div>`;}
 
 
 function createShell(root){
-  root.innerHTML=`<div class="shell"><aside id="side"></aside><div class="workspace"><header><button class="icon-action ghost collapse" data-nav="collapse" aria-label="Ringkas navigasi">${I('menu')}</button><div class="logo mobile-logo">Salon<span>POS</span></div><div class="account"><span>Studio Barbershop</span><span class="avatar">S</span></div></header><main id="page"></main><div id="bottom"></div></div></div>`;
+  root.innerHTML=`<div class="shell"><aside id="side"></aside><div class="workspace"><header><button class="icon-action ghost collapse" data-nav="collapse" aria-label="Ringkas navigasi">${I('menu')}</button><div class="logo mobile-logo">Salon<span>POS</span></div><div class="account" id="shell-account"></div></header><main id="page"></main><div id="bottom"></div></div></div>`;
   let collapsed=false;const main=root.querySelector('#page'),shell=root.querySelector('.shell');
-  return {main,update(route,expanded,hideBottom=false){root.querySelector('#side').innerHTML=sidebar(route,expanded);root.querySelector('#bottom').innerHTML=bottomNav(route);shell.classList.toggle('hide-bottom',hideBottom||route==='cashier');shell.classList.toggle('collapsed',collapsed);},toggle(){collapsed=!collapsed;}};
+  function renderAccount(){
+    const prof=settingsStore.getProfile(),role=settingsStore.getRole();
+    const initial=(prof.name||'S').trim().charAt(0).toUpperCase()||'S';
+    const av=prof.logoDataUrl?`<span class="avatar"><img src="${E(prof.logoDataUrl)}" alt=""></span>`:`<span class="avatar">${E(initial)}</span>`;
+    const backOwner=role==='cashier'?'<button type="button" class="btn sm role-pill" data-nav="role-owner" title="Kembali ke mode Owner">Mode Kasir · Kembali ke Owner</button>':'';
+    const node=root.querySelector('#shell-account');
+    if(node)node.innerHTML=`${backOwner}<span>${E(prof.name)}</span>${av}`;
+  }
+  return {main,update(route,expanded,hideBottom=false){renderAccount();root.querySelector('#side').innerHTML=sidebar(route,expanded);root.querySelector('#bottom').innerHTML=bottomNav(route);shell.classList.toggle('hide-bottom',hideBottom||route==='cashier');shell.classList.toggle('collapsed',collapsed);},toggle(){collapsed=!collapsed;}};
 }
 
 
 function createCatalog(root,onView,isActive){
 let tab='product',view='list',statusFilter='active',stockFilter='all',category='all',query='',selected=null,draft=null,notice='';
-const P=()=>tab==='product',items=()=>catalogStore.list(tab),kind=()=>P()?'Produk':'Layanan',def=()=>catalogStore.defaultCommission(tab).rate,current=()=>items().find(x=>x.id===selected);
+const P=()=>tab==='product',items=()=>catalogStore.list(tab),kind=()=>P()?'Produk':'Layanan',defRule=()=>catalogStore.defaultCommission(tab),def=()=>defRule().rate,defLabel=()=>defRule().type==='fixed'?rp(defRule().rate):defRule().rate+'%',current=()=>items().find(x=>x.id===selected);
 const categories=()=>[...new Set(items().map(x=>x.cat).filter(Boolean))].sort();
-const comm=x=>x.custom?(x.ctype==='fixed'?rp(x.rate):x.rate+'%'):def()+'%';
+const comm=x=>x.custom?(x.ctype==='fixed'?rp(x.rate):x.rate+'%'):defLabel();
 const statusItems=()=>items().filter(x=>statusFilter==='all'||(statusFilter==='active'?x.active:!x.active));
 function shell(html){root.innerHTML=`${notice?toast(notice):''}${html}`;onView(view);}
 function resetFilters(){statusFilter='active';stockFilter='all';category='all';query='';}
@@ -621,7 +819,7 @@ function card(x){const flag=!x.active?status(x):P()&&x.stock===0?statusLabel('Ha
 function table(){const a=filtered();if(!a.length)return emptyState("Tidak ada hasil.",B("resetFilters","Reset filter"));return `<div class="desktop-data tablewrap"><table><thead><tr><th>${kind()}</th>${P()?'<th>Harga pokok</th>':''}<th>Harga jual</th>${P()?'<th>Stok</th>':''}<th>Komisi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${a.map(x=>`<tr><td><div class="item">${P()?thumb(x):''}<div><button class="namebutton" data-a="detail" data-id="${x.id}">${E(x.name)}</button><div class="muted">${E(x.cat||'Tanpa kategori')}</div></div></div></td>${P()?`<td>${rp(x.buy)}</td>`:''}<td>${rp(x.price)}</td>${P()?`<td>${stock(x)}</td>`:''}<td>${comm(x)}</td><td>${status(x)}</td><td>${iconButton('detail','eye','Detail '+E(x.name),`data-id="${x.id}"`)}</td></tr>`).join('')}</tbody></table>${a.length?'':'<div class="empty">Tidak ada hasil.</div>'}</div><div class="mobile-data cat-cards">${a.map(card).join('')}</div><div class="foot">${a.length} ${kind().toLowerCase()}</div>`;}
 function list(){shell(`<h1>Layanan &amp; Produk</h1><div class="tabs"><button class="tab ${P()?'':'active'}" data-a="tab" data-v="service">Layanan</button><button class="tab ${P()?'active':''}" data-a="tab" data-v="product">Produk</button></div>${P()?stats():''}<section class="panel"><div class="toolbar lk-toolbar"><div class="search">${I('search',18)}<input id="q" value="${E(query)}" placeholder="Cari ${kind().toLowerCase()}..." aria-label="Pencarian"></div>${filterButton('catFilter',activeCount())}<div class="lk-inline-filters"><div class="statusfilter"><select id="statusFilter" aria-label="Status">${STATUS_OPTS.map(([k,l])=>`<option value="${k}" ${statusFilter===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="filter"><select id="cat" aria-label="Kategori"><option value="all">Semua kategori</option>${categories().map(c=>`<option value="${E(c)}" ${category===c?'selected':''}>${E(c)}</option>`).join('')}</select></div></div>${B('add',I('plus',16)+`<span class="lk-cta-label"> Tambah ${kind()}</span>`,'primary lk-cta',`aria-label="Tambah ${kind()}"`)}</div><div id="cat-chips">${chipsMarkup()}</div><div id="table">${table()}</div></section>`);}
 function startForm(edit=false){view=edit?'edit':'add';draft=edit?{...current()}:{name:'',cat:'',price:'',buy:'',stock:0,desc:'',image:'',custom:false,ctype:'percent',rate:def()};form();}
-function form(){const edit=view==='edit';shell(`<div class="formtop"><button class="back" data-a="${edit?'detailBack':'list'}" aria-label="Kembali">${I('back')}</button><h1>${edit?'Edit':'Tambah'} ${kind()}</h1></div><form id="item" class="formpanel" novalidate><div class="fields">${P()?`<div class="upload"><div class="preview">${draft.image?`<img src="${E(draft.image)}" alt="Gambar produk">`:I('image',23)}</div><div><div style="font-weight:600;margin-bottom:7px">Gambar <span class="optional">(opsional)</span></div>${B('pickImage','Pilih gambar','sm')}<input id="img" type="file" accept="image/jpeg,image/png,image/webp" hidden>${draft.image?' '+B('removeImage','Hapus','sm ghost'):''}</div></div>`:''}<div class="two identity-fields">${F('Nama '+kind()+' *','name',draft.name,'text','required')}<label class="field">Kategori<select name="category"><option value="">Pilih kategori</option>${categories().map(c=>`<option value="${E(c)}" ${draft.cat===c?'selected':''}>${E(c)}</option>`).join('')}<option value="__new" ${draft.cat&&!categories().includes(draft.cat)?'selected':''}>+ Kategori baru</option></select><input name="newCategory" placeholder="Nama kategori" value="${draft.cat&&!categories().includes(draft.cat)?E(draft.cat):''}" style="${draft.cat&&!categories().includes(draft.cat)?'':'display:none'}"><span class="field-error" data-error="newCategory"></span></label></div>${P()?`<div class="three">${F(edit?'Harga pokok (Rp)':'Harga beli (Rp) *','buy',edit?Math.round(draft.buy):draft.buy,'number',edit?'readonly':'required min="0" step="1"','0')}${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}${F(edit?'Stok saat ini':'Stok awal *','stock',draft.stock,'number',edit?'readonly':'required min="0" step="1"')}</div>`:`<div class="two">${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}</div>`}<label class="field"><span>Deskripsi <span class="optional">(opsional)</span></span><textarea name="desc" rows="2">${E(draft.desc)}</textarea></label><div class="section">${commissionFields(draft,def()+'%')}</div></div><div class="error" id="err" role="alert"></div><div class="formfoot">${B(edit?'detailBack':'list','Batal')}<button type="submit" class="btn primary">Simpan</button></div></form>`);}
+function form(){const edit=view==='edit';shell(`<div class="formtop"><button class="back" data-a="${edit?'detailBack':'list'}" aria-label="Kembali">${I('back')}</button><h1>${edit?'Edit':'Tambah'} ${kind()}</h1></div><form id="item" class="formpanel" novalidate><div class="fields">${P()?`<div class="upload"><div class="preview">${draft.image?`<img src="${E(draft.image)}" alt="Gambar produk">`:I('image',23)}</div><div><div style="font-weight:600;margin-bottom:7px">Gambar <span class="optional">(opsional)</span></div>${B('pickImage','Pilih gambar','sm')}<input id="img" type="file" accept="image/jpeg,image/png,image/webp" hidden>${draft.image?' '+B('removeImage','Hapus','sm ghost'):''}</div></div>`:''}<div class="two identity-fields">${F('Nama '+kind()+' *','name',draft.name,'text','required')}<label class="field">Kategori<select name="category"><option value="">Pilih kategori</option>${categories().map(c=>`<option value="${E(c)}" ${draft.cat===c?'selected':''}>${E(c)}</option>`).join('')}<option value="__new" ${draft.cat&&!categories().includes(draft.cat)?'selected':''}>+ Kategori baru</option></select><input name="newCategory" placeholder="Nama kategori" value="${draft.cat&&!categories().includes(draft.cat)?E(draft.cat):''}" style="${draft.cat&&!categories().includes(draft.cat)?'':'display:none'}"><span class="field-error" data-error="newCategory"></span></label></div>${P()?`<div class="three">${F(edit?'Harga pokok (Rp)':'Harga beli (Rp) *','buy',edit?Math.round(draft.buy):draft.buy,'number',edit?'readonly':'required min="0" step="1"','0')}${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}${F(edit?'Stok saat ini':'Stok awal *','stock',draft.stock,'number',edit?'readonly':'required min="0" step="1"')}</div>`:`<div class="two">${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}</div>`}<label class="field"><span>Deskripsi <span class="optional">(opsional)</span></span><textarea name="desc" rows="2">${E(draft.desc)}</textarea></label><div class="section">${commissionFields(draft,defLabel())}</div></div><div class="error" id="err" role="alert"></div><div class="formfoot">${B(edit?'detailBack':'list','Batal')}<button type="submit" class="btn primary">Simpan</button></div></form>`);}
 function readDraft(){let f=root.querySelector('#item');if(!f)return;for(const k of ['name','price','buy','stock','desc','ctype','rate'])if(f.elements[k])draft[k]=f.elements[k].value;draft.cat=f.elements.category.value==='__new'?f.elements.newCategory.value:f.elements.category.value;draft.custom=f.elements.commissionMode.value==='custom';}
 function detail(){const x=current();if(!x){view='list';return list();}const hist=[...(x.history||[])].reverse();const header=detailHead({title:x.name,meta:E(x.cat||'Tanpa kategori'),badge:status(x),thumb:P()?thumb(x,48):''});const desc=x.desc?`<p class="cat-desc">${E(x.desc)}</p>`:'';const facts=`<div class="detailgrid cat-info">${D('Harga jual',rp(x.price),'price')}${P()?D('Stok saat ini',stock(x),'price'):''}${P()?D('Harga pokok (WAC)',rp(x.buy),'price'):''}${D('Komisi',comm(x)+(x.custom?'':' <span class="muted cat-comm-def">Default</span>'))}</div>`;shell(`${backNav('list',kind())}${cardSection('',header+desc+facts,'cat-card')}${P()?cardSection('Riwayat stok',`<div class="desktop-data tablewrap"><table><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Jumlah</th><th>Harga/unit</th><th>Stok akhir</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${E(h.date)}</td><td>${E(h.type)}${h.ref?`<div class="muted">${E(h.ref)}</div>`:''}</td><td class="${h.delta<0?'red':'green'}">${h.delta>0?'+':''}${h.delta}</td><td>${rp(h.cost)}</td><td>${h.after}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${hist.map(h=>detailLine({name:h.type,sub:[h.ref,h.date].filter(Boolean).join(' · '),detail:`${rp(h.cost)}/unit · Stok akhir ${h.after}`,amount:(h.delta>0?'+':'')+h.delta})).join('')}</div>${hist.length?'':emptyState('Belum ada riwayat stok.')}`):''}${actionBar(B('toggle',x.active?'Nonaktifkan':'Aktifkan','')+B('edit','Edit '+kind(),'primary'))}`);}
 function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
@@ -2075,9 +2273,11 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
   }
 
   function receiptHtml(t) {
+    const prof = settingsStore.getProfile();
+    const logo = prof.logoDataUrl ? `<img class="r-logo" src="${E(prof.logoDataUrl)}" alt="">` : '';
     const rows = t.items.map(i => `<div class="r-item"><div>${E(i.name)}${i.employeeName ? ` <small>(${E(i.employeeName)})</small>` : ''}</div><div class="r-line"><span>${i.qty} × ${rp(i.price)}</span><span>${rp(i.gross)}</span></div>${(i.itemDiscount + i.allocatedTrxDiscount) > 0 ? `<div class="r-line"><span>Diskon</span><span>−${rp(i.itemDiscount + i.allocatedTrxDiscount)}</span></div>` : ''}</div>`).join('');
     const line = (l, v, b = false) => `<div class="r-line${b ? ' r-bold' : ''}"><span>${l}</span><span>${v}</span></div>`;
-    return `<div class="receipt"><div class="r-center"><strong>SalonPOS</strong><div>Studio Barbershop</div></div>${isVoid(t) ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>${t.id}</div><div>${E(timeLabel(t.postedAt))}</div><div>Kasir: ${E(t.actor)}</div>${t.customer.name ? `<div>Pelanggan: ${E(t.customer.name)}</div>` : ''}<hr>${rows}<hr>${line('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? line('Diskon', '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => line('Tips ' + E(x.employeeName), rp(x.amount))).join('')}${line('TOTAL', rp(t.grandTotal), true)}<hr>${line('Metode', E(t.paymentMethod))}${t.paymentMethod === 'Tunai' ? line('Diterima', rp(t.cashReceived)) + line('Kembalian', rp(t.change)) : ''}<hr><div class="r-center">Terima kasih</div></div>`;
+    return `<div class="receipt"><div class="r-center">${logo}<strong>${E(prof.name)}</strong>${prof.address ? `<div>${E(prof.address)}</div>` : ''}${prof.phone ? `<div>${E(prof.phone)}</div>` : ''}</div>${isVoid(t) ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>${t.id}</div><div>${E(timeLabel(t.postedAt))}</div><div>Kasir: ${E(t.actor)}</div>${t.customer.name ? `<div>Pelanggan: ${E(t.customer.name)}</div>` : ''}<hr>${rows}<hr>${line('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? line('Diskon', '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => line('Tips ' + E(x.employeeName), rp(x.amount))).join('')}${line('TOTAL', rp(t.grandTotal), true)}<hr>${line('Metode', E(t.paymentMethod))}${t.paymentMethod === 'Tunai' ? line('Diterima', rp(t.cashReceived)) + line('Kembalian', rp(t.change)) : ''}<hr><div class="r-center">${E(prof.receiptFooter || 'Terima kasih')}</div></div>`;
   }
 
   function printReceipt(t) {
@@ -2151,13 +2351,15 @@ function createPayrollStore({
   employees = employeeStore,
   pos = posStore,
   stock = stockEngine,
+  settings = settingsStore,
   clock = () => new Date(),
   seedDemo = false,
-  defaultPeriodType = 'monthly'
+  defaultPeriodType = null
 } = {}) {
   const periods = [];
   let seq = 1;
-  let businessPeriodType = ['monthly', 'biweekly', 'weekly'].includes(defaultPeriodType) ? defaultPeriodType : 'monthly';
+  let customPeriodType = ['monthly', 'biweekly', 'weekly'].includes(defaultPeriodType) ? defaultPeriodType : null;
+  const currentPeriodType = () => customPeriodType || (settings ? settings.getPayrollPeriodType() : 'monthly');
 
   const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
   const parseIntNonNeg = v => {
@@ -2296,9 +2498,9 @@ function createPayrollStore({
     return { startDate: `${y}-${pad(m)}-01`, endDate: `${y}-${pad(m)}-${pad(last)}` };
   }
 
-  function createDraft({ periodType = businessPeriodType, month, startDate, endDate, note = '' } = {}, role = 'owner') {
+  function createDraft({ periodType, month, startDate, endDate, note = '' } = {}, role = 'owner') {
     if (role !== 'owner') return denied();
-    const effectiveType = businessPeriodType;
+    const effectiveType = currentPeriodType();
     if (periodType && periodType !== effectiveType) return { ok: false, error: 'Tipe periode harus mengikuti pengaturan usaha.' };
     if (effectiveType === 'monthly' && month && !startDate && !endDate) {
       const r = rangeForMonth(month);
@@ -2493,15 +2695,18 @@ function createPayrollStore({
   if (pos && typeof pos.setDateLockCheck === 'function') {
     pos.setDateLockCheck(dateISO => isDateLocked(dateISO));
   }
+  if (settings && typeof settings.setDraftCheck === 'function' && !customPeriodType) {
+    settings.setDraftCheck(() => periods.some(p => p.status === 'draft'));
+  }
 
   return {
     list: (role = 'owner') => role === 'owner' ? periods.map(clone) : [],
     find: (id, role = 'owner') => role === 'owner' ? clone(findRaw(id)) : null,
-    periodType: () => businessPeriodType,
+    periodType: () => currentPeriodType(),
     setPeriodType: (t, role = 'owner') => {
       if (role !== 'owner' || !['monthly', 'biweekly', 'weekly'].includes(t)) return false;
-      businessPeriodType = t;
-      return true;
+      if (customPeriodType) { customPeriodType = t; return true; }
+      return settings ? settings.savePayrollPeriodType(t, role).ok : false;
     },
     isDateLocked,
     suggestRange,
@@ -2728,6 +2933,8 @@ function createPayrollPage(root, onView, isActive, getRole = () => 'owner') {
   }
 
   function payslipHtml(p, e) {
+    const prof = settingsStore.getProfile();
+    const logo = prof.logoDataUrl ? `<img class="r-logo" src="${E(prof.logoDataUrl)}" alt="">` : '';
     const line = (l, v, b = false) => `<div class="r-line${b ? ' r-bold' : ''}"><span>${E(l)}</span><span>${E(v)}</span></div>`;
     const rows = [];
     if (e.baseSalary > 0) rows.push(line('Gaji Pokok', rp(e.baseSalary)));
@@ -2738,7 +2945,7 @@ function createPayrollPage(root, onView, isActive, getRole = () => 'owner') {
     if (e.bonus > 0) rows.push(line('Bonus' + (e.bonusNote ? ` (${e.bonusNote})` : ''), rp(e.bonus)));
     if (e.deduction > 0) rows.push(line('Potongan' + (e.deductionNote ? ` (${e.deductionNote})` : ''), '−' + rp(e.deduction)));
     const roleStr = [e.position, e.grade].filter(Boolean).join(' · ');
-    return `<div class="payslip"><div class="r-center"><strong>SLIP GAJI</strong><div>SalonPOS · Studio Barbershop</div></div>${p.status === 'voided' ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>Periode: ${E(rangeLabel(p))} (${E(p.id)})</div><div>Pegawai: <strong>${E(e.employeeName)}</strong>${roleStr ? ` (${E(roleStr)})` : ''}</div><hr>${rows.join('') || '<div>Tidak ada komponen</div>'}<hr>${line('TOTAL DITERIMA', rp(e.takeHomePay), true)}<hr>${e.paid ? `<div>Status: Dibayar (${E(e.paymentMethod)} · ${E(fmtDate(e.paidAt))})</div>${e.paymentNote ? `<div>Catatan: ${E(e.paymentNote)}</div>` : ''}` : '<div>Status: Belum dibayar</div>'}<hr><div class="r-center">Dicetak dari SalonPOS</div></div>`;
+    return `<div class="payslip"><div class="r-center">${logo}<strong>SLIP GAJI</strong><div>${E(prof.name)}</div>${prof.address ? `<div>${E(prof.address)}</div>` : ''}${prof.phone ? `<div>${E(prof.phone)}</div>` : ''}</div>${p.status === 'voided' ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>Periode: ${E(rangeLabel(p))} (${E(p.id)})</div><div>Pegawai: <strong>${E(e.employeeName)}</strong>${roleStr ? ` (${E(roleStr)})` : ''}</div><hr>${rows.join('') || '<div>Tidak ada komponen</div>'}<hr>${line('TOTAL DITERIMA', rp(e.takeHomePay), true)}<hr>${e.paid ? `<div>Status: Dibayar (${E(e.paymentMethod)} · ${E(fmtDate(e.paidAt))})</div>${e.paymentNote ? `<div>Catatan: ${E(e.paymentNote)}</div>` : ''}` : '<div>Status: Belum dibayar</div>'}<hr><div class="r-center">Dicetak dari SalonPOS</div></div>`;
   }
 
   function printPayslip(p, e) {
@@ -2970,6 +3177,221 @@ function createPayrollPage(root, onView, isActive, getRole = () => 'owner') {
     open() { view = 'list'; notice = ''; selected = null; resetFilters(); list(); },
     render() { view === 'detail' ? detail() : list(); },
     view: () => view
+  };
+}
+
+function createSettingsPage(root, onView, isActive, onChange = () => {}) {
+  let notice = '';
+  let profileDraft = null;
+  let commDraft = null;
+  let periodDraft = null;
+  let errors = {};
+
+  const syncDrafts = () => {
+    const p = settingsStore.getProfile();
+    profileDraft = { ...p };
+    const c = settingsStore.getCommissions();
+    commDraft = {
+      serviceType: c.service.type,
+      serviceRate: String(c.service.rate),
+      productType: c.product.type,
+      productRate: String(c.product.rate)
+    };
+    periodDraft = settingsStore.getPayrollPeriodType();
+    errors = {};
+  };
+
+  const PERIOD_OPTS = [
+    ['monthly', 'Bulanan'],
+    ['biweekly', '2 Mingguan'],
+    ['weekly', 'Mingguan']
+  ];
+
+  const shell = html => {
+    root.innerHTML = `${notice ? toast(notice) : ''}${html}`;
+    onView('list');
+  };
+
+  function profileCard() {
+    const p = profileDraft;
+    const logoBox = `<div class="upload set-logo-row"><div class="preview set-logo-preview">${p.logoDataUrl ? `<img src="${E(p.logoDataUrl)}" alt="Logo usaha">` : I('image', 24)}</div><div><div class="set-field-title">Logo usaha <span class="optional">(opsional)</span></div><div class="muted set-hint">Tampil pada struk Transaksi dan Slip Gaji (JPG/PNG/WebP maks. 5 MB).</div><div class="set-logo-actions">${B('set-pick-logo', p.logoDataUrl ? 'Ganti logo' : 'Pilih logo', 'sm')}${p.logoDataUrl ? B('set-rm-logo', 'Hapus', 'sm ghost') : ''}</div><input id="set-logo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div>`;
+    return cardSection('Profil Usaha & Struk', `<form id="set-profile-form" class="set-form" novalidate>${errors.profile ? notification('error', errors.profile) : ''}${logoBox}<div class="two">${F('Nama usaha *', 'name', p.name, 'text', 'required')}${F('Nomor HP', 'phone', p.phone, 'tel', '', '08xxxxxxxxxx')}</div>${F('Alamat', 'address', p.address, 'text', '', 'Opsional')}${F('Catatan footer struk', 'receiptFooter', p.receiptFooter, 'text', '', 'Terima kasih')}<div class="set-foot"><button type="submit" class="btn primary">Simpan Profil</button></div></form>`);
+  }
+
+  function commCard() {
+    const c = commDraft;
+    const row = (kind, label, typeKey, rateKey) => `<div class="set-comm-row"><div class="set-comm-label"><strong>${label}</strong><div class="muted">Berlaku untuk item tanpa override khusus</div></div><div class="set-comm-ctrl"><div class="set-seg" role="group" aria-label="Tipe komisi ${label}">${[['percent', '%'], ['fixed', 'Rp']].map(([t, tLabel]) => `<button type="button" class="lk-opt ${c[typeKey] === t ? 'on' : ''}" data-a="set-ctype" data-k="${typeKey}" data-v="${t}" aria-pressed="${c[typeKey] === t}">${tLabel}</button>`).join('')}</div><input type="number" name="${rateKey}" value="${E(c[rateKey])}" min="0" ${c[typeKey] === 'percent' ? 'max="100" step="any"' : 'step="1"'} inputmode="numeric" aria-label="Nilai komisi ${label}"></div></div>`;
+    return cardSection('Komisi Default Usaha', `<form id="set-comm-form" class="set-form" novalidate>${errors.comm ? notification('error', errors.comm) : ''}${row('service', 'Komisi Layanan', 'serviceType', 'serviceRate')}${row('product', 'Komisi Produk', 'productType', 'productRate')}<div class="set-foot"><button type="submit" class="btn primary">Simpan Komisi</button></div></form>`);
+  }
+
+  function periodCard() {
+    const hasDraft = settingsStore.hasActiveDraft();
+    const cur = settingsStore.getPayrollPeriodType();
+    return cardSection('Periode Penggajian', `<div class="set-form">${errors.period ? notification('error', errors.period) : ''}<div class="muted">Satu tipe periode berlaku untuk seluruh penggajian baru ke depan.</div>${hasDraft ? notification('warning', 'Masih ada Draft penggajian aktif. Selesaikan atau hapus Draft terlebih dahulu sebelum mengubah tipe periode.', 'Perubahan terkunci sementara') : ''}<div class="lk-opts">${PERIOD_OPTS.map(([v, l]) => `<button type="button" class="lk-opt ${periodDraft === v ? 'on' : ''}" data-a="set-ptype" data-v="${v}" aria-pressed="${periodDraft === v}" ${hasDraft && v !== cur ? 'disabled' : ''}>${E(l)}</button>`).join('')}</div><div class="set-foot">${B('set-save-period', 'Simpan Periode', 'primary', hasDraft || periodDraft === cur ? 'disabled' : '')}</div></div>`);
+  }
+
+  function usersCard() {
+    const users = settingsStore.listUsers('owner');
+    const listHtml = users.map(u => {
+      const isOwner = u.role === 'owner';
+      const badge = isOwner ? statusLabel('Owner', 'info') : statusLabel(u.active ? 'Aktif' : 'Nonaktif', u.active ? 'success' : 'off', u.active ? 'check' : '');
+      const actions = isOwner
+        ? ''
+        : `<div class="set-user-actions">${B('set-edit-user', 'Edit', 'sm', `data-id="${u.id}"`)}${B('set-toggle-user', u.active ? 'Nonaktifkan' : 'Aktifkan', 'sm ghost', `data-id="${u.id}"`)}</div>`;
+      return `<div class="set-user-row"><div class="grow"><div class="itemname">${E(u.name)}</div><div class="muted">${E(u.username)}</div></div>${badge}${actions}</div>`;
+    }).join('');
+    return cardSection('', `<div class="set-sec-head"><h3 class="lk-label">Pengguna &amp; Akses</h3>${B('set-add-user', I('plus', 15) + ' Tambah Kasir', 'sm')}</div><div class="set-user-list">${listHtml}</div>`);
+  }
+
+  function roleCard() {
+    const role = settingsStore.getRole();
+    return cardSection('Simulasi Role (Prototype)', `<div class="set-form"><div class="muted">Khusus pengujian prototype untuk mencoba batasan akses Owner vs Kasir. Saat mode Kasir aktif, gunakan tombol <strong>Kembali ke Owner</strong> di pojok kanan atas.</div><div class="lk-opts">${[['owner', 'Owner (Akses penuh)'], ['cashier', 'Kasir (Operasional)']].map(([r, l]) => `<button type="button" class="lk-opt ${role === r ? 'on' : ''}" data-a="set-role" data-v="${r}" aria-pressed="${role === r}">${E(l)}</button>`).join('')}</div></div>`);
+  }
+
+  function render() {
+    if (settingsStore.getRole() !== 'owner') {
+      shell(`<h1 class="route-title">Pengaturan</h1><section class="panel">${emptyState('Halaman Pengaturan hanya dapat diakses oleh Owner.', B('set-role', 'Kembali ke Mode Owner', 'primary', 'data-v="owner"'))}</section>`);
+      return;
+    }
+    if (!profileDraft) syncDrafts();
+    shell(`<h1 class="route-title">Pengaturan</h1><div class="set-stack">${profileCard()}${commCard()}${periodCard()}${usersCard()}${roleCard()}</div>`);
+  }
+
+  function openUserDialog(editId = null) {
+    const existing = editId != null ? settingsStore.listUsers('owner').find(u => u.id === Number(editId)) : null;
+    const state = { name: existing?.name || '', username: existing?.username || '', error: '' };
+    const dialog = document.createElement('dialog');
+    dialog.className = 'lk-sheet set-user-dialog';
+    dialog.setAttribute('aria-label', existing ? 'Edit Akun Kasir' : 'Tambah Akun Kasir');
+    const draw = () => {
+      dialog.innerHTML = `<div class="lk-sheet-head"><h2>${existing ? 'Edit Akun Kasir' : 'Tambah Akun Kasir'}</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${state.error ? `<div class="pay-err">${notification('error', state.error)}</div>` : ''}<div class="set-form">${F('Nama kasir *', 'u-name', state.name, 'text', 'required')}${F('Email / Username *', 'u-user', state.username, 'text', 'required', 'kasir2@studiobarbershop.id')}</div></div><div class="formfoot"><button type="button" class="btn" data-x="close">Batal</button><button type="button" class="btn primary" data-x="save">Simpan</button></div>`;
+    };
+    draw();
+    dialog.addEventListener('input', ev => {
+      if (ev.target.name === 'u-name') state.name = ev.target.value;
+      if (ev.target.name === 'u-user') state.username = ev.target.value;
+      state.error = '';
+    });
+    dialog.addEventListener('click', ev => {
+      const x = ev.target.closest('[data-x]')?.dataset.x;
+      if (x === 'close') { dialog.close(); return; }
+      if (x === 'save') {
+        const r = settingsStore.saveUser(existing?.id ?? null, { name: state.name, username: state.username }, 'owner');
+        if (!r.ok) { state.error = r.error; draw(); return; }
+        dialog.close();
+        notice = existing ? 'Akun kasir berhasil diperbarui.' : 'Akun kasir berhasil ditambahkan.';
+        render();
+      }
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  root.addEventListener('click', ev => {
+    if (!isActive()) return;
+    const b = ev.target.closest('[data-a]');
+    if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'dismiss-toast') { notice = ''; b.closest('.toast')?.remove(); return; }
+    if (!a.startsWith('set-')) return;
+    if (a === 'set-pick-logo') { root.querySelector('#set-logo-input')?.click(); return; }
+    if (a === 'set-rm-logo') { profileDraft.logoDataUrl = ''; profileDraft.logoName = ''; render(); return; }
+    if (a === 'set-ctype') { commDraft[b.dataset.k] = b.dataset.v; errors.comm = ''; render(); return; }
+    if (a === 'set-ptype') { periodDraft = b.dataset.v; errors.period = ''; render(); return; }
+    if (a === 'set-save-period') {
+      const r = settingsStore.savePayrollPeriodType(periodDraft, 'owner');
+      if (!r.ok) { errors.period = r.error; render(); return; }
+      errors.period = '';
+      notice = 'Tipe periode penggajian diperbarui.';
+      render();
+      return;
+    }
+    if (a === 'set-add-user') { openUserDialog(null); return; }
+    if (a === 'set-edit-user') { openUserDialog(b.dataset.id); return; }
+    if (a === 'set-toggle-user') {
+      const u = settingsStore.listUsers('owner').find(x => x.id === Number(b.dataset.id));
+      if (!u) return;
+      const label = u.active ? 'Nonaktifkan' : 'Aktifkan';
+      showDialog({
+        title: `${label} akun kasir?`,
+        content: `<p>${E(u.name)} ${u.active ? 'tidak akan dapat login lagi. Riwayat transaksi tetap tersimpan.' : 'akan kembali aktif untuk operasional kasir.'}</p>`,
+        confirmLabel: label,
+        destructive: u.active,
+        onConfirm: () => {
+          const r = settingsStore.setUserActive(u.id, !u.active, 'owner');
+          if (r.ok) { notice = `Akun ${u.name} berhasil di${u.active ? 'nonaktifkan' : 'aktifkan'}.`; render(); }
+        }
+      });
+      return;
+    }
+    if (a === 'set-role') {
+      const target = b.dataset.v;
+      if (target === settingsStore.getRole()) return;
+      settingsStore.setRole(target);
+      onChange({ roleChanged: true, role: target });
+    }
+  });
+
+  root.addEventListener('input', ev => {
+    if (!isActive()) return;
+    const t = ev.target;
+    if (t.closest('#set-profile-form') && profileDraft && Object.prototype.hasOwnProperty.call(profileDraft, t.name)) {
+      profileDraft[t.name] = t.value;
+      errors.profile = '';
+    }
+    if (t.closest('#set-comm-form') && commDraft && Object.prototype.hasOwnProperty.call(commDraft, t.name)) {
+      commDraft[t.name] = t.value;
+      errors.comm = '';
+    }
+  });
+
+  root.addEventListener('change', ev => {
+    if (!isActive() || ev.target.id !== 'set-logo-input') return;
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      errors.profile = 'Gunakan gambar JPG, PNG, atau WebP maksimal 5 MB.';
+      render();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      profileDraft.logoDataUrl = reader.result;
+      profileDraft.logoName = file.name;
+      errors.profile = '';
+      render();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  root.addEventListener('submit', ev => {
+    if (!isActive()) return;
+    if (ev.target.id === 'set-profile-form') {
+      ev.preventDefault();
+      const r = settingsStore.saveProfile(profileDraft, 'owner');
+      if (!r.ok) { errors.profile = r.error; render(); return; }
+      errors.profile = '';
+      notice = 'Profil usaha berhasil disimpan.';
+      onChange({ profileChanged: true });
+      render();
+    } else if (ev.target.id === 'set-comm-form') {
+      ev.preventDefault();
+      const r = settingsStore.saveCommissions({
+        service: { type: commDraft.serviceType, rate: commDraft.serviceRate },
+        product: { type: commDraft.productType, rate: commDraft.productRate }
+      }, 'owner');
+      if (!r.ok) { errors.comm = r.error; render(); return; }
+      errors.comm = '';
+      notice = 'Komisi default usaha berhasil disimpan.';
+      render();
+    }
+  });
+
+  return {
+    open() { notice = ''; syncDrafts(); render(); },
+    render,
+    view: () => 'list'
   };
 }
 

@@ -8,6 +8,7 @@ import { showDialog, showReasonDialog } from '../components/overlays.js';
 import { heroStat, filterButton, filterChips, listCard, backNav, detailHead, cardSection, detailLine, summaryRows, infoBlock, actionBar, openFilterSheet } from '../components/list-kit.js';
 import { posStore } from '../services/pos-store.js';
 import { stockEngine } from '../services/stock-engine.js';
+import { settingsStore } from '../services/settings-store.js';
 
 export function createTransactionsPage(root, onView, isActive, getRole = () => 'owner') {
   let view = 'list', query = '', period = 'month', statusFilter = 'recorded', methodFilter = 'all', from = '', to = '', selected = null, notice = '';
@@ -118,9 +119,11 @@ export function createTransactionsPage(root, onView, isActive, getRole = () => '
   }
 
   function receiptHtml(t) {
+    const prof = settingsStore.getProfile();
+    const logo = prof.logoDataUrl ? `<img class="r-logo" src="${E(prof.logoDataUrl)}" alt="">` : '';
     const rows = t.items.map(i => `<div class="r-item"><div>${E(i.name)}${i.employeeName ? ` <small>(${E(i.employeeName)})</small>` : ''}</div><div class="r-line"><span>${i.qty} × ${rp(i.price)}</span><span>${rp(i.gross)}</span></div>${(i.itemDiscount + i.allocatedTrxDiscount) > 0 ? `<div class="r-line"><span>Diskon</span><span>−${rp(i.itemDiscount + i.allocatedTrxDiscount)}</span></div>` : ''}</div>`).join('');
     const line = (l, v, b = false) => `<div class="r-line${b ? ' r-bold' : ''}"><span>${l}</span><span>${v}</span></div>`;
-    return `<div class="receipt"><div class="r-center"><strong>SalonPOS</strong><div>Studio Barbershop</div></div>${isVoid(t) ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>${t.id}</div><div>${E(timeLabel(t.postedAt))}</div><div>Kasir: ${E(t.actor)}</div>${t.customer.name ? `<div>Pelanggan: ${E(t.customer.name)}</div>` : ''}<hr>${rows}<hr>${line('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? line('Diskon', '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => line('Tips ' + E(x.employeeName), rp(x.amount))).join('')}${line('TOTAL', rp(t.grandTotal), true)}<hr>${line('Metode', E(t.paymentMethod))}${t.paymentMethod === 'Tunai' ? line('Diterima', rp(t.cashReceived)) + line('Kembalian', rp(t.change)) : ''}<hr><div class="r-center">Terima kasih</div></div>`;
+    return `<div class="receipt"><div class="r-center">${logo}<strong>${E(prof.name)}</strong>${prof.address ? `<div>${E(prof.address)}</div>` : ''}${prof.phone ? `<div>${E(prof.phone)}</div>` : ''}</div>${isVoid(t) ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>${t.id}</div><div>${E(timeLabel(t.postedAt))}</div><div>Kasir: ${E(t.actor)}</div>${t.customer.name ? `<div>Pelanggan: ${E(t.customer.name)}</div>` : ''}<hr>${rows}<hr>${line('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? line('Diskon', '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => line('Tips ' + E(x.employeeName), rp(x.amount))).join('')}${line('TOTAL', rp(t.grandTotal), true)}<hr>${line('Metode', E(t.paymentMethod))}${t.paymentMethod === 'Tunai' ? line('Diterima', rp(t.cashReceived)) + line('Kembalian', rp(t.change)) : ''}<hr><div class="r-center">${E(prof.receiptFooter || 'Terima kasih')}</div></div>`;
   }
 
   function printReceipt(t) {

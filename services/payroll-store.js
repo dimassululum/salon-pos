@@ -1,18 +1,21 @@
 import { employeeStore } from './employee-store.js';
 import { posStore } from './pos-store.js';
 import { stockEngine } from './stock-engine.js';
+import { settingsStore } from './settings-store.js';
 
 export function createPayrollStore({
   employees = employeeStore,
   pos = posStore,
   stock = stockEngine,
+  settings = settingsStore,
   clock = () => new Date(),
   seedDemo = false,
-  defaultPeriodType = 'monthly'
+  defaultPeriodType = null
 } = {}) {
   const periods = [];
   let seq = 1;
-  let businessPeriodType = ['monthly', 'biweekly', 'weekly'].includes(defaultPeriodType) ? defaultPeriodType : 'monthly';
+  let customPeriodType = ['monthly', 'biweekly', 'weekly'].includes(defaultPeriodType) ? defaultPeriodType : null;
+  const currentPeriodType = () => customPeriodType || (settings ? settings.getPayrollPeriodType() : 'monthly');
 
   const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
   const parseIntNonNeg = v => {
@@ -151,9 +154,9 @@ export function createPayrollStore({
     return { startDate: `${y}-${pad(m)}-01`, endDate: `${y}-${pad(m)}-${pad(last)}` };
   }
 
-  function createDraft({ periodType = businessPeriodType, month, startDate, endDate, note = '' } = {}, role = 'owner') {
+  function createDraft({ periodType, month, startDate, endDate, note = '' } = {}, role = 'owner') {
     if (role !== 'owner') return denied();
-    const effectiveType = businessPeriodType;
+    const effectiveType = currentPeriodType();
     if (periodType && periodType !== effectiveType) return { ok: false, error: 'Tipe periode harus mengikuti pengaturan usaha.' };
     if (effectiveType === 'monthly' && month && !startDate && !endDate) {
       const r = rangeForMonth(month);
@@ -348,15 +351,18 @@ export function createPayrollStore({
   if (pos && typeof pos.setDateLockCheck === 'function') {
     pos.setDateLockCheck(dateISO => isDateLocked(dateISO));
   }
+  if (settings && typeof settings.setDraftCheck === 'function' && !customPeriodType) {
+    settings.setDraftCheck(() => periods.some(p => p.status === 'draft'));
+  }
 
   return {
     list: (role = 'owner') => role === 'owner' ? periods.map(clone) : [],
     find: (id, role = 'owner') => role === 'owner' ? clone(findRaw(id)) : null,
-    periodType: () => businessPeriodType,
+    periodType: () => currentPeriodType(),
     setPeriodType: (t, role = 'owner') => {
       if (role !== 'owner' || !['monthly', 'biweekly', 'weekly'].includes(t)) return false;
-      businessPeriodType = t;
-      return true;
+      if (customPeriodType) { customPeriodType = t; return true; }
+      return settings ? settings.savePayrollPeriodType(t, role).ok : false;
     },
     isDateLocked,
     suggestRange,
