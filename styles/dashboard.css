@@ -33,15 +33,16 @@
 .dash-dot.prd{background:#C2A496}
 
 .dash-perf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.dash-rank-list{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.dash-rank-list{display:flex;flex-direction:column;margin-top:6px}
+.dash-rank-row{padding:10px 0}
+.dash-rank-row+.dash-rank-row{border-top:1px solid var(--line,#E6E6EA)}
+.dash-rank-row:last-child{padding-bottom:2px}
 .dash-rank-head{display:flex;align-items:flex-start;gap:10px}
 .dash-rank-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:1px;border-radius:6px;background:var(--soft,#F2EBE8);color:var(--brand,#79584B);font-size:11px;font-weight:700;flex-shrink:0}
-.dash-rank-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dash-rank-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .dash-rank-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .dash-rank-title strong:first-child{font-weight:600;overflow-wrap:anywhere}
 .dash-rank-meta{font-size:12px}
-.dash-rank-bar{height:6px;margin-top:2px;border-radius:999px;background:var(--soft,#F2EBE8);overflow:hidden}
-.dash-rank-bar i{display:block;height:100%;background:var(--brand,#79584B);border-radius:999px;opacity:.75}
 
 .dash-empty-inline{padding:14px 0 4px;font-size:13px}
 .dash-quick{display:flex;gap:8px;margin-top:12px}

@@ -214,8 +214,7 @@ export function createDashboardPage(root, onView, isActive, onNavigate = () => {
 
   function rankCard(title, items, subFn, emptyMsg) {
     if (!items.length) return cardSection(title, `<div class="dash-empty-inline muted">${E(emptyMsg)}</div>`, 'dash-card');
-    const max = Math.max(1, items[0].total);
-    const rows = items.map((x, idx) => `<div class="dash-rank-row"><div class="dash-rank-head"><span class="dash-rank-num">${idx + 1}</span><div class="dash-rank-info"><div class="dash-rank-title"><strong>${E(x.name)}</strong><strong>${rp(x.total)}</strong></div><div class="muted dash-rank-meta">${E(subFn(x))}</div><div class="dash-rank-bar"><i style="width:${Math.max(6, Math.round(x.total / max * 100))}%"></i></div></div></div></div>`).join('');
+    const rows = items.map((x, idx) => `<div class="dash-rank-row"><div class="dash-rank-head"><span class="dash-rank-num">${idx + 1}</span><div class="dash-rank-info"><div class="dash-rank-title"><strong>${E(x.name)}</strong><strong>${rp(x.total)}</strong></div><div class="muted dash-rank-meta">${E(subFn(x))}</div></div></div></div>`).join('');
     return cardSection(title, `<div class="dash-rank-list">${rows}</div>`, 'dash-card');
   }
 
