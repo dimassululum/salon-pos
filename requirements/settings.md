@@ -50,13 +50,10 @@ Menyediakan pusat konfigurasi usaha, kebijakan komisi default, tipe periode peng
   - Tidak dapat mengakses: **Layanan & Produk** (master), **Pegawai**, **Penggajian**, dan **Pengaturan**.
 
 ## 7. Alur Layar & Prinsip UI/UX
-- Halaman tunggal berbasis **card seksi terstruktur** (tanpa submenu bertingkat yang rumit):
-  1. **Profil Usaha & Struk** (form + tombol Simpan).
-  2. **Komisi Default Usaha** (Layanan & Produk + tombol Simpan).
-  3. **Periode Penggajian** (pilihan segmen/chip 3 opsi + info status bila terkunci oleh Draft + tombol Simpan).
-  4. **Pengguna & Akses** (daftar Owner & Kasir + tombol `+ Tambah Kasir`, edit & toggle status via dialog).
-  5. **Simulasi Role (Prototype)** — jelas diberi label khusus prototype (Owner / Kasir).
-- Perubahan per seksi disimpan langsung dengan validasi inline dan toast konfirmasi.
+- Halaman **Pengaturan** menyembunyikan bottom navigation di mobile (menggunakan *back-link* `← Menu`) dan menggunakan pola **Read & Edit** dengan 1 tombol aksi:
+  - **Mode Read (default):** menampilkan ringkasan bersih untuk **Profil Usaha & Struk**, **Komisi Default Usaha**, **Periode Penggajian**, ditambah seksi interaktif **Pengguna & Akses** dan **Simulasi Role (Prototype)**, dengan 1 tombol **Edit Pengaturan** di action bar bawah.
+  - **Mode Edit:** membuka form untuk Profil Usaha, Komisi Default, dan Periode Penggajian secara bersamaan, dengan tombol **Batal** dan **Simpan Pengaturan** di action bar bawah.
+- Pada **Pengguna & Akses**, setiap baris akun menampilkan identitas (nama + badge status di baris atas, email/username utuh di bawahnya) dan tombol aksi (Edit & Nonaktifkan/Aktifkan) terpisah di baris bawah agar tidak tumpang tindih di layar sempit.
 
 ## 8. Catatan Implementasi Prototype
 - Store in-memory baru (`services/settings-store.js`) menjadi sumber kebenaran tunggal untuk profil usaha, komisi default (`catalog-store.js` membaca dari sini), tipe periode (`payroll-store.js` tersinkron ke sini), daftar akun Kasir, dan role aktif simulasi (`owner` / `cashier`).

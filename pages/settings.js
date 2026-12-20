@@ -1,23 +1,31 @@
-import { E } from '../utils/format.js';
+import { E, rp } from '../utils/format.js';
 import { I } from '../utils/icons.js';
 import { B } from '../components/actions.js';
 import { F } from '../components/forms.js';
 import { statusLabel, emptyState } from '../components/data-display.js';
 import { notification, toast } from '../components/feedback.js';
 import { showDialog } from '../components/overlays.js';
-import { cardSection } from '../components/list-kit.js';
+import { backNav, cardSection, infoBlock, actionBar } from '../components/list-kit.js';
 import { settingsStore } from '../services/settings-store.js';
 
 export function createSettingsPage(root, onView, isActive, onChange = () => {}) {
+  let mode = 'read'; // 'read' | 'edit'
   let notice = '';
   let profileDraft = null;
   let commDraft = null;
   let periodDraft = null;
   let errors = {};
 
+  const PERIOD_OPTS = [
+    ['monthly', 'Bulanan'],
+    ['biweekly', '2 Mingguan'],
+    ['weekly', 'Mingguan']
+  ];
+  const PERIOD_LABELS = { monthly: 'Bulanan', biweekly: '2 Mingguan', weekly: 'Mingguan' };
+  const fmtComm = c => (c.type === 'fixed' ? rp(c.rate) : `${c.rate}%`);
+
   const syncDrafts = () => {
-    const p = settingsStore.getProfile();
-    profileDraft = { ...p };
+    profileDraft = { ...settingsStore.getProfile() };
     const c = settingsStore.getCommissions();
     commDraft = {
       serviceType: c.service.type,
@@ -29,33 +37,48 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
     errors = {};
   };
 
-  const PERIOD_OPTS = [
-    ['monthly', 'Bulanan'],
-    ['biweekly', '2 Mingguan'],
-    ['weekly', 'Mingguan']
-  ];
-
   const shell = html => {
     root.innerHTML = `${notice ? toast(notice) : ''}${html}`;
-    onView('list');
+    onView('detail'); // Always hide bottom bar on Pengaturan
   };
 
   function profileCard() {
+    if (mode === 'read') {
+      const p = settingsStore.getProfile();
+      const logoRow = `<div class="set-read-head"><div class="preview set-logo-preview">${p.logoDataUrl ? `<img src="${E(p.logoDataUrl)}" alt="Logo usaha">` : I('image', 22)}</div><div class="grow"><div class="set-biz-name">${E(p.name)}</div><div class="muted">${E(p.logoDataUrl ? 'Logo usaha terpasang' : 'Belum ada logo usaha')}</div></div></div>`;
+      return cardSection('Profil Usaha & Struk', logoRow + infoBlock([
+        { label: 'Alamat', value: p.address || '—' },
+        { label: 'Nomor HP', value: p.phone || '—' },
+        { label: 'Catatan footer struk', value: p.receiptFooter || '—' }
+      ]));
+    }
     const p = profileDraft;
     const logoBox = `<div class="upload set-logo-row"><div class="preview set-logo-preview">${p.logoDataUrl ? `<img src="${E(p.logoDataUrl)}" alt="Logo usaha">` : I('image', 24)}</div><div><div class="set-field-title">Logo usaha <span class="optional">(opsional)</span></div><div class="muted set-hint">Tampil pada struk Transaksi dan Slip Gaji (JPG/PNG/WebP maks. 5 MB).</div><div class="set-logo-actions">${B('set-pick-logo', p.logoDataUrl ? 'Ganti logo' : 'Pilih logo', 'sm')}${p.logoDataUrl ? B('set-rm-logo', 'Hapus', 'sm ghost') : ''}</div><input id="set-logo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></div></div>`;
-    return cardSection('Profil Usaha & Struk', `<form id="set-profile-form" class="set-form" novalidate>${errors.profile ? notification('error', errors.profile) : ''}${logoBox}<div class="two">${F('Nama usaha *', 'name', p.name, 'text', 'required')}${F('Nomor HP', 'phone', p.phone, 'tel', '', '08xxxxxxxxxx')}</div>${F('Alamat', 'address', p.address, 'text', '', 'Opsional')}${F('Catatan footer struk', 'receiptFooter', p.receiptFooter, 'text', '', 'Terima kasih')}<div class="set-foot"><button type="submit" class="btn primary">Simpan Profil</button></div></form>`);
+    return cardSection('Profil Usaha & Struk', `<div class="set-form">${errors.profile ? notification('error', errors.profile) : ''}${logoBox}<div class="two">${F('Nama usaha *', 'name', p.name, 'text', 'required')}${F('Nomor HP', 'phone', p.phone, 'tel', '', '08xxxxxxxxxx')}</div>${F('Alamat', 'address', p.address, 'text', '', 'Opsional')}${F('Catatan footer struk', 'receiptFooter', p.receiptFooter, 'text', '', 'Terima kasih')}</div>`);
   }
 
   function commCard() {
+    if (mode === 'read') {
+      const c = settingsStore.getCommissions();
+      return cardSection('Komisi Default Usaha', `<div class="muted set-sub-note">Tidak berlaku jika item memiliki aturan khusus.</div>` + infoBlock([
+        { label: 'Komisi Layanan', value: fmtComm(c.service) },
+        { label: 'Komisi Produk', value: fmtComm(c.product) }
+      ]));
+    }
     const c = commDraft;
-    const row = (kind, label, typeKey, rateKey) => `<div class="set-comm-row"><div class="set-comm-label"><strong>${label}</strong><div class="muted">Berlaku untuk item tanpa override khusus</div></div><div class="set-comm-ctrl"><div class="set-seg" role="group" aria-label="Tipe komisi ${label}">${[['percent', '%'], ['fixed', 'Rp']].map(([t, tLabel]) => `<button type="button" class="lk-opt ${c[typeKey] === t ? 'on' : ''}" data-a="set-ctype" data-k="${typeKey}" data-v="${t}" aria-pressed="${c[typeKey] === t}">${tLabel}</button>`).join('')}</div><input type="number" name="${rateKey}" value="${E(c[rateKey])}" min="0" ${c[typeKey] === 'percent' ? 'max="100" step="any"' : 'step="1"'} inputmode="numeric" aria-label="Nilai komisi ${label}"></div></div>`;
-    return cardSection('Komisi Default Usaha', `<form id="set-comm-form" class="set-form" novalidate>${errors.comm ? notification('error', errors.comm) : ''}${row('service', 'Komisi Layanan', 'serviceType', 'serviceRate')}${row('product', 'Komisi Produk', 'productType', 'productRate')}<div class="set-foot"><button type="submit" class="btn primary">Simpan Komisi</button></div></form>`);
+    const row = (label, typeKey, rateKey) => `<div class="set-comm-row"><div class="set-comm-label"><strong>${label}</strong><div class="muted">Tidak berlaku jika item memiliki aturan khusus.</div></div><div class="set-comm-ctrl"><div class="set-seg" role="group" aria-label="Tipe komisi ${label}">${[['percent', '%'], ['fixed', 'Rp']].map(([t, tLabel]) => `<button type="button" class="lk-opt ${c[typeKey] === t ? 'on' : ''}" data-a="set-ctype" data-k="${typeKey}" data-v="${t}" aria-pressed="${c[typeKey] === t}">${tLabel}</button>`).join('')}</div><input type="number" name="${rateKey}" value="${E(c[rateKey])}" min="0" ${c[typeKey] === 'percent' ? 'max="100" step="any"' : 'step="1"'} inputmode="numeric" aria-label="Nilai komisi ${label}"></div></div>`;
+    return cardSection('Komisi Default Usaha', `<div class="set-form">${errors.comm ? notification('error', errors.comm) : ''}${row('Komisi Layanan', 'serviceType', 'serviceRate')}${row('Komisi Produk', 'productType', 'productRate')}</div>`);
   }
 
   function periodCard() {
-    const hasDraft = settingsStore.hasActiveDraft();
     const cur = settingsStore.getPayrollPeriodType();
-    return cardSection('Periode Penggajian', `<div class="set-form">${errors.period ? notification('error', errors.period) : ''}<div class="muted">Satu tipe periode berlaku untuk seluruh penggajian baru ke depan.</div>${hasDraft ? notification('warning', 'Masih ada Draft penggajian aktif. Selesaikan atau hapus Draft terlebih dahulu sebelum mengubah tipe periode.', 'Perubahan terkunci sementara') : ''}<div class="lk-opts">${PERIOD_OPTS.map(([v, l]) => `<button type="button" class="lk-opt ${periodDraft === v ? 'on' : ''}" data-a="set-ptype" data-v="${v}" aria-pressed="${periodDraft === v}" ${hasDraft && v !== cur ? 'disabled' : ''}>${E(l)}</button>`).join('')}</div><div class="set-foot">${B('set-save-period', 'Simpan Periode', 'primary', hasDraft || periodDraft === cur ? 'disabled' : '')}</div></div>`);
+    if (mode === 'read') {
+      return cardSection('Periode Penggajian', infoBlock([
+        { label: 'Tipe periode usaha', value: PERIOD_LABELS[cur] || cur }
+      ]));
+    }
+    const hasDraft = settingsStore.hasActiveDraft();
+    return cardSection('Periode Penggajian', `<div class="set-form">${errors.period ? notification('error', errors.period) : ''}<div class="muted">Satu tipe periode berlaku untuk seluruh penggajian baru ke depan.</div>${hasDraft ? notification('warning', 'Masih ada Draft penggajian aktif. Selesaikan atau hapus Draft terlebih dahulu sebelum mengubah tipe periode.', 'Perubahan terkunci sementara') : ''}<div class="lk-opts">${PERIOD_OPTS.map(([v, l]) => `<button type="button" class="lk-opt ${periodDraft === v ? 'on' : ''}" data-a="set-ptype" data-v="${v}" aria-pressed="${periodDraft === v}" ${hasDraft && v !== cur ? 'disabled' : ''}>${E(l)}</button>`).join('')}</div></div>`);
   }
 
   function usersCard() {
@@ -66,7 +89,7 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
       const actions = isOwner
         ? ''
         : `<div class="set-user-actions">${B('set-edit-user', 'Edit', 'sm', `data-id="${u.id}"`)}${B('set-toggle-user', u.active ? 'Nonaktifkan' : 'Aktifkan', 'sm ghost', `data-id="${u.id}"`)}</div>`;
-      return `<div class="set-user-row"><div class="grow"><div class="itemname">${E(u.name)}</div><div class="muted">${E(u.username)}</div></div>${badge}${actions}</div>`;
+      return `<div class="set-user-row"><div class="set-user-top"><div class="set-user-meta"><div class="itemname">${E(u.name)}</div><div class="muted set-user-email">${E(u.username)}</div></div>${badge}</div>${actions}</div>`;
     }).join('');
     return cardSection('', `<div class="set-sec-head"><h3 class="lk-label">Pengguna &amp; Akses</h3>${B('set-add-user', I('plus', 15) + ' Tambah Kasir', 'sm')}</div><div class="set-user-list">${listHtml}</div>`);
   }
@@ -81,8 +104,34 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
       shell(`<h1 class="route-title">Pengaturan</h1><section class="panel">${emptyState('Halaman Pengaturan hanya dapat diakses oleh Owner.', B('set-role', 'Kembali ke Mode Owner', 'primary', 'data-v="owner"'))}</section>`);
       return;
     }
-    if (!profileDraft) syncDrafts();
-    shell(`<h1 class="route-title">Pengaturan</h1><div class="set-stack">${profileCard()}${commCard()}${periodCard()}${usersCard()}${roleCard()}</div>`);
+    if (mode === 'edit' && !profileDraft) syncDrafts();
+    const isEdit = mode === 'edit';
+    const back = isEdit ? backNav('set-cancel', 'Pengaturan') : `<div class="set-mobile-back">${backNav('set-back', 'Menu')}</div>`;
+    const body = isEdit
+      ? `<form id="set-edit-form" novalidate><div class="set-stack">${profileCard()}${commCard()}${periodCard()}</div>${actionBar(B('set-cancel', 'Batal') + '<button type="submit" class="btn primary">Simpan Pengaturan</button>')}</form>`
+      : `<div class="set-stack">${profileCard()}${commCard()}${periodCard()}${usersCard()}${roleCard()}</div>${actionBar(B('set-edit', 'Edit Pengaturan', 'primary'))}`;
+    shell(`${back}<h1 class="route-title">${isEdit ? 'Edit Pengaturan' : 'Pengaturan'}</h1>${body}`);
+  }
+
+  function saveAll() {
+    errors = {};
+    const pRes = settingsStore.saveProfile(profileDraft, 'owner');
+    if (!pRes.ok) errors.profile = pRes.error;
+    const cRes = settingsStore.saveCommissions({
+      service: { type: commDraft.serviceType, rate: commDraft.serviceRate },
+      product: { type: commDraft.productType, rate: commDraft.productRate }
+    }, 'owner');
+    if (!cRes.ok) errors.comm = cRes.error;
+    if (periodDraft !== settingsStore.getPayrollPeriodType()) {
+      const perRes = settingsStore.savePayrollPeriodType(periodDraft, 'owner');
+      if (!perRes.ok) errors.period = perRes.error;
+    }
+    if (Object.keys(errors).length) { render(); return; }
+    mode = 'read';
+    notice = 'Pengaturan usaha berhasil disimpan.';
+    onChange({ profileChanged: true });
+    render();
+    window.scrollTo(0, 0);
   }
 
   function openUserDialog(editId = null) {
@@ -123,18 +172,13 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
     const a = b.dataset.a;
     if (a === 'dismiss-toast') { notice = ''; b.closest('.toast')?.remove(); return; }
     if (!a.startsWith('set-')) return;
+    if (a === 'set-back') { onChange({ backToMenu: true }); return; }
+    if (a === 'set-edit') { notice = ''; syncDrafts(); mode = 'edit'; render(); window.scrollTo(0, 0); return; }
+    if (a === 'set-cancel') { notice = ''; mode = 'read'; errors = {}; render(); window.scrollTo(0, 0); return; }
     if (a === 'set-pick-logo') { root.querySelector('#set-logo-input')?.click(); return; }
     if (a === 'set-rm-logo') { profileDraft.logoDataUrl = ''; profileDraft.logoName = ''; render(); return; }
     if (a === 'set-ctype') { commDraft[b.dataset.k] = b.dataset.v; errors.comm = ''; render(); return; }
     if (a === 'set-ptype') { periodDraft = b.dataset.v; errors.period = ''; render(); return; }
-    if (a === 'set-save-period') {
-      const r = settingsStore.savePayrollPeriodType(periodDraft, 'owner');
-      if (!r.ok) { errors.period = r.error; render(); return; }
-      errors.period = '';
-      notice = 'Tipe periode penggajian diperbarui.';
-      render();
-      return;
-    }
     if (a === 'set-add-user') { openUserDialog(null); return; }
     if (a === 'set-edit-user') { openUserDialog(b.dataset.id); return; }
     if (a === 'set-toggle-user') {
@@ -162,20 +206,20 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
   });
 
   root.addEventListener('input', ev => {
-    if (!isActive()) return;
+    if (!isActive() || mode !== 'edit') return;
     const t = ev.target;
-    if (t.closest('#set-profile-form') && profileDraft && Object.prototype.hasOwnProperty.call(profileDraft, t.name)) {
+    if (profileDraft && Object.prototype.hasOwnProperty.call(profileDraft, t.name)) {
       profileDraft[t.name] = t.value;
       errors.profile = '';
     }
-    if (t.closest('#set-comm-form') && commDraft && Object.prototype.hasOwnProperty.call(commDraft, t.name)) {
+    if (commDraft && Object.prototype.hasOwnProperty.call(commDraft, t.name)) {
       commDraft[t.name] = t.value;
       errors.comm = '';
     }
   });
 
   root.addEventListener('change', ev => {
-    if (!isActive() || ev.target.id !== 'set-logo-input') return;
+    if (!isActive() || mode !== 'edit' || ev.target.id !== 'set-logo-input') return;
     const file = ev.target.files?.[0];
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
@@ -194,31 +238,14 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
   });
 
   root.addEventListener('submit', ev => {
-    if (!isActive()) return;
-    if (ev.target.id === 'set-profile-form') {
-      ev.preventDefault();
-      const r = settingsStore.saveProfile(profileDraft, 'owner');
-      if (!r.ok) { errors.profile = r.error; render(); return; }
-      errors.profile = '';
-      notice = 'Profil usaha berhasil disimpan.';
-      onChange({ profileChanged: true });
-      render();
-    } else if (ev.target.id === 'set-comm-form') {
-      ev.preventDefault();
-      const r = settingsStore.saveCommissions({
-        service: { type: commDraft.serviceType, rate: commDraft.serviceRate },
-        product: { type: commDraft.productType, rate: commDraft.productRate }
-      }, 'owner');
-      if (!r.ok) { errors.comm = r.error; render(); return; }
-      errors.comm = '';
-      notice = 'Komisi default usaha berhasil disimpan.';
-      render();
-    }
+    if (!isActive() || ev.target.id !== 'set-edit-form') return;
+    ev.preventDefault();
+    saveAll();
   });
 
   return {
-    open() { notice = ''; syncDrafts(); render(); },
+    open() { mode = 'read'; notice = ''; syncDrafts(); render(); },
     render,
-    view: () => 'list'
+    view: () => 'detail'
   };
 }

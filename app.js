@@ -22,10 +22,11 @@ const posPage=createPosPage(appShell.main,view=>appShell.update(route,expanded,v
 const transactionsPage=createTransactionsPage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='transactions',role);
 const payrollPage=createPayrollPage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='payroll',role);
 const settingsPage=createSettingsPage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='settings',ev=>{
+  if(ev?.backToMenu){route='menu';renderRoute();window.scrollTo(0,0);return;}
   if(ev?.roleChanged&&ev.role==='cashier'){route='transactions';renderRoute();window.scrollTo(0,0);return;}
   if(ev?.profileChanged)appShell.update(route,expanded,hideBottom());
 });
-const hideBottom=()=>route==='payroll'?payrollPage.view()!=='list':route==='transactions'?transactionsPage.view()!=='list':route==='cashier'?posPage.view()!=='list':route==='employees'?employeePage.view()!=='list':route==='catalog'?catalogPage.view()!=='list':isStockRoute(route)&&stockPage.view()!=='list';
+const hideBottom=()=>route==='settings'?true:route==='payroll'?payrollPage.view()!=='list':route==='transactions'?transactionsPage.view()!=='list':route==='cashier'?posPage.view()!=='list':route==='employees'?employeePage.view()!=='list':route==='catalog'?catalogPage.view()!=='list':isStockRoute(route)&&stockPage.view()!=='list';
 function renderRoute(){
   if(role()!=='owner'&&ownerOnlyRoutes.has(route)){route='transactions';}
   if(route==='cashier'){posPage.render();return;}
