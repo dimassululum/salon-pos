@@ -5,7 +5,7 @@ import { F } from '../components/forms.js';
 import { statusLabel, emptyState, D } from '../components/data-display.js';
 import { notification, toast } from '../components/feedback.js';
 import { showDialog, showReasonDialog } from '../components/overlays.js';
-import { heroStat, filterButton, filterChips, listCard, detailHead, cardSection, detailLine, summaryRows, infoBlock, actionBar, openFilterSheet } from '../components/list-kit.js';
+import { heroStat, filterButton, filterChips, listCard, backNav, detailHead, cardSection, detailLine, summaryRows, infoBlock, actionBar, openFilterSheet } from '../components/list-kit.js';
 import { posStore } from '../services/pos-store.js';
 import { stockEngine } from '../services/stock-engine.js';
 
@@ -114,7 +114,7 @@ export function createTransactionsPage(root, onView, isActive, getRole = () => '
     if (!t) { toList(); return; }
     const owner = getRole() === 'owner';
     const who = [t.actor, t.customer.name, t.customer.phone].filter(Boolean).map(E).join(' · ');
-    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div>${detailHead({ title: t.id, badge: statusMark(t), meta: `${E(timeLabel(t.postedAt))} · ${who}` })}${isVoid(t) ? `<div class="lk-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}${cardSection('Item', itemsMarkup(t))}${summaryCard(t)}${t.note ? cardSection('', D('Catatan', E(t.note))) : ''}${actionBar(B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF') + (owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''))}`);
+    shell(`${backNav('trx-back', 'Transaksi')}${isVoid(t) ? `<div class="lk-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}${cardSection('', detailHead({ title: t.id, badge: statusMark(t), meta: `${E(timeLabel(t.postedAt))} · ${who}` }) + `<h3 class="lk-label">Item</h3>` + itemsMarkup(t))}${summaryCard(t)}${t.note ? cardSection('', D('Catatan', E(t.note))) : ''}${actionBar(B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF') + (owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''))}`);
   }
 
   function receiptHtml(t) {

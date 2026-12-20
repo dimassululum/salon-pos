@@ -5,7 +5,7 @@ import { F,showFieldErrors } from '../components/forms.js';
 import { status,D,emptyState } from '../components/data-display.js';
 import { toast,notification } from '../components/feedback.js';
 import { showDialog } from '../components/overlays.js';
-import { filterButton,filterChips,listCard,detailHead,cardSection,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
+import { filterButton,filterChips,listCard,backNav,detailHead,cardSection,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
 import { employeeStore } from '../services/employee-store.js';
 export function createEmployeePage(root,onView,isActive){
   let view='list',query='',statusFilter='active',positionFilter='all',gradeFilter='all',selected=null,notice='',draft=null,original=null;
@@ -67,7 +67,7 @@ export function createEmployeePage(root,onView,isActive){
   function detail(){
     const e=current();if(!e){view='list';return list();}
     const rowsInfo=[{label:'Nomor HP',value:e.phone||'—'},{label:'Tanggal bergabung',value:dateLabel(e.date)}];
-    shell('<div class="formtop"><button class="back" data-a="emp-back" aria-label="Kembali">'+I('back')+'</button><h1>Detail Pegawai</h1></div>'+detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+cardSection('Informasi',infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
+    shell(backNav('emp-back','Pegawai')+cardSection('',detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
   }
   function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
   function abandon(next){if(['add','edit'].includes(view)&&dirty())showDialog({title:'Buang perubahan?',content:'<p>Data yang belum disimpan akan hilang.</p>',confirmLabel:'Buang',cancelLabel:'Lanjut mengisi',destructive:true,onConfirm:next});else next();}

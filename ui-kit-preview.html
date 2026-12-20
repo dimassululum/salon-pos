@@ -189,9 +189,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
   }
 
 /* Detail */
-.lk-head{border:0;background:none;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:4px;margin:0 2px 14px}
-.lk-head-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.lk-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.lk-backbar{display:flex;align-items:center;margin:0 0 10px}
+.lk-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 6px 0 0;border:0;background:none;color:var(--sub,#66716A);font:600 14px/1.2 inherit;cursor:pointer;border-radius:6px}
+.lk-back:hover{color:var(--brand,#79584B)}
+.lk-dhead{display:flex;align-items:flex-start;gap:12px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line,#E6E6EA)}
+.lk-dhead-main{flex:1;min-width:0}
+.lk-dhead-main h2{margin:0;font-size:20px;line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.lk-dhead-main .muted{margin-top:2px;font-size:13px}
+.lk-dhead .status{flex-shrink:0}
 .lk-void-note{margin-bottom:12px}
 .lk-card2{margin-bottom:12px;padding:16px 18px;background:var(--surface,#fff);border:1px solid var(--line,#E6E6EA);border-radius:14px}
 .lk-label{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#66716A)}
@@ -229,11 +234,11 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 .cat-cards{padding:0}
 .cat-cards .lk-item:first-child{border-top:0}
 .cat-cards .lk-item-top strong:first-child{min-width:0;overflow-wrap:anywhere}
-.cat-card .detailgrid{margin-top:4px}
-.cat-media{display:flex;gap:12px;align-items:flex-start;margin:6px 0 10px}
-.cat-desc{margin:0;font-size:14px;color:var(--sub,#66716A);overflow-wrap:anywhere}
+.cat-card .detailgrid{margin-top:0;gap:16px 12px}
+.cat-desc{margin:0 0 14px;font-size:14px;line-height:1.5;color:var(--sub,#66716A);overflow-wrap:anywhere}
+.cat-comm-def{font-weight:500;font-size:12px}
 @media(max-width:767px){
-  .cat-card .detailgrid{grid-template-columns:1fr 1fr;gap:12px}
+  .cat-card .detailgrid{grid-template-columns:1fr 1fr;gap:16px 12px}
 }
 
 /* Pegawai list/detail overrides on top of list-kit */
@@ -479,9 +484,13 @@ const filterChips = (action, chips) =>
 const listCard = ({ action, id, title, amount = '', sub = '', badge = '', muted = false }) =>
   `<button type="button" class="lk-item ${muted ? 'is-void' : ''}" data-a="${action}" data-id="${E(id)}"><span class="lk-item-top"><strong>${E(title)}</strong>${amount ? `<strong class="lk-amt">${E(amount)}</strong>` : ''}</span><span class="lk-item-sub"><span>${E(sub)}</span>${badge}</span></button>`;
 
-// Plain detail header (title + status badge + muted meta line).
-const detailHead = ({ title, badge = '', meta = '' }) =>
-  `<header class="lk-head"><div class="lk-head-top"><h2>${E(title)}</h2>${badge}</div>${meta ? `<div class="muted">${meta}</div>` : ''}</header>`;
+// Frameless back navigation link above detail cards.
+const backNav = (action, label = 'Kembali') =>
+  `<div class="lk-backbar"><button type="button" class="lk-back" data-a="${action}" aria-label="Kembali ke ${E(label)}">${I('back', 18)}<span>${E(label)}</span></button></div>`;
+
+// Detail identity header inside the top card (uses <div> so it never collides with the global topbar <header> CSS).
+const detailHead = ({ title, badge = '', meta = '', thumb = '' }) =>
+  `<div class="lk-dhead">${thumb}<div class="lk-dhead-main"><h2>${E(title)}</h2>${meta ? `<div class="muted">${meta}</div>` : ''}</div>${badge}</div>`;
 
 const cardSection = (label, html, cls = '') => `<section class="lk-card2 ${cls}">${label ? `<h3 class="lk-label">${E(label)}</h3>` : ''}${html}</section>`;
 
@@ -577,7 +586,7 @@ function list(){shell(`<h1>Layanan &amp; Produk</h1><div class="tabs"><button cl
 function startForm(edit=false){view=edit?'edit':'add';draft=edit?{...current()}:{name:'',cat:'',price:'',buy:'',stock:0,desc:'',image:'',custom:false,ctype:'percent',rate:def()};form();}
 function form(){const edit=view==='edit';shell(`<div class="formtop"><button class="back" data-a="${edit?'detailBack':'list'}" aria-label="Kembali">${I('back')}</button><h1>${edit?'Edit':'Tambah'} ${kind()}</h1></div><form id="item" class="formpanel" novalidate><div class="fields">${P()?`<div class="upload"><div class="preview">${draft.image?`<img src="${E(draft.image)}" alt="Gambar produk">`:I('image',23)}</div><div><div style="font-weight:600;margin-bottom:7px">Gambar <span class="optional">(opsional)</span></div>${B('pickImage','Pilih gambar','sm')}<input id="img" type="file" accept="image/jpeg,image/png,image/webp" hidden>${draft.image?' '+B('removeImage','Hapus','sm ghost'):''}</div></div>`:''}<div class="two identity-fields">${F('Nama '+kind()+' *','name',draft.name,'text','required')}<label class="field">Kategori<select name="category"><option value="">Pilih kategori</option>${categories().map(c=>`<option value="${E(c)}" ${draft.cat===c?'selected':''}>${E(c)}</option>`).join('')}<option value="__new" ${draft.cat&&!categories().includes(draft.cat)?'selected':''}>+ Kategori baru</option></select><input name="newCategory" placeholder="Nama kategori" value="${draft.cat&&!categories().includes(draft.cat)?E(draft.cat):''}" style="${draft.cat&&!categories().includes(draft.cat)?'':'display:none'}"><span class="field-error" data-error="newCategory"></span></label></div>${P()?`<div class="three">${F(edit?'Harga pokok (Rp)':'Harga beli (Rp) *','buy',edit?Math.round(draft.buy):draft.buy,'number',edit?'readonly':'required min="0" step="1"','0')}${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}${F(edit?'Stok saat ini':'Stok awal *','stock',draft.stock,'number',edit?'readonly':'required min="0" step="1"')}</div>`:`<div class="two">${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}</div>`}<label class="field"><span>Deskripsi <span class="optional">(opsional)</span></span><textarea name="desc" rows="2">${E(draft.desc)}</textarea></label><div class="section">${commissionFields(draft,def()+'%')}</div></div><div class="error" id="err" role="alert"></div><div class="formfoot">${B(edit?'detailBack':'list','Batal')}<button type="submit" class="btn primary">Simpan</button></div></form>`);}
 function readDraft(){let f=root.querySelector('#item');if(!f)return;for(const k of ['name','price','buy','stock','desc','ctype','rate'])if(f.elements[k])draft[k]=f.elements[k].value;draft.cat=f.elements.category.value==='__new'?f.elements.newCategory.value:f.elements.category.value;draft.custom=f.elements.commissionMode.value==='custom';}
-function detail(){const x=current();if(!x){view='list';return list();}const hist=[...(x.history||[])].reverse();shell(`<div class="formtop"><button class="back" data-a="list" aria-label="Kembali">${I('back')}</button><h1>Detail ${kind()}</h1></div>${detailHead({title:x.name,badge:status(x),meta:E(x.cat||'Tanpa kategori')})}${cardSection('Informasi',`${x.image||x.desc?`<div class="cat-media">${P()&&x.image?thumb(x,56):''}${x.desc?`<p class="cat-desc">${E(x.desc)}</p>`:''}</div>`:''}<div class="detailgrid cat-info">${D('Kategori',E(x.cat||'—'))}${D('Komisi',comm(x)+(x.custom?'':' <span class="muted">Default</span>'))}${D('Status',x.active?'Aktif':'Nonaktif')}${P()?D('Harga pokok (WAC)',rp(x.buy),'price'):''}${D('Harga jual',rp(x.price),'price')}${P()?D('Stok saat ini',stock(x),'price'):''}</div>`,'cat-card')}${P()?cardSection('Riwayat stok',`<div class="desktop-data tablewrap"><table><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Jumlah</th><th>Harga/unit</th><th>Stok akhir</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${E(h.date)}</td><td>${E(h.type)}${h.ref?`<div class="muted">${E(h.ref)}</div>`:''}</td><td class="${h.delta<0?'red':'green'}">${h.delta>0?'+':''}${h.delta}</td><td>${rp(h.cost)}</td><td>${h.after}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${hist.map(h=>detailLine({name:h.type,sub:[h.ref,h.date].filter(Boolean).join(' · '),detail:`${rp(h.cost)}/unit · Stok akhir ${h.after}`,amount:(h.delta>0?'+':'')+h.delta})).join('')}</div>${hist.length?'':emptyState('Belum ada riwayat stok.')}`):''}${actionBar(B('toggle',x.active?'Nonaktifkan':'Aktifkan','')+B('edit','Edit '+kind(),'primary'))}`);}
+function detail(){const x=current();if(!x){view='list';return list();}const hist=[...(x.history||[])].reverse();const header=detailHead({title:x.name,meta:E(x.cat||'Tanpa kategori'),badge:status(x),thumb:P()?thumb(x,48):''});const desc=x.desc?`<p class="cat-desc">${E(x.desc)}</p>`:'';const facts=`<div class="detailgrid cat-info">${D('Harga jual',rp(x.price),'price')}${P()?D('Stok saat ini',stock(x),'price'):''}${P()?D('Harga pokok (WAC)',rp(x.buy),'price'):''}${D('Komisi',comm(x)+(x.custom?'':' <span class="muted cat-comm-def">Default</span>'))}</div>`;shell(`${backNav('list',kind())}${cardSection('',header+desc+facts,'cat-card')}${P()?cardSection('Riwayat stok',`<div class="desktop-data tablewrap"><table><thead><tr><th>Tanggal</th><th>Aktivitas</th><th>Jumlah</th><th>Harga/unit</th><th>Stok akhir</th></tr></thead><tbody>${hist.map(h=>`<tr><td>${E(h.date)}</td><td>${E(h.type)}${h.ref?`<div class="muted">${E(h.ref)}</div>`:''}</td><td class="${h.delta<0?'red':'green'}">${h.delta>0?'+':''}${h.delta}</td><td>${rp(h.cost)}</td><td>${h.after}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${hist.map(h=>detailLine({name:h.type,sub:[h.ref,h.date].filter(Boolean).join(' · '),detail:`${rp(h.cost)}/unit · Stok akhir ${h.after}`,amount:(h.delta>0?'+':'')+h.delta})).join('')}</div>${hist.length?'':emptyState('Belum ada riwayat stok.')}`):''}${actionBar(B('toggle',x.active?'Nonaktifkan':'Aktifkan','')+B('edit','Edit '+kind(),'primary'))}`);}
 function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!isActive())return;const a=b.dataset.a;notice='';if(a==='dismiss-toast'){b.closest('.toast')?.remove();return;}if(a==='tab'){tab=b.dataset.v;view='list';query='';category='all';statusFilter='active';stockFilter='all';}else if(a==='stock'){stockFilter=stockFilter===b.dataset.v?'all':b.dataset.v;}else if(a==='list'){view='list';}else if(a==='resetFilters'){resetFilters();}else if(a==='catFilter'){openFilters();return;}else if(a==='catChipRemove'){const k=b.dataset.k;if(k==='status')statusFilter='active';if(k==='cat')category='all';if(k==='stock')stockFilter='all';}else if(a==='detail'){selected=Number(b.dataset.id);view='detail';}else if(a==='detailBack'){view='detail';}else if(a==='add'){startForm();return;}else if(a==='edit'){startForm(true);return;}else if(a==='toggle'){const x=current();const action=x.active?'Nonaktifkan':'Aktifkan';showDialog({title:action+' '+kind().toLowerCase()+'?',content:`<p>${x.active?'Item tidak akan tersedia di kasir. Riwayat tetap tersimpan.':'Item kembali tersedia di kasir.'}</p>`,confirmLabel:action,destructive:x.active,onConfirm:()=>{catalogStore.toggle(tab,selected);notice='Status berhasil diperbarui.';render();}});return;}else if(a==='pickImage'){root.querySelector('#img').click();return;}else if(a==='removeImage'){readDraft();draft.image='';}render();});
 root.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;root.querySelector('#table').innerHTML=table();}});
@@ -776,7 +785,7 @@ function createStockPage(root,onView,isActive){
   }
   function detail(){
     const t=e.find(selected);if(!t){toList();return;}
-    shell(`${head('Detail '+cfg().title)}${detailHead({title:t.id,badge:statusMark(t),meta:`${E(e.formatDate(t.date))} · ${E(t.actor)}`})}${t.voided?`<div class="lk-void-note">${notification('error',`Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}. Jumlah dan nilai persediaan telah dikembalikan.`,'Transaksi dibatalkan')}</div>`:''}${cardSection('Produk',detailRows(t))}${summaryCard(t)}${t.voided?'':actionBar(B('stk-void','Batalkan Transaksi','danger-outline'))}`);
+    shell(`${backNav('stk-back',cfg().title)}${t.voided?`<div class="lk-void-note">${notification('error',`Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}. Jumlah dan nilai persediaan telah dikembalikan.`,'Transaksi dibatalkan')}</div>`:''}${cardSection('',detailHead({title:t.id,badge:statusMark(t),meta:`${E(e.formatDate(t.date))} · ${E(t.actor)}`})+'<h3 class="lk-label">Produk</h3>'+detailRows(t))}${summaryCard(t)}${t.voided?'':actionBar(B('stk-void','Batalkan Transaksi','danger-outline'))}`);
   }
   function blocked(message='Sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.'){
     showDialog({title:'Transaksi tidak dapat dibatalkan',content:`<p>${E(message)}</p>`,confirmLabel:'Tutup',onlyConfirm:true});
@@ -952,7 +961,7 @@ function createEmployeePage(root,onView,isActive){
   function detail(){
     const e=current();if(!e){view='list';return list();}
     const rowsInfo=[{label:'Nomor HP',value:e.phone||'—'},{label:'Tanggal bergabung',value:dateLabel(e.date)}];
-    shell('<div class="formtop"><button class="back" data-a="emp-back" aria-label="Kembali">'+I('back')+'</button><h1>Detail Pegawai</h1></div>'+detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+cardSection('Informasi',infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
+    shell(backNav('emp-back','Pegawai')+cardSection('',detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
   }
   function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
   function abandon(next){if(['add','edit'].includes(view)&&dirty())showDialog({title:'Buang perubahan?',content:'<p>Data yang belum disimpan akan hilang.</p>',confirmLabel:'Buang',cancelLabel:'Lanjut mengisi',destructive:true,onConfirm:next});else next();}
@@ -1998,7 +2007,7 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
     if (!t) { toList(); return; }
     const owner = getRole() === 'owner';
     const who = [t.actor, t.customer.name, t.customer.phone].filter(Boolean).map(E).join(' · ');
-    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div>${detailHead({ title: t.id, badge: statusMark(t), meta: `${E(timeLabel(t.postedAt))} · ${who}` })}${isVoid(t) ? `<div class="lk-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}${cardSection('Item', itemsMarkup(t))}${summaryCard(t)}${t.note ? cardSection('', D('Catatan', E(t.note))) : ''}${actionBar(B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF') + (owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''))}`);
+    shell(`${backNav('trx-back', 'Transaksi')}${isVoid(t) ? `<div class="lk-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}${cardSection('', detailHead({ title: t.id, badge: statusMark(t), meta: `${E(timeLabel(t.postedAt))} · ${who}` }) + `<h3 class="lk-label">Item</h3>` + itemsMarkup(t))}${summaryCard(t)}${t.note ? cardSection('', D('Catatan', E(t.note))) : ''}${actionBar(B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF') + (owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''))}`);
   }
 
   function receiptHtml(t) {

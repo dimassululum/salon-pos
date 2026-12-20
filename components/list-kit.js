@@ -21,9 +21,13 @@ export const filterChips = (action, chips) =>
 export const listCard = ({ action, id, title, amount = '', sub = '', badge = '', muted = false }) =>
   `<button type="button" class="lk-item ${muted ? 'is-void' : ''}" data-a="${action}" data-id="${E(id)}"><span class="lk-item-top"><strong>${E(title)}</strong>${amount ? `<strong class="lk-amt">${E(amount)}</strong>` : ''}</span><span class="lk-item-sub"><span>${E(sub)}</span>${badge}</span></button>`;
 
-// Plain detail header (title + status badge + muted meta line).
-export const detailHead = ({ title, badge = '', meta = '' }) =>
-  `<header class="lk-head"><div class="lk-head-top"><h2>${E(title)}</h2>${badge}</div>${meta ? `<div class="muted">${meta}</div>` : ''}</header>`;
+// Frameless back navigation link above detail cards.
+export const backNav = (action, label = 'Kembali') =>
+  `<div class="lk-backbar"><button type="button" class="lk-back" data-a="${action}" aria-label="Kembali ke ${E(label)}">${I('back', 18)}<span>${E(label)}</span></button></div>`;
+
+// Detail identity header inside the top card (uses <div> so it never collides with the global topbar <header> CSS).
+export const detailHead = ({ title, badge = '', meta = '', thumb = '' }) =>
+  `<div class="lk-dhead">${thumb}<div class="lk-dhead-main"><h2>${E(title)}</h2>${meta ? `<div class="muted">${meta}</div>` : ''}</div>${badge}</div>`;
 
 export const cardSection = (label, html, cls = '') => `<section class="lk-card2 ${cls}">${label ? `<h3 class="lk-label">${E(label)}</h3>` : ''}${html}</section>`;
 

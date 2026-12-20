@@ -4,7 +4,7 @@ import { B,iconButton } from '../components/actions.js';
 import { F,showFieldErrors } from '../components/forms.js';
 import { thumb,statusLabel,D,emptyState } from '../components/data-display.js';
 import { notification,toast } from '../components/feedback.js';
-import { filterButton,filterChips,listCard,detailHead,cardSection,detailLine,summaryRows,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
+import { filterButton,filterChips,listCard,backNav,detailHead,cardSection,detailLine,summaryRows,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
 import { showDialog,showProductPicker,showReasonDialog } from '../components/overlays.js';
 import { catalogStore } from '../services/catalog-store.js';
 import { stockEngine } from '../services/stock-engine.js';
@@ -191,7 +191,7 @@ export function createStockPage(root,onView,isActive){
   }
   function detail(){
     const t=e.find(selected);if(!t){toList();return;}
-    shell(`${head('Detail '+cfg().title)}${detailHead({title:t.id,badge:statusMark(t),meta:`${E(e.formatDate(t.date))} · ${E(t.actor)}`})}${t.voided?`<div class="lk-void-note">${notification('error',`Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}. Jumlah dan nilai persediaan telah dikembalikan.`,'Transaksi dibatalkan')}</div>`:''}${cardSection('Produk',detailRows(t))}${summaryCard(t)}${t.voided?'':actionBar(B('stk-void','Batalkan Transaksi','danger-outline'))}`);
+    shell(`${backNav('stk-back',cfg().title)}${t.voided?`<div class="lk-void-note">${notification('error',`Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}. Jumlah dan nilai persediaan telah dikembalikan.`,'Transaksi dibatalkan')}</div>`:''}${cardSection('',detailHead({title:t.id,badge:statusMark(t),meta:`${E(e.formatDate(t.date))} · ${E(t.actor)}`})+'<h3 class="lk-label">Produk</h3>'+detailRows(t))}${summaryCard(t)}${t.voided?'':actionBar(B('stk-void','Batalkan Transaksi','danger-outline'))}`);
   }
   function blocked(message='Sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.'){
     showDialog({title:'Transaksi tidak dapat dibatalkan',content:`<p>${E(message)}</p>`,confirmLabel:'Tutup',onlyConfirm:true});
