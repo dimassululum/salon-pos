@@ -4,13 +4,14 @@ import { B,iconButton } from '../components/actions.js';
 import { F,showFieldErrors } from '../components/forms.js';
 import { thumb,statusLabel,D,emptyState } from '../components/data-display.js';
 import { notification,toast } from '../components/feedback.js';
+import { heroStat,filterButton,filterChips,listCard,detailHead,cardSection,detailLine,summaryRows,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
 import { showDialog,showProductPicker,showReasonDialog } from '../components/overlays.js';
 import { catalogStore } from '../services/catalog-store.js';
 import { stockEngine } from '../services/stock-engine.js';
 export function createStockPage(root,onView,isActive){
   const e=stockEngine;
   const configs={restock:{title:'Restock',add:'Tambah Restock',summary:'Total Restock'},usage:{title:'Pemakaian Operasional',add:'Tambah Pemakaian',summary:'Total Pemakaian'},adjustment:{title:'Koreksi Stok',add:'Tambah Koreksi Stok',summary:'Total Koreksi'}};
-  let kind='restock',view='list',query='',period='month',statusFilter='all',from='',to='',selected=null,draft=null,notice='',conflicts=[],attempted=false;
+  let kind='restock',view='list',query='',period='month',statusFilter='recorded',from='',to='',selected=null,draft=null,notice='',conflicts=[],attempted=false;
   const cfg=()=>configs[kind],todayISO=()=>e.dateKey(),pFor=l=>e.get(l.pid),isRest=()=>kind==='restock',isUsage=()=>kind==='usage',isAdj=()=>kind==='adjustment';
   const sum=(arr,fn)=>arr.reduce((s,l)=>s+fn(l),0);
   const sumBig=(arr,fn)=>arr.reduce((s,l)=>s+fn(l),0n);
@@ -27,7 +28,7 @@ export function createStockPage(root,onView,isActive){
   const back=()=>`<button type="button" class="back" data-a="stk-back" aria-label="Kembali">${I('back')}</button>`;
   const head=title=>`<div class="formtop">${back()}<h1>${E(title)}</h1></div>`;
   const shell=html=>{root.innerHTML=`${notice?toast(notice):''}${html}`;onView(view);};
-  function resetFilters(){query='';period='month';statusFilter='all';from=todayISO().slice(0,7)+'-01';to=todayISO();}
+  function resetFilters(){query='';period='month';statusFilter='recorded';from=todayISO().slice(0,7)+'-01';to=todayISO();}
   function filtered(){
     const q=query.trim().toLowerCase(),today=todayISO();
     return e.list(kind).filter(t=>(statusFilter==='all'||(statusFilter==='void'?t.voided:!t.voided))&&
@@ -38,14 +39,45 @@ export function createStockPage(root,onView,isActive){
   const recordQty=t=>`${t.lines.length} produk${isAdj()?'':`<div class="muted">${sum(t.lines,l=>l.qty)} unit</div>`}`;
   const recordValue=t=>isAdj()?movementSummary(t.lines):`<strong>${e.money(total(t.lines))}</strong>`;
   const action=t=>iconButton('stk-detail','eye','Detail '+t.id,`data-id="${t.id}"`);
+  const PERIODS=[['month','Bulan ini'],['today','Hari ini'],['all','Semua tanggal'],['custom','Rentang tanggal']];
+  const STATUSES=[['recorded','Tercatat'],['all','Semua status'],['void','Dibatalkan']];
+  const label=(arr,v)=>arr.find(x=>x[0]===v)?.[1]||'';
+  const DEFAULTS={period:'month',statusFilter:'recorded'};
+  const activeCount=()=>(period!=='month'?1:0)+(statusFilter!=='recorded'?1:0);
+  const rangeInvalid=()=>period==='custom'&&(!from||!to||from>to);
+  const signedValue=v=>(v>0n?'+':v<0n?'−':'')+e.money(v<0n?-v:v);
+  const rowAmount=t=>isAdj()?signedValue(netValue(t.lines)):e.money(total(t.lines));
+  function heroMarkup(){
+    if(rangeInvalid())return '';
+    const rows=filtered(),per=label(PERIODS,period).toLowerCase();
+    if(statusFilter==='void')return heroStat({label:'Transaksi dibatalkan',total:String(rows.length),sub:`transaksi · ${per}`,tone:'void'});
+    const ok=rows.filter(t=>!t.voided),all=ok.flatMap(t=>t.lines);
+    if(isAdj())return heroStat({label:`Perubahan nilai persediaan · ${per}`,total:signedValue(netValue(all)),sub:`${ok.length} transaksi`});
+    return heroStat({label:`${isRest()?'Total pembelian':'Total biaya pemakaian'} · ${per}`,total:e.money(total(all)),sub:`${ok.length} transaksi`});
+  }
+  function chipsMarkup(){
+    const chips=[];
+    if(period!=='month')chips.push({key:'period',label:label(PERIODS,period)});
+    if(statusFilter!=='recorded')chips.push({key:'status',label:label(STATUSES,statusFilter)});
+    return filterChips('stk-chip-remove',chips);
+  }
   function listRows(){
-    const rows=filtered(),rangeError=period==='custom'&&(!from||!to||from>to);
-    if(rangeError)return `<div class="stock-list-error">${notification('error','Pilih tanggal awal dan akhir yang valid.','Rentang tanggal tidak valid')}</div>`;
+    if(rangeInvalid())return `<div class="stock-list-error">${notification('error','Pilih tanggal awal dan akhir yang valid.','Rentang tanggal tidak valid')}</div>`;
+    const rows=filtered();
     if(!rows.length)return emptyState('Tidak ada transaksi '+cfg().title.toLowerCase()+'.',B('stk-reset','Reset filter'))+`<div class="foot">0 transaksi</div>`;
-    return `<div class="desktop-data tablewrap"><table class="stock-table"><thead><tr><th>Transaksi</th><th>Produk</th><th>${isAdj()?'Selisih stok':isRest()?'Total':'Total biaya'}</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(t=>`<tr><td><button class="namebutton" type="button" data-a="stk-detail" data-id="${t.id}">${t.id}</button><div class="muted">${e.formatDate(t.date)}</div></td><td>${recordQty(t)}</td><td>${recordValue(t)}</td><td>${statusMark(t)}</td><td>${action(t)}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${rows.map(t=>`<div class="compact-item"><div class="grow"><div class="itemname">${t.id}</div><div class="muted">${e.formatDate(t.date)} · ${t.lines.length} produk${isAdj()?'':` · ${sum(t.lines,l=>l.qty)} unit`}</div><div class="compact-meta">${recordValue(t)}${statusMark(t)}</div></div>${action(t)}</div>`).join('')}</div><div class="foot">${rows.length} transaksi</div>`;
+    return `<div class="desktop-data tablewrap"><table class="stock-table"><thead><tr><th>Transaksi</th><th>Produk</th><th>${isAdj()?'Selisih stok':isRest()?'Total':'Total biaya'}</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(t=>`<tr><td><button class="namebutton" type="button" data-a="stk-detail" data-id="${t.id}">${t.id}</button><div class="muted">${e.formatDate(t.date)}</div></td><td>${recordQty(t)}</td><td>${recordValue(t)}</td><td>${statusMark(t)}</td><td>${action(t)}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${rows.map(t=>listCard({action:'stk-detail',id:t.id,title:t.id,amount:rowAmount(t),sub:`${e.formatDate(t.date)} · ${t.lines.length} produk${isAdj()?'':` · ${sum(t.lines,l=>l.qty)} unit`}`,badge:t.voided?statusMark(t):'',muted:t.voided})).join('')}</div><div class="foot">${rows.length} transaksi</div>`;
+  }
+  const selectField=(id,aria,opts,cur)=>`<div class="filter stock-status"><select id="${id}" aria-label="${aria}">${opts.map(([v,l])=>option(v,l,cur)).join('')}</select></div>`;
+  function refreshList(){
+    const set=(sel,h)=>{const n=root.querySelector(sel);if(n)n.innerHTML=h;};
+    set('#stock-rows',listRows());set('#stock-hero',heroMarkup());set('#stock-chips',chipsMarkup());
+    const f=root.querySelector('.lk-filter-btn');if(f)f.outerHTML=filterButton('stk-filter',activeCount());
   }
   function list(){
-    shell(`<h1 class="route-title">${cfg().title}</h1><section class="panel"><div class="toolbar stock-toolbar"><div class="search">${I('search',18)}<input id="stock-search" type="search" value="${E(query)}" placeholder="Cari nomor transaksi atau produk..." aria-label="Cari nomor transaksi atau produk"></div><div class="filter stock-period"><select id="stock-period" aria-label="Filter tanggal">${[['month','Bulan ini'],['today','Hari ini'],['all','Semua tanggal'],['custom','Rentang tanggal']].map(([v,l])=>option(v,l,period)).join('')}</select></div><div class="filter stock-status"><select id="stock-status" aria-label="Filter status">${[['all','Semua status'],['recorded','Tercatat'],['void','Dibatalkan']].map(([v,l])=>option(v,l,statusFilter)).join('')}</select></div>${B('stk-add',I('plus',16)+' '+cfg().add,'primary')}</div>${period==='custom'?`<div class="two stock-date-range">${F('Dari','stock-from',from,'date',`max="${todayISO()}"`)}${F('Sampai','stock-to',to,'date',`min="${E(from)}" max="${todayISO()}"`)}</div>`:''}<div id="stock-rows">${listRows()}</div></section>`);
+    shell(`<h1 class="route-title">${cfg().title}</h1><div class="stock-lk"><div id="stock-hero">${heroMarkup()}</div><section class="panel"><div class="toolbar lk-toolbar stock-toolbar"><div class="search">${I('search',18)}<input id="stock-search" type="search" value="${E(query)}" placeholder="Cari transaksi atau produk..." aria-label="Cari nomor transaksi atau produk"></div>${filterButton('stk-filter',activeCount())}<div class="lk-inline-filters">${selectField('stock-period','Filter tanggal',PERIODS,period)}${selectField('stock-status','Filter status',STATUSES,statusFilter)}</div>${B('stk-add',I('plus',16)+' '+cfg().add,'primary')}</div><div class="lk-inline-filters">${period==='custom'?`<div class="two stock-date-range">${F('Dari','stock-from',from,'date',`max="${todayISO()}"`)}${F('Sampai','stock-to',to,'date',`min="${E(from)}" max="${todayISO()}"`)}</div>`:''}</div><div id="stock-chips">${chipsMarkup()}</div><div id="stock-rows">${listRows()}</div></section></div>`);
+  }
+  function openSheet(){
+    openFilterSheet({groups:[{key:'period',title:'Tanggal',options:PERIODS},{key:'statusFilter',title:'Status',options:STATUSES}],values:{period,statusFilter,from,to},defaults:DEFAULTS,today:todayISO(),onApply:v=>{({period,statusFilter,from,to}=v);list();}});
   }
   function startForm(){
     draft={date:todayISO(),lines:[],note:''};attempted=false;conflicts=[];notice='';view='add';form();window.scrollTo(0,0);
@@ -149,19 +181,25 @@ export function createStockPage(root,onView,isActive){
     const headCells=isAdj()?'<th>Produk / Alasan</th><th>Stok</th><th>Selisih</th><th>Nilai koreksi</th>':`<th>Produk</th><th>Jumlah</th><th>${isRest()?'Harga beli/unit':'Biaya/unit'}</th><th>Subtotal</th>`;
     const cost=l=>e.money(l.cost,isRest()?2:0);
     const tableRows=ls.map(l=>`<tr><td>${name(l)}</td>${isAdj()?`<td>${l.before.qty} → ${l.after.qty}</td><td class="${color(l.delta)}"><strong>${signedQty(l.delta)}</strong></td><td><strong>${signedMoney(l.delta,l.value)}</strong><div class="muted">${cost(l)}/unit</div></td>`:`<td class="${isUsage()?'red':'green'}">${signedQty(l.delta)}</td><td>${cost(l)}</td><td><strong>${e.money(l.value)}</strong></td>`}</tr>`).join('');
-    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr>${headCells}</tr></thead><tbody>${tableRows}</tbody></table></div><div class="mobile-data">${ls.map(l=>`<div class="compact-item stock-detail-item"><div class="grow">${name(l)}${isAdj()?`<div class="muted">Stok: ${l.before.qty} → ${l.after.qty}</div><div class="muted">${cost(l)}/unit</div>`:`<div class="muted">${l.qty} unit × ${cost(l)}</div>`}</div><div class="stock-detail-amount">${isAdj()?`<strong class="${color(l.delta)}">${signedQty(l.delta)} unit</strong><strong>${signedMoney(l.delta,l.value)}</strong>`:`<strong>${e.money(l.value)}</strong>`}</div></div>`).join('')}</div>`;
+    const line=l=>isAdj()
+      ?detailLine({name:l.name,sub:e.reasons[l.reason]+(l.explanation?': '+l.explanation:''),detail:`Stok ${l.before.qty} → ${l.after.qty} · ${signedQty(l.delta)} unit · ${cost(l)}/unit`,amount:signedMoney(l.delta,l.value)})
+      :detailLine({name:l.name,sub:`Stok: ${l.before.qty} → ${l.after.qty}`,detail:`${l.qty} unit × ${cost(l)}`,amount:e.money(l.value)});
+    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr>${headCells}</tr></thead><tbody>${tableRows}</tbody></table></div><div class="mobile-data">${ls.map(line).join('')}</div>`;
   }
-  function detailSummary(t){
+  function summaryCard(t){
     const ls=t.lines;
+    let rows;
     if(isAdj()){
       const v=netValue(ls);
-      return `<div class="stock-correction-summary"><h3>Ringkasan Koreksi</h3><div class="stock-summary"><div>Penambahan stok<div class="muted">${pos(ls)} unit</div></div><strong class="green">${pos(ls)?'+':''}${e.money(posValue(ls))}</strong></div><div class="stock-summary"><div>Pengurangan stok<div class="muted">${neg(ls)} unit</div></div><strong class="red">${neg(ls)?'−':''}${e.money(negValue(ls))}</strong></div><div class="section stock-summary"><div><strong>Perubahan nilai persediaan</strong><div class="muted">${ls.length} produk</div></div><strong class="stock-total-value">${v>0n?'+':''}${e.money(v)}</strong></div></div>`;
-    }
-    return `<div class="stock-summary"><div><strong>${isRest()?'Total Restock':'Total Biaya Pemakaian'}</strong><div class="muted">${ls.length} produk · ${sum(ls,l=>l.qty)} unit</div></div><strong class="stock-total-value">${e.money(total(ls))}</strong></div>`;
+      rows=[{label:`Penambahan stok · ${pos(ls)} unit`,value:(pos(ls)?'+':'')+e.money(posValue(ls))},{label:`Pengurangan stok · ${neg(ls)} unit`,value:(neg(ls)?'−':'')+e.money(negValue(ls))},{label:'Perubahan nilai persediaan',value:signedValue(v),grand:true}];
+    }else rows=[{label:'Jumlah produk',value:`${ls.length} produk · ${sum(ls,l=>l.qty)} unit`},{label:isRest()?'Total Restock':'Total Biaya Pemakaian',value:e.money(total(ls)),grand:true}];
+    const info=[{label:'Dicatat oleh',value:t.actor},{label:'Waktu pencatatan',value:timeLabel(t.posted)}];
+    if(t.note)info.push({label:'Catatan',value:t.note});
+    return cardSection('',summaryRows(rows)+infoBlock(info));
   }
   function detail(){
     const t=e.find(selected);if(!t){toList();return;}
-    shell(`${head('Detail '+cfg().title)}<section class="formpanel stock-detail"><div class="detailhead stock-detail-head"><div><h2>${t.id}</h2><div class="muted">${e.formatDate(t.date)}</div></div>${statusMark(t)}</div><div class="detailgrid stock-meta">${D('Dicatat oleh',E(t.actor))}${D('Waktu pencatatan',E(timeLabel(t.posted)))}</div><div class="section stock-detail-lines"><h3>Daftar produk</h3>${detailRows(t)}</div><div class="section">${detailSummary(t)}</div>${t.note?`<div class="section">${D('Catatan',E(t.note))}</div>`:''}${t.voided?`<div class="section">${notification('error','Alasan: '+t.voidReason,'Transaksi dibatalkan')}<div class="muted stock-void-meta">${E(t.voidedBy)} · ${E(timeLabel(t.voidedAt))} · Jumlah dan nilai persediaan telah dikembalikan.</div></div>`:`<div class="section stock-void-actions">${B('stk-void','Batalkan Transaksi','danger-outline')}</div>`}</section>`);
+    shell(`${head('Detail '+cfg().title)}${detailHead({title:t.id,badge:statusMark(t),meta:`${E(e.formatDate(t.date))} · ${E(t.actor)}`})}${t.voided?`<div class="lk-void-note">${notification('error',`Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}. Jumlah dan nilai persediaan telah dikembalikan.`,'Transaksi dibatalkan')}</div>`:''}${cardSection('Produk',detailRows(t))}${summaryCard(t)}${t.voided?'':actionBar(B('stk-void','Batalkan Transaksi','danger-outline'))}`);
   }
   function blocked(message='Sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.'){
     showDialog({title:'Transaksi tidak dapat dibatalkan',content:`<p>${E(message)}</p>`,confirmLabel:'Tutup',onlyConfirm:true});
@@ -176,7 +214,9 @@ export function createStockPage(root,onView,isActive){
     if(action==='dismiss-toast'){notice='';b.closest('.toast')?.remove();return;}
     if(!action.startsWith('stk-'))return;
     if(action==='stk-add'){startForm();return;}
-    if(action==='stk-reset'){resetFilters();period='all';list();return;}
+    if(action==='stk-reset'){resetFilters();period='all';statusFilter='all';list();return;}
+    if(action==='stk-filter'){openSheet();return;}
+    if(action==='stk-chip-remove'){if(b.dataset.k==='period')period='month';if(b.dataset.k==='status')statusFilter='recorded';list();return;}
     if(action==='stk-detail'){selected=b.dataset.id;view='detail';notice='';detail();window.scrollTo(0,0);return;}
     if(action==='stk-back'){leave(toList);return;}
     if(action==='stk-void'){requestVoid();return;}
@@ -193,7 +233,7 @@ export function createStockPage(root,onView,isActive){
   });
   root.addEventListener('input',ev=>{
     if(!isActive())return;const t=ev.target;
-    if(view==='list'&&t.id==='stock-search'){query=t.value;root.querySelector('#stock-rows').innerHTML=listRows();return;}
+    if(view==='list'&&t.id==='stock-search'){query=t.value;refreshList();return;}
     if(view!=='add'||!t.closest('#stock-form'))return;
     if(t.name==='date'&&!isAdj()){draft.date=t.value;clearError('date');return;}
     if(t.name==='stock-note'){draft.note=t.value;return;}
@@ -211,8 +251,8 @@ export function createStockPage(root,onView,isActive){
     if(!isActive())return;const t=ev.target;
     if(view==='list'){
       if(t.id==='stock-period'){period=t.value;list();return;}
-      if(t.id==='stock-status'){statusFilter=t.value;root.querySelector('#stock-rows').innerHTML=listRows();return;}
-      if(t.name==='stock-from'||t.name==='stock-to'){if(t.name==='stock-from'){from=t.value;root.querySelector('[name="stock-to"]').min=from;}else to=t.value;root.querySelector('#stock-rows').innerHTML=listRows();}return;
+      if(t.id==='stock-status'){statusFilter=t.value;refreshList();return;}
+      if(t.name==='stock-from'||t.name==='stock-to'){if(t.name==='stock-from'){from=t.value;root.querySelector('[name="stock-to"]').min=from;}else to=t.value;refreshList();}return;
     }
     if(view!=='add')return;const m=/^reason_(\d+)$/.exec(t.name);if(m){const l=draft.lines.find(x=>x.pid===Number(m[1]));if(l){l.reason=t.value;if(l.reason!=='other')l.explanation='';refreshLine(l,true);root.querySelector(`[name="reason_${l.pid}"]`)?.focus();}}
   });

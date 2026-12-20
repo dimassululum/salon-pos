@@ -1,0 +1,8 @@
+/* Stok list/detail additions on top of the shared list kit */
+.stock-lk .lk-void-note{margin-bottom:12px}
+.stock-lk .lk-item-top strong:first-child{min-width:0;overflow-wrap:anywhere}
+@media (max-width:767px){
+  .stock-lk .lk-toolbar .search{flex:1 1 0;min-width:0}
+  .stock-lk .lk-toolbar>.btn.primary{flex:1 1 100%;width:100%;order:3}
+  .lk-bar .btn{width:100%}
+}

@@ -5,6 +5,7 @@ import { F,showFieldErrors } from '../components/forms.js';
 import { status,D,emptyState } from '../components/data-display.js';
 import { toast,notification } from '../components/feedback.js';
 import { showDialog } from '../components/overlays.js';
+import { heroStat,filterButton,filterChips,listCard,detailHead,cardSection,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
 import { employeeStore } from '../services/employee-store.js';
 export function createEmployeePage(root,onView,isActive){
   let view='list',query='',statusFilter='active',positionFilter='all',gradeFilter='all',selected=null,notice='',draft=null,original=null;
@@ -29,10 +30,34 @@ export function createEmployeePage(root,onView,isActive){
     if(!all.length)return emptyState('Belum ada pegawai.',B('emp-add',I('plus',15)+' Tambah Pegawai','primary'))+'<div class="foot">0 pegawai</div>';
     if(!a.length)return emptyState('Tidak ada hasil.',B('emp-reset','Reset filter'))+'<div class="foot">0 pegawai</div>';
     const action=e=>iconButton('emp-detail','eye','Detail '+E(e.name),'data-id="'+e.id+'"');
-    return '<div class="desktop-data tablewrap"><table class="employee-table"><thead><tr><th>Nama pegawai</th><th>Posisi</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+a.map(e=>'<tr><td><button class="namebutton" data-a="emp-detail" data-id="'+e.id+'">'+E(e.name)+'</button></td><td>'+E(e.position||'—')+'</td><td>'+E(e.grade||'—')+'</td><td>'+status(e)+'</td><td>'+action(e)+'</td></tr>').join('')+'</tbody></table></div><div class="mobile-data">'+a.map(e=>'<div class="compact-item compact-master"><div class="compact-identity"><div class="itemname">'+E(e.name)+'</div>'+([e.position,e.grade].some(Boolean)?'<div class="muted">'+[e.position,e.grade].filter(Boolean).map(E).join(' · ')+'</div>':'')+'</div><div class="compact-record-status">'+status(e)+'</div>'+action(e)+'</div>').join('')+'</div><div class="foot">'+a.length+' pegawai</div>';
+    return '<div class="desktop-data tablewrap"><table class="employee-table"><thead><tr><th>Nama pegawai</th><th>Posisi</th><th>Jabatan</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+a.map(e=>'<tr><td><button class="namebutton" data-a="emp-detail" data-id="'+e.id+'">'+E(e.name)+'</button></td><td>'+E(e.position||'—')+'</td><td>'+E(e.grade||'—')+'</td><td>'+status(e)+'</td><td>'+action(e)+'</td></tr>').join('')+'</tbody></table></div><div class="mobile-data">'+a.map(e=>listCard({action:'emp-detail',id:e.id,title:e.name,sub:[e.position,e.grade].filter(Boolean).join(' · '),badge:e.active?'':status(e),muted:!e.active})).join('')+'</div><div class="foot">'+a.length+' pegawai</div>';
+  }
+  const STATUSES=[['active','Aktif'],['inactive','Nonaktif'],['all','Semua status']];
+  const sel=(id,l,opts,cur)=>'<div class="filter"><select id="'+id+'" aria-label="'+l+'">'+opts.map(([v,t])=>option(v,t,cur)).join('')+'</select></div>';
+  const masterOpts=(type,label)=>[['all','Semua '+label.toLowerCase()]].concat(master(type).map(m=>[String(m.id),m.name]));
+  const activeCount=()=>(statusFilter!=='active'?1:0)+(positionFilter!=='all'?1:0)+(gradeFilter!=='all'?1:0);
+  const nameOf=(type,id)=>master(type).find(m=>String(m.id)===id)?.name||'';
+  function chipsMarkup(){
+    const c=[];
+    if(statusFilter!=='active')c.push({key:'status',label:STATUSES.find(x=>x[0]===statusFilter)[1]});
+    if(positionFilter!=='all')c.push({key:'position',label:nameOf('position',positionFilter)});
+    if(gradeFilter!=='all')c.push({key:'grade',label:nameOf('grade',gradeFilter)});
+    return filterChips('emp-chip-remove',c);
+  }
+  function heroMarkup(){
+    const all=employeeStore.list(),on=all.filter(e=>e.active).length,off=all.length-on,pct=n=>all.length?Math.round(n/all.length*100):0;
+    return heroStat({label:'Pegawai aktif',total:String(on),sub:'dari '+all.length+' pegawai',minis:[{label:'Aktif',value:String(on),pct:pct(on)},{label:'Nonaktif',value:String(off),pct:pct(off)}]});
+  }
+  function refresh(){
+    const r=root.querySelector('#emp-results');if(r)r.innerHTML=rows();
+    const c=root.querySelector('#emp-chips');if(c)c.innerHTML=chipsMarkup();
+    const f=root.querySelector('.lk-filter-btn');if(f)f.outerHTML=filterButton('emp-filter',activeCount());
+  }
+  function openSheet(){
+    openFilterSheet({title:'Filter',groups:[{key:'statusFilter',title:'Status',options:STATUSES},{key:'positionFilter',title:'Posisi',options:masterOpts('position','Posisi')},{key:'gradeFilter',title:'Jabatan',options:masterOpts('grade','Jabatan')}],values:{statusFilter,positionFilter,gradeFilter},defaults:{statusFilter:'active',positionFilter:'all',gradeFilter:'all'},onApply:v=>{({statusFilter,positionFilter,gradeFilter}=v);list();}});
   }
   function list(){
-    shell('<h1>Pegawai</h1><section class="panel"><div class="toolbar employee-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+[['active','Aktif'],['inactive','Nonaktif'],['all','Semua status']].map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+B('emp-add',I('plus',15)+' Tambah Pegawai','primary')+'</div><div id="emp-results">'+rows()+'</div></section>');
+    shell('<h1>Pegawai</h1><div id="emp-hero">'+heroMarkup()+'</div><section class="panel"><div class="toolbar employee-toolbar lk-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div>'+filterButton('emp-filter',activeCount())+'<div class="lk-inline-filters"><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+STATUSES.map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+'</div>'+B('emp-add',I('plus',15)+' Tambah Pegawai','primary')+'</div><div id="emp-chips">'+chipsMarkup()+'</div><div id="emp-results">'+rows()+'</div></section>');
   }
   function masterField(type,label,key){
     const isNew=draft[type]==='__new';
@@ -45,7 +70,8 @@ export function createEmployeePage(root,onView,isActive){
   function startForm(edit=false){notice='';view=edit?'edit':'add';original=formData(edit?current():null);draft={...original};go(view);}
   function detail(){
     const e=current();if(!e){view='list';return list();}
-    shell('<div class="formtop"><button class="back" data-a="emp-back" aria-label="Kembali">'+I('back')+'</button><h1>Detail Pegawai</h1></div><section class="formpanel employee-detail"><div class="detailhead employee-detailhead"><h2 class="employee-text">'+E(e.name)+'</h2>'+status(e)+'</div><div class="detailgrid">'+D('Posisi',E(e.position||'—'))+D('Jabatan',E(e.grade||'—'))+D('Nomor HP',E(e.phone||'—'))+D('Tanggal mulai bekerja',E(dateLabel(e.date)))+'</div>'+(e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':'')+'<div class="formfoot">'+B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')+'</div></section>');
+    const rowsInfo=[{label:'Nomor HP',value:e.phone||'—'},{label:'Tanggal bergabung',value:dateLabel(e.date)}];
+    shell('<div class="formtop"><button class="back" data-a="emp-back" aria-label="Kembali">'+I('back')+'</button><h1>Detail Pegawai</h1></div>'+detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+cardSection('Informasi',infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
   }
   function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
   function abandon(next){if(['add','edit'].includes(view)&&dirty())showDialog({title:'Buang perubahan?',content:'<p>Data yang belum disimpan akan hilang.</p>',confirmLabel:'Buang',cancelLabel:'Lanjut mengisi',destructive:true,onConfirm:next});else next();}
@@ -76,6 +102,8 @@ export function createEmployeePage(root,onView,isActive){
     if(a==='emp-cancel'){cancel();return;}
     if(a==='emp-add'){startForm();return;}
     if(a==='emp-edit'&&current()){startForm(true);return;}
+    if(a==='emp-filter'){openSheet();return;}
+    if(a==='emp-chip-remove'){const k=b.dataset.k;if(k==='status')statusFilter='active';if(k==='position')positionFilter='all';if(k==='grade')gradeFilter='all';list();return;}
     if(a==='emp-reset'){resetFilters();notice='';list();return;}
     if(a==='emp-back'){notice='';go('list');return;}
     if(a==='emp-detail'){selected=Number(b.dataset.id);notice='';go('detail');return;}
@@ -84,8 +112,8 @@ export function createEmployeePage(root,onView,isActive){
       showDialog({title:action+' pegawai?',content:'<p>'+E(e.name)+(e.active?' tidak dapat dipilih pada transaksi baru. Riwayat transaksi dan penghasilan tetap tersimpan.':' akan kembali tersedia untuk transaksi baru.')+'</p>',confirmLabel:action,destructive:e.active,onConfirm:()=>{const r=employeeStore.setActive(e.id,!e.active);if(r.ok){notice=e.active?'Pegawai berhasil dinonaktifkan.':'Pegawai berhasil diaktifkan.';detail();}}});
     }
   });
-  root.addEventListener('input',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-search'){query=t.value;root.querySelector('#emp-results').innerHTML=rows();}else if(['add','edit'].includes(view)&&t.name!=='position'&&t.name!=='grade')updateInput(t);});
-  root.addEventListener('change',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-status-filter')statusFilter=t.value;else if(t.id==='emp-position-filter')positionFilter=t.value;else if(t.id==='emp-grade-filter')gradeFilter=t.value;else{if(['add','edit'].includes(view))updateInput(t);return;}root.querySelector('#emp-results').innerHTML=rows();});
+  root.addEventListener('input',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-search'){query=t.value;refresh();}else if(['add','edit'].includes(view)&&t.name!=='position'&&t.name!=='grade')updateInput(t);});
+  root.addEventListener('change',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-status-filter')statusFilter=t.value;else if(t.id==='emp-position-filter')positionFilter=t.value;else if(t.id==='emp-grade-filter')gradeFilter=t.value;else{if(['add','edit'].includes(view))updateInput(t);return;}refresh();});
   root.addEventListener('submit',ev=>{if(!isActive()||ev.target.id!=='employee-form')return;ev.preventDefault();save();});
   return {render,leave,view:()=>view};
 }

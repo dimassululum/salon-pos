@@ -1,0 +1,16 @@
+/* Layanan & Produk: list + detail (shared list-kit pattern). */
+.stats{margin-bottom:12px}
+.stats .stat{padding:8px 12px}
+.cat-cards{padding:0}
+.cat-cards .lk-item:first-child{border-top:0}
+.cat-cards .lk-item-top strong:first-child{min-width:0;overflow-wrap:anywhere}
+.cat-card .detailgrid{margin-top:4px}
+.cat-media{display:flex;gap:12px;align-items:flex-start;margin:6px 0 10px}
+.cat-desc{margin:0;font-size:14px;color:var(--sub,#66716A);overflow-wrap:anywhere}
+@media(max-width:767px){
+  .cat-card .detailgrid{grid-template-columns:1fr 1fr;gap:12px}
+  .toolbar.lk-toolbar{flex-wrap:wrap}
+  .toolbar.lk-toolbar .search{flex:1 1 100%}
+  .toolbar.lk-toolbar>.lk-filter-btn{flex:1 1 0}
+  .toolbar.lk-toolbar>.btn.primary{flex:1 1 0;white-space:nowrap;width:auto}
+}
