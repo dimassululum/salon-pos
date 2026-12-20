@@ -1,0 +1,38 @@
+/* Dashboard (Beranda) styles */
+.dash-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dash-title{margin:0 0 2px}
+.dash-periods{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.dash-periods .lk-opt{padding:7px 13px;font-size:13px;white-space:nowrap}
+.dash-range{margin-bottom:12px}
+.dash-hint-row{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.dash-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.dash-kpi{display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:var(--surface,#fff);border:1px solid var(--line,#E6E6EA);border-radius:14px;text-align:left;font:inherit;color:inherit}
+.dash-kpi strong{font-size:20px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.dash-kpi strong.red{color:var(--error,#A33F35)}
+.dash-kpi-sub{font-size:12px}
+.dash-kpi.is-link{cursor:pointer}
+.dash-kpi.is-link:hover{border-color:var(--brand,#79584B)}
+.dash-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:14px}
+.dash-bar-col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;height:100%}
+.dash-bar-val{font-size:11px;font-weight:600;color:var(--sub,#66716A);min-height:16px;white-space:nowrap}
+.dash-bar-track{flex:1;width:100%;max-width:44px;display:flex;align-items:flex-end;padding:4px 0}
+.dash-bar-fill{width:100%;border-radius:6px 6px 2px 2px;background:var(--brand,#79584B);transition:height .2s}
+.dash-bar-fill.empty{background:var(--line,#E6E6EA)}
+.dash-bar-lbl{font-size:11px;color:var(--sub,#66716A);margin-top:4px;white-space:nowrap}
+.dash-perf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dash-perf .lk-card2{margin-bottom:0}
+.dash-rank-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.dash-rank-row{display:flex;flex-direction:column;gap:4px}
+.dash-rank-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.dash-rank-name{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.dash-rank-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:6px;background:var(--soft,#F2EBE8);color:var(--brand,#79584B);font-size:11px;font-weight:700;flex-shrink:0}
+.dash-rank-meta{font-size:12px}
+.dash-rank-bar{height:4px;border-radius:2px;background:var(--line,#E6E6EA);overflow:hidden}
+.dash-rank-bar i{display:block;height:100%;background:var(--brand,#79584B);border-radius:2px}
+.dash-empty-inline{padding:14px 0 4px;font-size:13px}
+.dash-quick{display:flex;gap:8px;margin-top:12px}
+.dash-quick .btn{flex:1}
+@media(max-width:767px){
+  .dash-kpis,.dash-perf{grid-template-columns:1fr}
+  .dash-kpi strong{font-size:18px}
+}
