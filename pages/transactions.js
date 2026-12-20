@@ -140,7 +140,8 @@ export function createTransactionsPage(root, onView, isActive, getRole = () => '
 
   function requestVoid() {
     const role = getRole();
-    if (!posStore.canVoid(selected, role)) { blocked('Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.'); return; }
+    const blockErr = posStore.voidBlockReason ? posStore.voidBlockReason(selected, role) : (!posStore.canVoid(selected, role) ? 'Transaksi tidak dapat dibatalkan.' : null);
+    if (blockErr) { blocked(blockErr); return; }
     showReasonDialog({
       title: 'Batalkan transaksi?',
       content: '<p>Seluruh transaksi akan dibatalkan. Stok dan nilai persediaan dikembalikan; komisi dan tips tidak dihitung lagi.</p>',

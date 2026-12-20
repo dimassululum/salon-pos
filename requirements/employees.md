@@ -64,4 +64,4 @@ Mengelola master pegawai sebagai dasar atribusi penjualan dan penghasilan, terpi
 - [x] Desain Edit Pegawai.
 - [x] Implementasi master Pegawai dan routing melalui shared components.
 - [ ] Verifikasi browser/perangkat dan deployment live (lihat hasil pengujian).
-- [ ] Desain dan implementasi konfigurasi penghasilan pada pembahasan Penggajian.
+- [x] Desain dan implementasi konfigurasi penghasilan pada pembahasan Penggajian (`payroll.md` §3).

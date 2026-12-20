@@ -60,7 +60,7 @@ Read-only. Menampilkan snapshot yang tersimpan saat checkout (perubahan master t
 - Jika memenuhi syarat, stok dan nilai persediaan/WAC dikembalikan secara atomik melalui `stock-engine.js`; jejak reversal disimpan, catatan asli tidak dihapus; status menjadi **Dibatalkan** (alasan, waktu, pelaku tersimpan) dan toast sukses ditampilkan.
 - Jika tidak memenuhi syarat: pesan bahwa transaksi tidak dapat dibatalkan karena sudah ada pergerakan stok berikutnya; data tidak berubah.
 - Transaksi yang hanya berisi layanan (tanpa stok) dapat dibatalkan tanpa efek stok.
-- **Dampak ke pegawai:** komisi dan tips dari transaksi Dibatalkan tidak dihitung dalam Penggajian. Aturan jika periode gaji sudah final (pembatalan diblokir atau disesuaikan) diputuskan pada modul Penggajian.
+- **Dampak ke pegawai:** komisi dan tips dari transaksi Dibatalkan tidak dihitung dalam Penggajian. Pembatalan (*void*) transaksi **diblokir** jika tanggal transaksi sudah masuk dalam periode penggajian berstatus **Final**, **Dibayar sebagian**, atau **Lunas** (lihat `payroll.md` §7).
 
 ## 7. Integrasi
 - Sumber data: store transaksi yang dibuat oleh Kasir (`pos-store.js`); Transaksi hanya membaca dan menjalankan void.

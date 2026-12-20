@@ -232,24 +232,36 @@ export function createPosStore({
   }
 
   const findSale = id => sales.find(s => s.id === id) || null;
+  let dateLockCheck = null;
+
+  function voidBlockReason(id, role = 'owner') {
+    const s = findSale(id);
+    if (!s) return 'Transaksi tidak ditemukan.';
+    if (role !== 'owner') return 'Akses tidak diizinkan.';
+    if (s.status !== 'completed') return 'Transaksi sudah dibatalkan.';
+    if (dateLockCheck) {
+      const lock = dateLockCheck(s.date);
+      if (lock?.locked) {
+        return `Transaksi tidak dapat dibatalkan karena sudah masuk periode penggajian final${lock.periodId ? ' (' + lock.periodId + ')' : ''}.`;
+      }
+    }
+    if (s.stockRef && !stock.canVoid(s.stockRef, role)) {
+      return 'Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.';
+    }
+    return null;
+  }
 
   function canVoid(id, role = 'owner') {
-    const s = findSale(id);
-    if (!s || role !== 'owner' || s.status !== 'completed') return false;
-    return s.stockRef ? stock.canVoid(s.stockRef, role) : true;
+    return voidBlockReason(id, role) === null;
   }
 
   function voidSale(id, reason, role = 'owner') {
+    const err = voidBlockReason(id, role);
+    if (err) return { ok: false, error: err };
     const s = findSale(id);
-    if (!s) return { ok: false, error: 'Transaksi tidak ditemukan.' };
-    if (role !== 'owner') return { ok: false, error: 'Akses tidak diizinkan.' };
-    if (s.status !== 'completed') return { ok: false, error: 'Transaksi sudah dibatalkan.' };
     const text = String(reason ?? '').trim();
     if (!text) return { ok: false, error: 'Alasan pembatalan wajib diisi.' };
     if (s.stockRef) {
-      if (!stock.canVoid(s.stockRef, role)) {
-        return { ok: false, error: 'Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya.' };
-      }
       const res = stock.voidTransaction(s.stockRef, text, role);
       if (!res.ok) return { ok: false, error: res.error };
     }
@@ -312,7 +324,9 @@ export function createPosStore({
     calculate,
     commitSale,
     canVoid,
+    voidBlockReason,
     voidSale,
+    setDateLockCheck: fn => { dateLockCheck = fn; },
     list: () => [...sales],
     find: findSale
   };

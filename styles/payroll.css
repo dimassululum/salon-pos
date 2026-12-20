@@ -1,0 +1,27 @@
+/* Penggajian (Payroll) styles on top of list-kit */
+.pay-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pay-sec-head .lk-label{margin:0}
+.pay-emp-list{display:flex;flex-direction:column}
+.pay-emp-row{display:flex;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line,#E6E6EA);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pay-emp-row:first-child{border-top:0;padding-top:4px}
+.pay-emp-row:hover{color:var(--brand,#79584B)}
+.pay-emp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.pay-emp-role{font-size:12px;margin-top:2px}
+.pay-emp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:12px}
+.pay-edit-hint{font-size:12px;font-weight:600;color:var(--brand,#79584B);white-space:nowrap}
+.pay-err{margin-bottom:10px}
+.pay-dates{margin-top:12px}
+.pay-note-field{margin-top:12px}
+.pay-edit-fields{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA)}
+.pay-live-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);font-size:15px;font-weight:700}
+.pay-live-total strong{font-size:18px;color:var(--brand,#79584B)}
+.pay-mark-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:8px}
+.pay-refs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:6px}
+.pay-ref-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub,#66716A)}
+#payslip-print{display:none}
+@media print{
+  body.printing-payslip > *:not(#payslip-print){display:none!important}
+  body.printing-payslip #payslip-print{display:block}
+  .payslip{width:320px;margin:0 auto;font:12px/1.45 monospace;color:#000}
+  .payslip hr{border:0;border-top:1px dashed #000;margin:8px 0}
+}

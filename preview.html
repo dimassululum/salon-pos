@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SalonPOS</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="./styles/pos.css"><link rel="stylesheet" href="./styles/list-kit.css"><link rel="stylesheet" href="./styles/transactions.css"><link rel="stylesheet" href="./styles/stock-list.css"><link rel="stylesheet" href="./styles/catalog-list.css"><link rel="stylesheet" href="./styles/employees-list.css"><style>:root{--brand:#79584B;--hover:#624539;--soft:#F2EBE8;--bg:#F7F7F7;--surface:#FFFFFF;--fg:#242429;--sub:#66716A;--line:#E6E6EA;--control:#D4D4D8;--control-high:#89898F;--disabled:#A1AAA2;--success:#39734D;--warning:#8D6018;--error:#A33F35;--info:#3566A8;--success-bg:#EAF3EC;--warning-bg:#FFF4DB;--error-bg:#FCEBEA;--info-bg:#EAF1FB;--notice-description:#45454D;--touch:44px;--pad:24px;--sidebar:208px;--icon:20px;--r-sm:6px;--r-md:8px;--r-dialog:12px;--r-sheet:24px;--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:20px;--sp6:24px;--sp8:32px;--font:'Plus Jakarta Sans',Arial,sans-serif}
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SalonPOS</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="./styles/pos.css"><link rel="stylesheet" href="./styles/list-kit.css"><link rel="stylesheet" href="./styles/transactions.css"><link rel="stylesheet" href="./styles/stock-list.css"><link rel="stylesheet" href="./styles/catalog-list.css"><link rel="stylesheet" href="./styles/employees-list.css"><link rel="stylesheet" href="./styles/payroll.css"><style>:root{--brand:#79584B;--hover:#624539;--soft:#F2EBE8;--bg:#F7F7F7;--surface:#FFFFFF;--fg:#242429;--sub:#66716A;--line:#E6E6EA;--control:#D4D4D8;--control-high:#89898F;--disabled:#A1AAA2;--success:#39734D;--warning:#8D6018;--error:#A33F35;--info:#3566A8;--success-bg:#EAF3EC;--warning-bg:#FFF4DB;--error-bg:#FCEBEA;--info-bg:#EAF1FB;--notice-description:#45454D;--touch:44px;--pad:24px;--sidebar:208px;--icon:20px;--r-sm:6px;--r-md:8px;--r-dialog:12px;--r-sheet:24px;--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:20px;--sp6:24px;--sp8:32px;--font:'Plus Jakarta Sans',Arial,sans-serif}
 @media(prefers-contrast:more){:root{--control:var(--control-high)}}
 
 *{box-sizing:border-box}html{font-family:var(--font);color:var(--fg);background:var(--bg);font-size:14px;line-height:1.5}body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{color:var(--disabled);cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:2px solid var(--brand);outline-offset:2px}button svg,svg{vertical-align:middle;flex-shrink:0}h1,h2,h3,p{margin:0}h1{font-size:24px;letter-spacing:-.75px;font-weight:700;line-height:1.4}h2{font-size:20px;font-weight:700;letter-spacing:-.4px}h3{font-size:16px;font-weight:600}strong,b{font-weight:700}input,select,textarea{min-width:0}input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{width:100%;min-height:var(--touch);border:1px solid var(--control);border-radius:var(--r-sm);background:#fff;padding:10px 12px}input::placeholder,textarea::placeholder{color:var(--sub)}input[readonly],input:disabled,select:disabled{background:#f0f0f1;color:var(--sub);border-color:var(--line)}input[type=checkbox],input[type=radio]{accent-color:var(--brand);width:18px;height:18px;margin:0}input[aria-invalid=true],select[aria-invalid=true],textarea[aria-invalid=true]{border:2px solid var(--error)!important}input,select,textarea{font-weight:400}textarea{min-height:80px;resize:vertical}table{font-variant-numeric:tabular-nums}button[hidden],[hidden]{display:none!important}.grow{flex:1;min-width:0}.muted,.optional{font-size:12px;color:var(--sub)}.optional{font-weight:400}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.amber{color:var(--warning)}.red{color:var(--error)}.green{color:var(--success)}
@@ -249,8 +249,37 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 .mobile-data .lk-item:first-child{border-top:0}
 .lk-inline-filters select{text-overflow:ellipsis;white-space:nowrap;height:44px}
 .lk-inline-filters .filter{width:auto;min-width:155px}
+.emp-elig{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
 @media(max-width:767px){
   .employee-toolbar.lk-toolbar{display:flex;flex-wrap:nowrap;gap:8px}
+}
+
+/* Penggajian (Payroll) styles on top of list-kit */
+.pay-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.pay-sec-head .lk-label{margin:0}
+.pay-emp-list{display:flex;flex-direction:column}
+.pay-emp-row{display:flex;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line,#E6E6EA);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pay-emp-row:first-child{border-top:0;padding-top:4px}
+.pay-emp-row:hover{color:var(--brand,#79584B)}
+.pay-emp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.pay-emp-role{font-size:12px;margin-top:2px}
+.pay-emp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:12px}
+.pay-edit-hint{font-size:12px;font-weight:600;color:var(--brand,#79584B);white-space:nowrap}
+.pay-err{margin-bottom:10px}
+.pay-dates{margin-top:12px}
+.pay-note-field{margin-top:12px}
+.pay-edit-fields{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA)}
+.pay-live-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);font-size:15px;font-weight:700}
+.pay-live-total strong{font-size:18px;color:var(--brand,#79584B)}
+.pay-mark-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:8px}
+.pay-refs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:6px}
+.pay-ref-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub,#66716A)}
+#payslip-print{display:none}
+@media print{
+  body.printing-payslip > *:not(#payslip-print){display:none!important}
+  body.printing-payslip #payslip-print{display:block}
+  .payslip{width:320px;margin:0 auto;font:12px/1.45 monospace;color:#000}
+  .payslip hr{border:0;border-top:1px dashed #000;margin:8px 0}
 }
 </style></head><body><div id="app"></div><script>(()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -852,20 +881,22 @@ function createStockPage(root,onView,isActive){
 const employeePositions=['Barber','Hair Stylist','Kasir','Manajer'];
 const employeeGrades=['Junior','Senior','Expert'];
 const employeeSeed=[
-{id:1,name:'Andi Pratama',positionId:1,gradeId:2,phone:'081234567890',date:'2025-01-12',note:'Berpengalaman dalam haircut dan hair styling.',active:true},
-{id:2,name:'Budi Santoso',positionId:1,gradeId:1,phone:'',date:'',note:'',active:true},
-{id:3,name:'Dewi Anggraini',positionId:2,gradeId:3,phone:'',date:'',note:'',active:true},
-{id:4,name:'Fajar Ramadhan',positionId:1,gradeId:2,phone:'',date:'',note:'',active:false},
-{id:5,name:'Nadia Putri',positionId:3,gradeId:null,phone:'',date:'',note:'',active:true},
-{id:6,name:'Rina Amelia',positionId:2,gradeId:2,phone:'',date:'',note:'',active:false},
-{id:7,name:'Siska Maharani',positionId:4,gradeId:null,phone:'',date:'',note:'',active:true}
+{id:1,name:'Andi Pratama',positionId:1,gradeId:2,phone:'081234567890',date:'2025-01-12',note:'Berpengalaman dalam haircut dan hair styling.',active:true,salary:2000000,dailyWage:50000,eligibleServiceComm:true,eligibleProductComm:true,eligibleTips:true},
+{id:2,name:'Budi Santoso',positionId:1,gradeId:1,phone:'',date:'',note:'',active:true,salary:1500000,dailyWage:40000,eligibleServiceComm:true,eligibleProductComm:true,eligibleTips:true},
+{id:3,name:'Dewi Anggraini',positionId:2,gradeId:3,phone:'',date:'',note:'',active:true,salary:2500000,dailyWage:0,eligibleServiceComm:true,eligibleProductComm:true,eligibleTips:true},
+{id:4,name:'Fajar Ramadhan',positionId:1,gradeId:2,phone:'',date:'',note:'',active:false,salary:1800000,dailyWage:0,eligibleServiceComm:true,eligibleProductComm:true,eligibleTips:true},
+{id:5,name:'Nadia Putri',positionId:3,gradeId:null,phone:'',date:'',note:'',active:true,salary:2200000,dailyWage:0,eligibleServiceComm:false,eligibleProductComm:true,eligibleTips:false},
+{id:6,name:'Rina Amelia',positionId:2,gradeId:2,phone:'',date:'',note:'',active:false,salary:2000000,dailyWage:0,eligibleServiceComm:true,eligibleProductComm:true,eligibleTips:true},
+{id:7,name:'Siska Maharani',positionId:4,gradeId:null,phone:'',date:'',note:'',active:true,salary:3500000,dailyWage:0,eligibleServiceComm:false,eligibleProductComm:false,eligibleTips:false}
 ];
 
 function createEmployeeStore(seed=employeeSeed,positions=employeePositions,grades=employeeGrades){
   const masters={position:positions.map((name,i)=>({id:i+1,name})),grade:grades.map((name,i)=>({id:i+1,name}))};
-  const records=seed.map(e=>({...e}));let nextId=Math.max(0,...records.map(e=>e.id))+1;
+  const normalize=e=>({salary:0,dailyWage:0,eligibleServiceComm:true,eligibleProductComm:true,eligibleTips:true,incomeHistory:[],...e});
+  const records=seed.map(e=>normalize({...e}));let nextId=Math.max(0,...records.map(e=>e.id))+1;
   const clean=v=>String(v??'').trim(),label=(type,id)=>masters[type].find(m=>m.id===id)?.name||'';
   const resolve=e=>({...e,position:label('position',e.positionId),grade:label('grade',e.gradeId)});
+  const parseMoney=v=>{if(v===''||v==null)return 0;const n=Number(v);return Number.isInteger(n)&&n>=0?n:null;};
   const denied=()=>({ok:false,errors:{form:'Akses hanya untuk owner.'}});
   function save(id,input,role='owner'){
     if(role!=='owner')return denied();
@@ -887,9 +918,18 @@ function createEmployeeStore(seed=employeeSeed,positions=employeePositions,grade
         if(!found)errors[type]='Pilih '+noun+' yang valid.';else ids[type]=found.id;
       }
     }
+    const salary=parseMoney(input.salary),dailyWage=parseMoney(input.dailyWage);
+    if(salary===null)errors.salary='Masukkan nominal bulat minimal 0.';
+    if(dailyWage===null)errors.dailyWage='Masukkan nominal bulat minimal 0.';
+    const eligibleServiceComm=input.eligibleServiceComm!==undefined?Boolean(input.eligibleServiceComm):(old?.eligibleServiceComm??true);
+    const eligibleProductComm=input.eligibleProductComm!==undefined?Boolean(input.eligibleProductComm):(old?.eligibleProductComm??true);
+    const eligibleTips=input.eligibleTips!==undefined?Boolean(input.eligibleTips):(old?.eligibleTips??true);
     if(Object.keys(errors).length)return {ok:false,errors};
     for(const type of Object.keys(pending)){const m={id:Math.max(0,...masters[type].map(x=>x.id))+1,name:pending[type]};masters[type].push(m);ids[type]=m.id;}
-    const result={id:old?.id??nextId++,name,positionId:ids.position,gradeId:ids.grade,phone,date,note,active:old?.active??true};
+    const incomeChanged=!old||old.salary!==salary||old.dailyWage!==dailyWage||old.eligibleServiceComm!==eligibleServiceComm||old.eligibleProductComm!==eligibleProductComm||old.eligibleTips!==eligibleTips;
+    const incomeHistory=[...(old?.incomeHistory||[])];
+    if(incomeChanged)incomeHistory.push({at:new Date().toISOString(),salary,dailyWage,eligibleServiceComm,eligibleProductComm,eligibleTips});
+    const result={id:old?.id??nextId++,name,positionId:ids.position,gradeId:ids.grade,phone,date,note,active:old?.active??true,salary,dailyWage,eligibleServiceComm,eligibleProductComm,eligibleTips,incomeHistory};
     if(old)Object.assign(old,result);else records.push(result);
     return {ok:true,employee:resolve(result)};
   }
@@ -907,7 +947,7 @@ const employeeStore=createEmployeeStore();
 function createEmployeePage(root,onView,isActive){
   let view='list',query='',statusFilter='active',positionFilter='all',gradeFilter='all',selected=null,notice='',draft=null,original=null;
   const current=()=>employeeStore.find(selected),master=type=>employeeStore.masters(type);
-  const formData=e=>({name:e?.name||'',position:e?.positionId==null?'':String(e.positionId),grade:e?.gradeId==null?'':String(e.gradeId),phone:e?.phone||'',date:e?.date||'',note:e?.note||'',newPosition:'',newGrade:''});
+  const formData=e=>({name:e?.name||'',position:e?.positionId==null?'':String(e.positionId),grade:e?.gradeId==null?'':String(e.gradeId),phone:e?.phone||'',date:e?.date||'',note:e?.note||'',newPosition:'',newGrade:'',salary:e?.salary?String(e.salary):'0',dailyWage:e?.dailyWage?String(e.dailyWage):'0',eligibleServiceComm:e?.eligibleServiceComm??true,eligibleProductComm:e?.eligibleProductComm??true,eligibleTips:e?.eligibleTips??true});
   const effective=d=>({...d,newPosition:d.position==='__new'?d.newPosition:'',newGrade:d.grade==='__new'?d.newGrade:''});
   const dirty=()=>draft&&JSON.stringify(effective(draft))!==JSON.stringify(effective(original));
   const dateLabel=v=>v?new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')):'—';
@@ -958,13 +998,15 @@ function createEmployeePage(root,onView,isActive){
   }
   function form(){
     const edit=view==='edit';
-    shell('<div class="formtop"><button class="back" data-a="emp-cancel" aria-label="Kembali">'+I('back')+'</button><h1>'+(edit?'Edit':'Tambah')+' Pegawai</h1></div><form id="employee-form" class="formpanel employee-form" novalidate><div class="fields">'+F('Nama pegawai *','name',draft.name,'text','required')+'<div class="two identity-fields">'+masterField('position','Posisi','newPosition')+masterField('grade','Jabatan','newGrade')+'</div><div class="two identity-fields">'+F('Nomor HP','phone',draft.phone,'tel','autocomplete="tel"','08xxxxxxxxxx')+F('Tanggal mulai bekerja','date',draft.date,'date')+'</div><label class="field"><span>Catatan <span class="optional">(opsional)</span></span><textarea name="note" rows="3">'+E(draft.note)+'</textarea></label></div><div id="emp-error" class="error" role="alert"></div><div class="formfoot">'+B('emp-cancel','Batal')+'<button type="submit" class="btn primary" '+(edit&&!dirty()?'disabled':'')+'>Simpan</button></div></form>');
+    const chk=(name,label,on)=>'<label class="check"><input type="checkbox" name="'+name+'" '+(on?'checked':'')+'><span>'+label+'</span></label>';
+    shell('<div class="formtop"><button class="back" data-a="emp-cancel" aria-label="Kembali">'+I('back')+'</button><h1>'+(edit?'Edit':'Tambah')+' Pegawai</h1></div><form id="employee-form" class="formpanel employee-form" novalidate><div class="fields">'+F('Nama pegawai *','name',draft.name,'text','required')+'<div class="two identity-fields">'+masterField('position','Posisi','newPosition')+masterField('grade','Jabatan','newGrade')+'</div><div class="two identity-fields">'+F('Nomor HP','phone',draft.phone,'tel','autocomplete="tel"','08xxxxxxxxxx')+F('Tanggal mulai bekerja','date',draft.date,'date')+'</div><label class="field"><span>Catatan <span class="optional">(opsional)</span></span><textarea name="note" rows="3">'+E(draft.note)+'</textarea></label><div class="section"><h3>Konfigurasi Penghasilan</h3><div class="two identity-fields">'+F('Gaji pokok / periode (Rp)','salary',draft.salary,'number','min="0" step="1" inputmode="numeric"','0')+F('Upah harian / hari (Rp)','dailyWage',draft.dailyWage,'number','min="0" step="1" inputmode="numeric"','0')+'</div><div class="emp-elig">'+chk('eligibleServiceComm','Berhak komisi layanan',draft.eligibleServiceComm)+chk('eligibleProductComm','Berhak komisi produk',draft.eligibleProductComm)+chk('eligibleTips','Berhak tips',draft.eligibleTips)+'</div></div></div><div id="emp-error" class="error" role="alert"></div><div class="formfoot">'+B('emp-cancel','Batal')+'<button type="submit" class="btn primary" '+(edit&&!dirty()?'disabled':'')+'>Simpan</button></div></form>');
   }
   function startForm(edit=false){notice='';view=edit?'edit':'add';original=formData(edit?current():null);draft={...original};go(view);}
   function detail(){
     const e=current();if(!e){view='list';return list();}
     const rowsInfo=[{label:'Nomor HP',value:e.phone||'—'},{label:'Tanggal bergabung',value:dateLabel(e.date)}];
-    shell(backNav('emp-back','Pegawai')+cardSection('',detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
+    const incomeRows=[{label:'Gaji pokok',value:rp(e.salary||0)},{label:'Upah harian',value:(e.dailyWage?rp(e.dailyWage)+' / hari':'Rp0')},{label:'Komisi layanan',value:e.eligibleServiceComm?'Ya':'Tidak'},{label:'Komisi produk',value:e.eligibleProductComm?'Ya':'Tidak'},{label:'Tips',value:e.eligibleTips?'Ya':'Tidak'}];
+    shell(backNav('emp-back','Pegawai')+cardSection('',detailHead({title:e.name,badge:status(e),meta:[e.position,e.grade].filter(Boolean).map(E).join(' · ')})+infoBlock(rowsInfo,e.note?'<div class="employee-note">'+D('Catatan',E(e.note))+'</div>':''),'employee-info')+cardSection('Konfigurasi Penghasilan',infoBlock(incomeRows),'employee-info')+actionBar(B('emp-toggle',e.active?'Nonaktifkan':'Aktifkan',e.active?'danger-outline':'secondary')+B('emp-edit','Edit Pegawai','primary')));
   }
   function render(){if(view==='list')list();else if(view==='detail')detail();else form();}
   function abandon(next){if(['add','edit'].includes(view)&&dirty())showDialog({title:'Buang perubahan?',content:'<p>Data yang belum disimpan akan hilang.</p>',confirmLabel:'Buang',cancelLabel:'Lanjut mengisi',destructive:true,onConfirm:next});else next();}
@@ -972,7 +1014,7 @@ function createEmployeePage(root,onView,isActive){
   function leave(next){abandon(()=>{draft=original=null;view='list';notice='';next();});}
   function updateInput(t){
     if(!draft||!Object.prototype.hasOwnProperty.call(draft,t.name))return;
-    draft[t.name]=t.value;
+    draft[t.name]=t.type==='checkbox'?Boolean(t.checked):t.value;
     if(t.name==='position'||t.name==='grade'){
       const key=t.name==='position'?'newPosition':'newGrade',wrapper=root.querySelector('[data-emp-new="'+t.name+'"]'),input=root.querySelector('[name="'+key+'"]'),isNew=t.value==='__new';
       wrapper.hidden=!isNew;input.disabled=!isNew;input.required=isNew;if(isNew)input.focus();
@@ -1241,24 +1283,36 @@ function createPosStore({
   }
 
   const findSale = id => sales.find(s => s.id === id) || null;
+  let dateLockCheck = null;
+
+  function voidBlockReason(id, role = 'owner') {
+    const s = findSale(id);
+    if (!s) return 'Transaksi tidak ditemukan.';
+    if (role !== 'owner') return 'Akses tidak diizinkan.';
+    if (s.status !== 'completed') return 'Transaksi sudah dibatalkan.';
+    if (dateLockCheck) {
+      const lock = dateLockCheck(s.date);
+      if (lock?.locked) {
+        return `Transaksi tidak dapat dibatalkan karena sudah masuk periode penggajian final${lock.periodId ? ' (' + lock.periodId + ')' : ''}.`;
+      }
+    }
+    if (s.stockRef && !stock.canVoid(s.stockRef, role)) {
+      return 'Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.';
+    }
+    return null;
+  }
 
   function canVoid(id, role = 'owner') {
-    const s = findSale(id);
-    if (!s || role !== 'owner' || s.status !== 'completed') return false;
-    return s.stockRef ? stock.canVoid(s.stockRef, role) : true;
+    return voidBlockReason(id, role) === null;
   }
 
   function voidSale(id, reason, role = 'owner') {
+    const err = voidBlockReason(id, role);
+    if (err) return { ok: false, error: err };
     const s = findSale(id);
-    if (!s) return { ok: false, error: 'Transaksi tidak ditemukan.' };
-    if (role !== 'owner') return { ok: false, error: 'Akses tidak diizinkan.' };
-    if (s.status !== 'completed') return { ok: false, error: 'Transaksi sudah dibatalkan.' };
     const text = String(reason ?? '').trim();
     if (!text) return { ok: false, error: 'Alasan pembatalan wajib diisi.' };
     if (s.stockRef) {
-      if (!stock.canVoid(s.stockRef, role)) {
-        return { ok: false, error: 'Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya.' };
-      }
       const res = stock.voidTransaction(s.stockRef, text, role);
       if (!res.ok) return { ok: false, error: res.error };
     }
@@ -1321,7 +1375,9 @@ function createPosStore({
     calculate,
     commitSale,
     canVoid,
+    voidBlockReason,
     voidSale,
+    setDateLockCheck: fn => { dateLockCheck = fn; },
     list: () => [...sales],
     find: findSale
   };
@@ -2036,7 +2092,8 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
 
   function requestVoid() {
     const role = getRole();
-    if (!posStore.canVoid(selected, role)) { blocked('Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.'); return; }
+    const blockErr = posStore.voidBlockReason ? posStore.voidBlockReason(selected, role) : (!posStore.canVoid(selected, role) ? 'Transaksi tidak dapat dibatalkan.' : null);
+    if (blockErr) { blocked(blockErr); return; }
     showReasonDialog({
       title: 'Batalkan transaksi?',
       content: '<p>Seluruh transaksi akan dibatalkan. Stok dan nilai persediaan dikembalikan; komisi dan tips tidak dihitung lagi.</p>',
@@ -2085,6 +2142,780 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
   return { open() { view = 'list'; notice = ''; selected = null; resetFilters(); list(); }, render() { view === 'detail' ? detail() : list(); }, view: () => view };
 }
 
+function createPayrollStore({
+  employees = employeeStore,
+  pos = posStore,
+  stock = stockEngine,
+  clock = () => new Date(),
+  seedDemo = false
+} = {}) {
+  const periods = [];
+  let seq = 1;
+
+  const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+  const parseIntNonNeg = v => {
+    if (v === '' || v == null) return 0;
+    const n = Number(v);
+    return Number.isInteger(n) && n >= 0 ? n : null;
+  };
+  const denied = () => ({ ok: false, error: 'Akses hanya untuk owner.' });
+  const findRaw = id => periods.find(p => p.id === id) || null;
+  const clone = p => p ? { ...p, entries: p.entries.map(e => ({ ...e, trxRefs: e.trxRefs.map(r => ({ ...r })) })) } : null;
+
+  function calcEntry(e) {
+    const dailyTotal = (e.dailyWage || 0) * (e.workDays || 0);
+    const gross = (e.baseSalary || 0) + dailyTotal + (e.serviceCommission || 0) + (e.productCommission || 0) + (e.tips || 0) + (e.bonus || 0);
+    return { ...e, dailyTotal, gross, takeHomePay: Math.max(0, gross - (e.deduction || 0)) };
+  }
+
+  function sumPeriod(p) {
+    const totalAmount = p.entries.reduce((s, e) => s + e.takeHomePay, 0);
+    const paidCount = p.entries.filter(e => e.paid).length;
+    const paidAmount = p.entries.filter(e => e.paid).reduce((s, e) => s + e.takeHomePay, 0);
+    return { ...p, totalAmount, paidCount, employeeCount: p.entries.length, paidAmount };
+  }
+
+  function aggregateSales(startDate, endDate) {
+    const map = new Map();
+    const ensure = empId => {
+      const k = Number(empId);
+      if (!map.has(k)) map.set(k, { serviceCommission: 0, productCommission: 0, tips: 0, trxRefs: [] });
+      return map.get(k);
+    };
+    const sales = pos.list().filter(s => s.status === 'completed' && s.date >= startDate && s.date <= endDate);
+    for (const s of sales) {
+      for (const item of s.items || []) {
+        if (!item.employeeId || !item.commissionAmount) continue;
+        const agg = ensure(item.employeeId);
+        if (item.kind === 'product') agg.productCommission += item.commissionAmount;
+        else agg.serviceCommission += item.commissionAmount;
+        agg.trxRefs.push({ id: s.id, date: s.date, label: `${item.name} (${item.kind === 'product' ? 'Komisi produk' : 'Komisi layanan'})`, amount: item.commissionAmount });
+      }
+      for (const tip of s.tips || []) {
+        if (!tip.employeeId || !tip.amount) continue;
+        const agg = ensure(tip.employeeId);
+        agg.tips += tip.amount;
+        agg.trxRefs.push({ id: s.id, date: s.date, label: 'Tips', amount: tip.amount });
+      }
+    }
+    return map;
+  }
+
+  function buildEntries(startDate, endDate, existing = []) {
+    const prevMap = new Map(existing.map(e => [e.employeeId, e]));
+    const salesMap = aggregateSales(startDate, endDate);
+    const allEmps = employees.list('owner');
+    const result = [];
+    for (const emp of allEmps) {
+      const agg = salesMap.get(emp.id) || { serviceCommission: 0, productCommission: 0, tips: 0, trxRefs: [] };
+      const svcComm = emp.eligibleServiceComm ? agg.serviceCommission : 0;
+      const prdComm = emp.eligibleProductComm ? agg.productCommission : 0;
+      const tips = emp.eligibleTips ? agg.tips : 0;
+      const hasEarned = (svcComm + prdComm + tips) > 0;
+      if (!emp.active && !hasEarned) continue;
+      const prev = prevMap.get(emp.id);
+      const refs = agg.trxRefs.filter(r =>
+        (r.label.includes('Komisi layanan') && emp.eligibleServiceComm) ||
+        (r.label.includes('Komisi produk') && emp.eligibleProductComm) ||
+        (r.label === 'Tips' && emp.eligibleTips)
+      );
+      result.push(calcEntry({
+        employeeId: emp.id,
+        employeeName: emp.name,
+        position: emp.position || '',
+        grade: emp.grade || '',
+        activeAtDraft: emp.active,
+        baseSalary: emp.salary || 0,
+        dailyWage: emp.dailyWage || 0,
+        workDays: prev ? prev.workDays : 0,
+        eligibleServiceComm: Boolean(emp.eligibleServiceComm),
+        eligibleProductComm: Boolean(emp.eligibleProductComm),
+        eligibleTips: Boolean(emp.eligibleTips),
+        serviceCommission: svcComm,
+        productCommission: prdComm,
+        tips,
+        trxRefs: refs,
+        bonus: prev ? prev.bonus : 0,
+        bonusNote: prev ? prev.bonusNote : '',
+        deduction: prev ? prev.deduction : 0,
+        deductionNote: prev ? prev.deductionNote : '',
+        paid: false,
+        paymentMethod: null,
+        paidAt: null,
+        paymentNote: ''
+      }));
+    }
+    result.sort((a, b) => a.employeeName.localeCompare(b.employeeName, 'id', { sensitivity: 'base' }));
+    return result;
+  }
+
+  function hasOverlap(startDate, endDate, ignoreId = null) {
+    return periods.find(p => p.id !== ignoreId && p.status !== 'voided' && p.startDate <= endDate && p.endDate >= startDate) || null;
+  }
+
+  function isDateLocked(dateISO) {
+    const locked = periods.find(p => ['final', 'partial', 'paid'].includes(p.status) && dateISO >= p.startDate && dateISO <= p.endDate);
+    return locked ? { locked: true, periodId: locked.id } : { locked: false, periodId: null };
+  }
+
+  function suggestRange(periodType = 'monthly') {
+    const today = stock.dateKey(clock());
+    const [y, m, d] = today.split('-').map(Number);
+    const pad = n => String(n).padStart(2, '0');
+    if (periodType === 'monthly') {
+      const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return { startDate: `${y}-${pad(m)}-01`, endDate: `${y}-${pad(m)}-${pad(last)}` };
+    }
+    if (periodType === 'biweekly') {
+      if (d <= 15) return { startDate: `${y}-${pad(m)}-01`, endDate: `${y}-${pad(m)}-15` };
+      const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return { startDate: `${y}-${pad(m)}-16`, endDate: `${y}-${pad(m)}-${pad(last)}` };
+    }
+    // weekly (Mon - Sun)
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dow = (dt.getUTCDay() + 6) % 7; // Mon=0
+    const mon = new Date(dt.getTime() - dow * 86400000);
+    const sun = new Date(mon.getTime() + 6 * 86400000);
+    return { startDate: mon.toISOString().slice(0, 10), endDate: sun.toISOString().slice(0, 10) };
+  }
+
+  function createDraft({ periodType = 'monthly', startDate, endDate, note = '' } = {}, role = 'owner') {
+    if (role !== 'owner') return denied();
+    if (!['monthly', 'biweekly', 'weekly'].includes(periodType)) return { ok: false, error: 'Tipe periode tidak valid.' };
+    if (!validDate(startDate) || !validDate(endDate) || startDate > endDate) {
+      return { ok: false, error: 'Rentang tanggal periode tidak valid.' };
+    }
+    const conflict = hasOverlap(startDate, endDate);
+    if (conflict) {
+      return { ok: false, error: `Rentang tanggal bertumpukan dengan periode ${conflict.id} (${conflict.startDate} s.d. ${conflict.endDate}).` };
+    }
+    const entries = buildEntries(startDate, endDate);
+    if (!entries.length) return { ok: false, error: 'Tidak ada pegawai aktif atau pegawai berpenghasilan pada periode ini.' };
+    const id = `PAY-${String(seq++).padStart(6, '0')}`;
+    const period = sumPeriod({
+      id,
+      periodType,
+      startDate,
+      endDate,
+      status: 'draft',
+      createdAt: clock().toISOString(),
+      finalizedAt: null,
+      voidedAt: null,
+      voidedBy: null,
+      voidReason: '',
+      note: String(note || '').trim(),
+      entries
+    });
+    periods.unshift(period);
+    return { ok: true, period: clone(period) };
+  }
+
+  function syncDraft(id, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const p = findRaw(id);
+    if (!p) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
+    if (p.status !== 'draft') return { ok: false, error: 'Hanya periode Draft yang dapat disinkronkan.' };
+    p.entries = buildEntries(p.startDate, p.endDate, p.entries);
+    Object.assign(p, sumPeriod(p));
+    return { ok: true, period: clone(p) };
+  }
+
+  function updateEntry(id, employeeId, patch = {}, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const p = findRaw(id);
+    if (!p) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
+    if (p.status !== 'draft') return { ok: false, error: 'Periode sudah final dan tidak dapat diubah.' };
+    const idx = p.entries.findIndex(e => e.employeeId === Number(employeeId));
+    if (idx < 0) return { ok: false, error: 'Pegawai tidak ditemukan dalam periode.' };
+    const cur = p.entries[idx];
+    const workDays = patch.workDays !== undefined ? parseIntNonNeg(patch.workDays) : cur.workDays;
+    const bonus = patch.bonus !== undefined ? parseIntNonNeg(patch.bonus) : cur.bonus;
+    const deduction = patch.deduction !== undefined ? parseIntNonNeg(patch.deduction) : cur.deduction;
+    if (workDays === null) return { ok: false, error: 'Jumlah hari kerja harus bilangan bulat minimal 0.' };
+    if (bonus === null) return { ok: false, error: 'Bonus harus bilangan bulat minimal 0.' };
+    if (deduction === null) return { ok: false, error: 'Potongan harus bilangan bulat minimal 0.' };
+    const next = calcEntry({
+      ...cur,
+      workDays,
+      bonus,
+      bonusNote: patch.bonusNote !== undefined ? String(patch.bonusNote || '').trim() : cur.bonusNote,
+      deduction,
+      deductionNote: patch.deductionNote !== undefined ? String(patch.deductionNote || '').trim() : cur.deductionNote
+    });
+    if (deduction > next.gross) return { ok: false, error: 'Potongan tidak boleh melebihi total penghasilan kotor.' };
+    p.entries[idx] = next;
+    Object.assign(p, sumPeriod(p));
+    return { ok: true, period: clone(p), entry: { ...next } };
+  }
+
+  function deleteDraft(id, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const idx = periods.findIndex(p => p.id === id);
+    if (idx < 0) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
+    if (periods[idx].status !== 'draft') return { ok: false, error: 'Hanya periode Draft yang dapat dihapus.' };
+    periods.splice(idx, 1);
+    return { ok: true };
+  }
+
+  function finalize(id, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const p = findRaw(id);
+    if (!p) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
+    if (p.status !== 'draft') return { ok: false, error: 'Periode sudah difinalisasi atau dibatalkan.' };
+    p.entries = buildEntries(p.startDate, p.endDate, p.entries);
+    for (const e of p.entries) {
+      if (e.deduction > e.gross) {
+        return { ok: false, error: `Potongan ${e.employeeName} melebihi penghasilan kotor setelah sinkronisasi.` };
+      }
+    }
+    p.status = 'final';
+    p.finalizedAt = clock().toISOString();
+    Object.assign(p, sumPeriod(p));
+    return { ok: true, period: clone(p) };
+  }
+
+  function markPaid(id, employeeId, { paymentMethod = 'Transfer', paidDate, note = '' } = {}, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const p = findRaw(id);
+    if (!p) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
+    if (!['final', 'partial'].includes(p.status)) return { ok: false, error: 'Pembayaran hanya dapat dicatat pada periode Final.' };
+    if (!['Tunai', 'Transfer'].includes(paymentMethod)) return { ok: false, error: 'Metode pembayaran tidak valid.' };
+    const date = paidDate || stock.dateKey(clock());
+    if (!validDate(date)) return { ok: false, error: 'Tanggal pembayaran tidak valid.' };
+    const entry = p.entries.find(e => e.employeeId === Number(employeeId));
+    if (!entry) return { ok: false, error: 'Pegawai tidak ditemukan dalam periode.' };
+    if (entry.paid) return { ok: false, error: 'Gaji pegawai ini sudah ditandai dibayar.' };
+    Object.assign(entry, { paid: true, paymentMethod, paidAt: date, paymentNote: String(note || '').trim() });
+    const allPaid = p.entries.every(e => e.paid);
+    p.status = allPaid ? 'paid' : 'partial';
+    Object.assign(p, sumPeriod(p));
+    return { ok: true, period: clone(p) };
+  }
+
+  function canVoid(id, role = 'owner') {
+    const p = findRaw(id);
+    return Boolean(role === 'owner' && p && p.status === 'final' && p.entries.every(e => !e.paid));
+  }
+
+  function voidPeriod(id, reason, role = 'owner') {
+    if (role !== 'owner') return denied();
+    const p = findRaw(id);
+    if (!p) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
+    if (p.status !== 'final' || p.entries.some(e => e.paid)) {
+      return { ok: false, error: 'Periode tidak dapat dibatalkan karena sudah ada pembayaran atau bukan berstatus Final.' };
+    }
+    const text = String(reason ?? '').trim();
+    if (!text) return { ok: false, error: 'Alasan pembatalan wajib diisi.' };
+    Object.assign(p, { status: 'voided', voidReason: text, voidedAt: clock().toISOString(), voidedBy: 'Owner' });
+    return { ok: true, period: clone(p) };
+  }
+
+  // Seed 1 historical Lunas period (November 2026) so the list is not empty while December 2026 stays open for live Draft testing.
+  function seed() {
+    const novEntries = [
+      { id: 1, workDays: 24, svc: 450000, prd: 35000, tips: 75000, bonus: 100000, ded: 0, method: 'Transfer' },
+      { id: 2, workDays: 22, svc: 280000, prd: 15000, tips: 40000, bonus: 0, ded: 50000, dedNote: 'Kasbon', method: 'Tunai' },
+      { id: 3, workDays: 0, svc: 620000, prd: 45000, tips: 90000, bonus: 150000, ded: 0, method: 'Transfer' },
+      { id: 5, workDays: 0, svc: 0, prd: 20000, tips: 0, bonus: 0, ded: 0, method: 'Transfer' },
+      { id: 7, workDays: 0, svc: 0, prd: 0, tips: 0, bonus: 250000, bonusNote: 'Target omzet Nov', ded: 0, method: 'Transfer' }
+    ].map(r => {
+      const emp = employees.find(r.id, 'owner');
+      if (!emp) return null;
+      return calcEntry({
+        employeeId: emp.id,
+        employeeName: emp.name,
+        position: emp.position || '',
+        grade: emp.grade || '',
+        activeAtDraft: true,
+        baseSalary: emp.salary || 0,
+        dailyWage: emp.dailyWage || 0,
+        workDays: r.workDays,
+        eligibleServiceComm: Boolean(emp.eligibleServiceComm),
+        eligibleProductComm: Boolean(emp.eligibleProductComm),
+        eligibleTips: Boolean(emp.eligibleTips),
+        serviceCommission: r.svc,
+        productCommission: r.prd,
+        tips: r.tips,
+        trxRefs: [],
+        bonus: r.bonus,
+        bonusNote: r.bonusNote || '',
+        deduction: r.ded,
+        deductionNote: r.dedNote || '',
+        paid: true,
+        paymentMethod: r.method,
+        paidAt: '2026-12-01',
+        paymentNote: ''
+      });
+    }).filter(Boolean);
+    const id = `PAY-${String(seq++).padStart(6, '0')}`;
+    periods.push(sumPeriod({
+      id,
+      periodType: 'monthly',
+      startDate: '2026-11-01',
+      endDate: '2026-11-30',
+      status: 'paid',
+      createdAt: '2026-11-30T10:00:00.000Z',
+      finalizedAt: '2026-11-30T11:30:00.000Z',
+      voidedAt: null,
+      voidedBy: null,
+      voidReason: '',
+      note: 'Penggajian November 2026',
+      entries: novEntries
+    }));
+  }
+  if (seedDemo) seed();
+
+  if (pos && typeof pos.setDateLockCheck === 'function') {
+    pos.setDateLockCheck(dateISO => isDateLocked(dateISO));
+  }
+
+  return {
+    list: (role = 'owner') => role === 'owner' ? periods.map(clone) : [],
+    find: (id, role = 'owner') => role === 'owner' ? clone(findRaw(id)) : null,
+    isDateLocked,
+    suggestRange,
+    createDraft,
+    syncDraft,
+    updateEntry,
+    deleteDraft,
+    finalize,
+    markPaid,
+    canVoid,
+    voidPeriod
+  };
+}
+
+const payrollStore = createPayrollStore({ seedDemo: true });
+
+function createPayrollPage(root, onView, isActive, getRole = () => 'owner') {
+  let view = 'list', query = '', statusFilter = 'active', typeFilter = 'all', selected = null, notice = '';
+  const todayISO = () => stockEngine.dateKey();
+  const fmtDate = s => stockEngine.formatDate(s);
+  const timeLabel = s => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(s));
+  const rangeLabel = p => `${fmtDate(p.startDate)} – ${fmtDate(p.endDate)}`;
+  const option = (v, l, s) => `<option value="${E(v)}" ${v === s ? 'selected' : ''}>${E(l)}</option>`;
+
+  const STATUS_OPTS = [
+    ['active', 'Aktif (non-void)'],
+    ['all', 'Semua status'],
+    ['draft', 'Draft'],
+    ['final', 'Final'],
+    ['partial', 'Dibayar sebagian'],
+    ['paid', 'Lunas'],
+    ['voided', 'Dibatalkan']
+  ];
+  const TYPE_OPTS = [
+    ['all', 'Semua tipe'],
+    ['monthly', 'Bulanan'],
+    ['biweekly', '2 Mingguan'],
+    ['weekly', 'Mingguan']
+  ];
+  const PERIOD_TYPES = TYPE_OPTS.slice(1);
+  const TYPE_LABELS = { monthly: 'Bulanan', biweekly: '2 Mingguan', weekly: 'Mingguan' };
+  const STATUS_META = {
+    draft: ['Draft', 'info', ''],
+    final: ['Final', 'warning', ''],
+    partial: ['Dibayar sebagian', 'warning', ''],
+    paid: ['Lunas', 'success', 'check'],
+    voided: ['Dibatalkan', 'error', '']
+  };
+  const statusMark = st => { const m = STATUS_META[st] || ['Draft', 'off', '']; return statusLabel(m[0], m[1], m[2]); };
+  const DEFAULTS = { statusFilter: 'active', typeFilter: 'all' };
+  const activeCount = () => (statusFilter !== 'active' ? 1 : 0) + (typeFilter !== 'all' ? 1 : 0);
+  const shell = html => { root.innerHTML = `${notice ? toast(notice) : ''}${html}`; onView(view); };
+
+  function resetFilters() { query = ''; statusFilter = 'active'; typeFilter = 'all'; }
+
+  function filtered() {
+    const q = query.trim().toLowerCase();
+    return payrollStore.list(getRole()).filter(p =>
+      (statusFilter === 'all' || (statusFilter === 'active' ? p.status !== 'voided' : p.status === statusFilter)) &&
+      (typeFilter === 'all' || p.periodType === typeFilter) &&
+      (!q || `${p.id} ${rangeLabel(p)} ${p.note} ${p.entries.map(e => e.employeeName).join(' ')}`.toLowerCase().includes(q))
+    );
+  }
+
+  function heroMarkup() {
+    const rows = filtered();
+    if (statusFilter === 'voided') {
+      return heroStat({ label: 'Periode dibatalkan', total: String(rows.length), sub: 'periode penggajian', tone: 'void' });
+    }
+    const ok = rows.filter(p => p.status !== 'voided');
+    const total = ok.reduce((s, p) => s + p.totalAmount, 0);
+    const paid = ok.reduce((s, p) => s + p.paidAmount, 0);
+    const unpaid = Math.max(0, total - paid);
+    return heroStat({
+      label: 'Total beban penggajian',
+      total: rp(total),
+      sub: `${ok.length} periode`,
+      minis: [
+        { label: 'Sudah dibayar', value: rp(paid), pct: total ? Math.round(paid / total * 100) : 0 },
+        { label: 'Belum dibayar', value: rp(unpaid), pct: total ? Math.round(unpaid / total * 100) : 0 }
+      ]
+    });
+  }
+
+  function chipsMarkup() {
+    const chips = [];
+    if (statusFilter !== 'active') chips.push({ key: 'status', label: STATUS_OPTS.find(x => x[0] === statusFilter)?.[1] || statusFilter });
+    if (typeFilter !== 'all') chips.push({ key: 'type', label: TYPE_LABELS[typeFilter] || typeFilter });
+    return filterChips('pay-chip-remove', chips);
+  }
+
+  function listBody() {
+    const rows = filtered();
+    if (!rows.length) {
+      return emptyState('Belum ada periode penggajian.', B('pay-reset', 'Reset filter')) + '<div class="foot">0 periode</div>';
+    }
+    const action = p => iconButton('pay-detail', 'eye', 'Detail ' + p.id, `data-id="${p.id}"`);
+    const empMeta = p => p.status === 'draft' || p.status === 'voided' ? `${p.employeeCount} pegawai` : `${p.paidCount}/${p.employeeCount} dibayar`;
+    return `<div class="desktop-data tablewrap"><table class="stock-table"><thead><tr><th>Periode</th><th>Tipe</th><th>Pegawai</th><th>Total gaji</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(p => `<tr><td><button class="namebutton" type="button" data-a="pay-detail" data-id="${p.id}">${E(rangeLabel(p))}</button><div class="muted">${E(p.id)}</div></td><td>${E(TYPE_LABELS[p.periodType] || p.periodType)}</td><td>${E(empMeta(p))}</td><td><strong>${rp(p.totalAmount)}</strong></td><td>${statusMark(p.status)}</td><td>${action(p)}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${rows.map(p => listCard({ action: 'pay-detail', id: p.id, title: rangeLabel(p), amount: rp(p.totalAmount), sub: `${p.id} · ${empMeta(p)}`, badge: statusMark(p.status), muted: p.status === 'voided' })).join('')}</div><div class="foot">${rows.length} periode</div>`;
+  }
+
+  function list() {
+    if (getRole() !== 'owner') {
+      shell(`<h1 class="route-title">Penggajian</h1><section class="panel">${emptyState('Halaman Penggajian hanya dapat diakses oleh Owner.')}</section>`);
+      return;
+    }
+    const select = (id, aria, opts, cur) => `<div class="filter stock-status"><select id="${id}" aria-label="${aria}">${opts.map(([v, l]) => option(v, l, cur)).join('')}</select></div>`;
+    shell(`<h1 class="route-title">Penggajian</h1><div id="pay-hero">${heroMarkup()}</div><section class="panel"><div class="toolbar lk-toolbar"><div class="search">${I('search', 18)}<input id="pay-search" type="search" value="${E(query)}" placeholder="Cari periode..." aria-label="Cari penggajian"></div>${filterButton('pay-filter', activeCount())}<div class="lk-inline-filters">${select('pay-status', 'Filter status', STATUS_OPTS, statusFilter)}${select('pay-type', 'Filter tipe periode', TYPE_OPTS, typeFilter)}</div>${B('pay-add', I('plus', 16) + '<span class="lk-cta-label"> Buat Periode</span>', 'primary lk-cta', 'aria-label="Buat Periode"')}</div><div id="pay-chips">${chipsMarkup()}</div><div id="pay-rows">${listBody()}</div></section>`);
+  }
+
+  function refreshRows() {
+    const set = (sel, h) => { const n = root.querySelector(sel); if (n) n.innerHTML = h; };
+    set('#pay-rows', listBody());
+    set('#pay-hero', heroMarkup());
+    set('#pay-chips', chipsMarkup());
+    const f = root.querySelector('.lk-filter-btn');
+    if (f) f.outerHTML = filterButton('pay-filter', activeCount());
+  }
+
+  function openSheet() {
+    openFilterSheet({
+      groups: [
+        { key: 'statusFilter', title: 'Status', options: STATUS_OPTS },
+        { key: 'typeFilter', title: 'Tipe periode', options: TYPE_OPTS }
+      ],
+      values: { statusFilter, typeFilter },
+      defaults: DEFAULTS,
+      onApply: v => { ({ statusFilter, typeFilter } = v); list(); }
+    });
+  }
+
+  function openCreateDialog() {
+    const init = payrollStore.suggestRange('monthly');
+    const draft = { periodType: 'monthly', startDate: init.startDate, endDate: init.endDate, note: '', error: '' };
+    const dialog = document.createElement('dialog');
+    dialog.className = 'lk-sheet pay-dialog';
+    dialog.setAttribute('aria-label', 'Buat Periode Penggajian');
+    const render = () => {
+      dialog.innerHTML = `<div class="lk-sheet-head"><h2>Buat Periode Penggajian</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${draft.error ? `<div class="pay-err">${notification('error', draft.error, 'Tidak dapat membuat periode')}</div>` : ''}<div class="lk-group"><h3>Tipe periode</h3><div class="lk-opts">${PERIOD_TYPES.map(([v, l]) => `<button type="button" class="lk-opt ${draft.periodType === v ? 'on' : ''}" data-pt="${v}" aria-pressed="${draft.periodType === v}">${E(l)}</button>`).join('')}</div></div><div class="two pay-dates">${F('Tanggal mulai *', 'pay-start', draft.startDate, 'date')}${F('Tanggal selesai *', 'pay-end', draft.endDate, 'date', `min="${E(draft.startDate)}"`)}</div><label class="field pay-note-field"><span>Catatan <span class="optional">(opsional)</span></span><input type="text" name="pay-note" value="${E(draft.note)}" placeholder="Contoh: Gaji bulan Desember"></label></div><div class="formfoot"><button type="button" class="btn" data-x="close">Batal</button><button type="button" class="btn primary" data-x="create">Buat Draft</button></div>`;
+    };
+    render();
+    dialog.addEventListener('click', ev => {
+      const pt = ev.target.closest('[data-pt]')?.dataset.pt;
+      if (pt) {
+        draft.periodType = pt;
+        const sug = payrollStore.suggestRange(pt);
+        draft.startDate = sug.startDate;
+        draft.endDate = sug.endDate;
+        draft.error = '';
+        render();
+        return;
+      }
+      const x = ev.target.closest('[data-x]')?.dataset.x;
+      if (x === 'close') { dialog.close(); return; }
+      if (x === 'create') {
+        const r = payrollStore.createDraft({ periodType: draft.periodType, startDate: draft.startDate, endDate: draft.endDate, note: draft.note }, getRole());
+        if (!r.ok) { draft.error = r.error; render(); return; }
+        dialog.close();
+        selected = r.period.id;
+        view = 'detail';
+        notice = 'Draft penggajian berhasil dibuat.';
+        detail();
+        window.scrollTo(0, 0);
+      }
+    });
+    dialog.addEventListener('input', ev => {
+      if (ev.target.name === 'pay-start') { draft.startDate = ev.target.value; draft.error = ''; }
+      if (ev.target.name === 'pay-end') { draft.endDate = ev.target.value; draft.error = ''; }
+      if (ev.target.name === 'pay-note') draft.note = ev.target.value;
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function entrySummarySub(e) {
+    const parts = [];
+    if (e.baseSalary > 0) parts.push('Pokok ' + rp(e.baseSalary));
+    if (e.dailyTotal > 0) parts.push(`Harian ${rp(e.dailyTotal)} (${e.workDays}h)`);
+    const comm = (e.serviceCommission || 0) + (e.productCommission || 0);
+    if (comm > 0) parts.push('Komisi ' + rp(comm));
+    if (e.tips > 0) parts.push('Tips ' + rp(e.tips));
+    if (e.bonus > 0) parts.push('Bonus ' + rp(e.bonus));
+    if (e.deduction > 0) parts.push('Potongan −' + rp(e.deduction));
+    return parts.join(' · ') || 'Belum ada komponen';
+  }
+
+  function detail() {
+    const p = payrollStore.find(selected, getRole());
+    if (!p) { toList(); return; }
+    const isDraft = p.status === 'draft', isVoid = p.status === 'voided';
+    const topRows = [{ label: 'Total beban gaji', value: rp(p.totalAmount), grand: true }];
+    const metaInfo = [
+      { label: 'Jumlah pegawai', value: `${p.employeeCount} pegawai` },
+      { label: 'Progres pembayaran', value: isDraft ? 'Menunggu finalisasi' : `${p.paidCount} / ${p.employeeCount} dibayar (${rp(p.paidAmount)})` }
+    ];
+    if (p.finalizedAt) metaInfo.push({ label: 'Difinalisasi', value: timeLabel(p.finalizedAt) });
+    if (p.note) metaInfo.push({ label: 'Catatan', value: p.note });
+
+    const empRows = p.entries.map(e => {
+      const badge = isDraft
+        ? '<span class="pay-edit-hint">Atur</span>'
+        : isVoid
+          ? ''
+          : e.paid
+            ? statusLabel('Dibayar', 'success', 'check')
+            : statusLabel('Belum bayar', 'warning');
+      const roleMeta = [e.position, e.grade, !e.activeAtDraft ? 'Nonaktif' : ''].filter(Boolean).join(' · ');
+      return `<button type="button" class="pay-emp-row" data-a="pay-emp" data-emp="${e.employeeId}"><div class="grow"><div class="pay-emp-top"><span class="itemname">${E(e.employeeName)}</span><strong>${rp(e.takeHomePay)}</strong></div>${roleMeta ? `<div class="muted pay-emp-role">${E(roleMeta)}</div>` : ''}<div class="pay-emp-sub"><span class="muted">${E(entrySummarySub(e))}</span>${badge}</div></div></button>`;
+    }).join('');
+
+    const syncBar = isDraft ? `<div class="pay-sec-head"><h3 class="lk-label">Daftar Pegawai</h3>${B('pay-sync', 'Sinkronkan Transaksi', 'sm')}</div>` : '<h3 class="lk-label">Daftar Pegawai</h3>';
+
+    let actions = '';
+    if (isDraft) {
+      actions = actionBar(B('pay-delete', 'Hapus Draft', 'danger-outline') + B('pay-finalize', 'Finalisasi Penggajian', 'primary'));
+    } else if (payrollStore.canVoid(p.id, getRole())) {
+      actions = actionBar(B('pay-void', 'Batalkan Periode', 'danger-outline'));
+    }
+
+    shell(`${backNav('pay-back', 'Penggajian')}${isVoid ? `<div class="lk-void-note">${notification('error', `Alasan: ${p.voidReason} — ${p.voidedBy} · ${timeLabel(p.voidedAt)}`, 'Periode dibatalkan')}</div>` : ''}${cardSection('', detailHead({ title: rangeLabel(p), meta: `${E(p.id)} · ${E(TYPE_LABELS[p.periodType] || p.periodType)}`, badge: statusMark(p.status) }) + summaryRows(topRows) + infoBlock(metaInfo))}${cardSection('', syncBar + `<div class="pay-emp-list">${empRows}</div>`)}${actions}`);
+  }
+
+  function payslipHtml(p, e) {
+    const line = (l, v, b = false) => `<div class="r-line${b ? ' r-bold' : ''}"><span>${E(l)}</span><span>${E(v)}</span></div>`;
+    const rows = [];
+    if (e.baseSalary > 0) rows.push(line('Gaji Pokok', rp(e.baseSalary)));
+    if (e.dailyWage > 0 || e.workDays > 0) rows.push(line(`Upah Harian (${e.workDays} × ${rp(e.dailyWage)})`, rp(e.dailyTotal)));
+    if (e.serviceCommission > 0) rows.push(line('Komisi Layanan', rp(e.serviceCommission)));
+    if (e.productCommission > 0) rows.push(line('Komisi Produk', rp(e.productCommission)));
+    if (e.tips > 0) rows.push(line('Tips', rp(e.tips)));
+    if (e.bonus > 0) rows.push(line('Bonus' + (e.bonusNote ? ` (${e.bonusNote})` : ''), rp(e.bonus)));
+    if (e.deduction > 0) rows.push(line('Potongan' + (e.deductionNote ? ` (${e.deductionNote})` : ''), '−' + rp(e.deduction)));
+    const roleStr = [e.position, e.grade].filter(Boolean).join(' · ');
+    return `<div class="payslip"><div class="r-center"><strong>SLIP GAJI</strong><div>SalonPOS · Studio Barbershop</div></div>${p.status === 'voided' ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>Periode: ${E(rangeLabel(p))} (${E(p.id)})</div><div>Pegawai: <strong>${E(e.employeeName)}</strong>${roleStr ? ` (${E(roleStr)})` : ''}</div><hr>${rows.join('') || '<div>Tidak ada komponen</div>'}<hr>${line('TOTAL DITERIMA', rp(e.takeHomePay), true)}<hr>${e.paid ? `<div>Status: Dibayar (${E(e.paymentMethod)} · ${E(fmtDate(e.paidAt))})</div>${e.paymentNote ? `<div>Catatan: ${E(e.paymentNote)}</div>` : ''}` : '<div>Status: Belum dibayar</div>'}<hr><div class="r-center">Dicetak dari SalonPOS</div></div>`;
+  }
+
+  function printPayslip(p, e) {
+    const node = document.createElement('div');
+    node.id = 'payslip-print';
+    node.innerHTML = payslipHtml(p, e);
+    document.body.append(node);
+    document.body.classList.add('printing-payslip');
+    const done = () => { document.body.classList.remove('printing-payslip'); node.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
+  function openEmployeeDialog(empId) {
+    const p = payrollStore.find(selected, getRole());
+    const e = p?.entries.find(x => x.employeeId === Number(empId));
+    if (!p || !e) return;
+    const isDraft = p.status === 'draft';
+    const dialog = document.createElement('dialog');
+    dialog.className = 'lk-sheet pay-dialog';
+    dialog.setAttribute('aria-label', 'Rincian Gaji ' + e.employeeName);
+
+    const refsHtml = e.trxRefs.length
+      ? `<div class="pay-refs"><h3 class="lk-label">Referensi Transaksi (${e.trxRefs.length})</h3>${e.trxRefs.map(r => `<div class="pay-ref-row"><span>${E(r.id)} · ${E(r.label)}</span><strong>${rp(r.amount)}</strong></div>`).join('')}</div>`
+      : '';
+
+    if (isDraft) {
+      const state = { workDays: String(e.workDays), bonus: String(e.bonus), bonusNote: e.bonusNote, deduction: String(e.deduction), deductionNote: e.deductionNote, error: '' };
+      const previewTotal = () => {
+        const wd = Math.max(0, Number(state.workDays) || 0);
+        const bn = Math.max(0, Number(state.bonus) || 0);
+        const dd = Math.max(0, Number(state.deduction) || 0);
+        const gross = e.baseSalary + e.dailyWage * wd + e.serviceCommission + e.productCommission + e.tips + bn;
+        return { daily: e.dailyWage * wd, gross, net: gross - dd };
+      };
+      const render = () => {
+        const pr = previewTotal();
+        const autoRows = [
+          { label: 'Gaji pokok', value: rp(e.baseSalary) },
+          { label: 'Upah harian / hari', value: rp(e.dailyWage) },
+          { label: 'Komisi layanan', value: rp(e.serviceCommission) },
+          { label: 'Komisi produk', value: rp(e.productCommission) },
+          { label: 'Tips', value: rp(e.tips) }
+        ];
+        dialog.innerHTML = `<div class="lk-sheet-head"><h2>${E(e.employeeName)}</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${state.error ? `<div class="pay-err">${notification('error', state.error)}</div>` : ''}${infoBlock(autoRows)}<div class="pay-edit-fields">${e.dailyWage > 0 ? F('Jumlah hari kerja', 'workDays', state.workDays, 'number', 'min="0" step="1" inputmode="numeric"') : ''}<div class="two">${F('Bonus (Rp)', 'bonus', state.bonus, 'number', 'min="0" step="1" inputmode="numeric"')}${F('Catatan bonus', 'bonusNote', state.bonusNote, 'text', '', 'Opsional')}</div><div class="two">${F('Potongan (Rp)', 'deduction', state.deduction, 'number', 'min="0" step="1" inputmode="numeric"')}${F('Catatan potongan', 'deductionNote', state.deductionNote, 'text', '', 'Opsional')}</div></div><div class="pay-live-total"><span>Total Diterima</span><strong id="pay-live-val">${rp(Math.max(0, pr.net))}</strong></div>${refsHtml}</div><div class="formfoot"><button type="button" class="btn" data-x="close">Batal</button><button type="button" class="btn primary" data-x="save">Simpan</button></div>`;
+      };
+      render();
+      dialog.addEventListener('input', ev => {
+        if (Object.prototype.hasOwnProperty.call(state, ev.target.name)) {
+          state[ev.target.name] = ev.target.value;
+          state.error = '';
+          const v = dialog.querySelector('#pay-live-val');
+          if (v) v.textContent = rp(Math.max(0, previewTotal().net));
+        }
+      });
+      dialog.addEventListener('click', ev => {
+        const x = ev.target.closest('[data-x]')?.dataset.x;
+        if (x === 'close') { dialog.close(); return; }
+        if (x === 'save') {
+          const r = payrollStore.updateEntry(p.id, e.employeeId, state, getRole());
+          if (!r.ok) { state.error = r.error; render(); return; }
+          dialog.close();
+          notice = `Rincian ${e.employeeName} diperbarui.`;
+          detail();
+        }
+      });
+    } else {
+      const payState = { method: 'Transfer', date: todayISO(), note: '', error: '' };
+      const rows = [];
+      if (e.baseSalary > 0) rows.push({ label: 'Gaji pokok', value: rp(e.baseSalary) });
+      if (e.dailyWage > 0 || e.workDays > 0) rows.push({ label: `Upah harian (${e.workDays} × ${rp(e.dailyWage)})`, value: rp(e.dailyTotal) });
+      if (e.serviceCommission > 0) rows.push({ label: 'Komisi layanan', value: rp(e.serviceCommission) });
+      if (e.productCommission > 0) rows.push({ label: 'Komisi produk', value: rp(e.productCommission) });
+      if (e.tips > 0) rows.push({ label: 'Tips', value: rp(e.tips) });
+      if (e.bonus > 0) rows.push({ label: 'Bonus' + (e.bonusNote ? ` · ${e.bonusNote}` : ''), value: rp(e.bonus) });
+      if (e.deduction > 0) rows.push({ label: 'Potongan' + (e.deductionNote ? ` · ${e.deductionNote}` : ''), value: '−' + rp(e.deduction) });
+      rows.push({ label: 'Total Diterima', value: rp(e.takeHomePay), grand: true });
+
+      const canPay = ['final', 'partial'].includes(p.status) && !e.paid;
+      const render = () => {
+        const payBlock = e.paid
+          ? infoBlock([{ label: 'Status pembayaran', value: 'Dibayar' }, { label: 'Metode', value: e.paymentMethod }, { label: 'Tanggal bayar', value: fmtDate(e.paidAt) }, ...(e.paymentNote ? [{ label: 'Catatan', value: e.paymentNote }] : [])])
+          : canPay
+            ? `<div class="pay-mark-box"><h3 class="lk-label">Catat Pembayaran</h3>${payState.error ? `<div class="pay-err">${notification('error', payState.error)}</div>` : ''}<div class="lk-opts">${['Transfer', 'Tunai'].map(m => `<button type="button" class="lk-opt ${payState.method === m ? 'on' : ''}" data-pm="${m}">${m}</button>`).join('')}</div><div class="two pay-dates">${F('Tanggal bayar', 'paidDate', payState.date, 'date', `max="${todayISO()}"`)}${F('Catatan', 'paidNote', payState.note, 'text', '', 'Opsional')}</div></div>`
+            : '';
+        dialog.innerHTML = `<div class="lk-sheet-head"><h2>${E(e.employeeName)}</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${summaryRows(rows)}${payBlock}${refsHtml}</div><div class="formfoot">${p.status !== 'voided' ? `<button type="button" class="btn" data-x="print">${I('receipt', 16)} Slip Gaji</button>` : ''}${canPay ? '<button type="button" class="btn primary" data-x="pay">Tandai Dibayar</button>' : '<button type="button" class="btn" data-x="close">Tutup</button>'}</div>`;
+      };
+      render();
+      dialog.addEventListener('input', ev => {
+        if (ev.target.name === 'paidDate') payState.date = ev.target.value;
+        if (ev.target.name === 'paidNote') payState.note = ev.target.value;
+      });
+      dialog.addEventListener('click', ev => {
+        const pm = ev.target.closest('[data-pm]')?.dataset.pm;
+        if (pm) { payState.method = pm; render(); return; }
+        const x = ev.target.closest('[data-x]')?.dataset.x;
+        if (x === 'close') { dialog.close(); return; }
+        if (x === 'print') { printPayslip(p, e); return; }
+        if (x === 'pay') {
+          const r = payrollStore.markPaid(p.id, e.employeeId, { paymentMethod: payState.method, paidDate: payState.date, note: payState.note }, getRole());
+          if (!r.ok) { payState.error = r.error; render(); return; }
+          dialog.close();
+          notice = `Pembayaran ${e.employeeName} berhasil dicatat.`;
+          detail();
+        }
+      });
+    }
+
+    dialog.addEventListener('close', () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function toList() { notice = ''; view = 'list'; list(); window.scrollTo(0, 0); }
+
+  root.addEventListener('click', ev => {
+    if (!isActive()) return;
+    const b = ev.target.closest('[data-a]');
+    if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'dismiss-toast') { notice = ''; b.closest('.toast')?.remove(); return; }
+    if (!a.startsWith('pay-')) return;
+    if (a === 'pay-reset') { resetFilters(); statusFilter = 'all'; list(); return; }
+    if (a === 'pay-filter') { openSheet(); return; }
+    if (a === 'pay-chip-remove') {
+      if (b.dataset.k === 'status') statusFilter = 'active';
+      if (b.dataset.k === 'type') typeFilter = 'all';
+      list();
+      return;
+    }
+    if (a === 'pay-add') { openCreateDialog(); return; }
+    if (a === 'pay-detail') { selected = b.dataset.id; view = 'detail'; notice = ''; detail(); window.scrollTo(0, 0); return; }
+    if (a === 'pay-back') { toList(); return; }
+    if (a === 'pay-emp') { openEmployeeDialog(b.dataset.emp); return; }
+    if (a === 'pay-sync') {
+      const r = payrollStore.syncDraft(selected, getRole());
+      notice = r.ok ? 'Komisi & tips berhasil disinkronkan dari transaksi terbaru.' : r.error;
+      detail();
+      return;
+    }
+    if (a === 'pay-delete') {
+      showDialog({
+        title: 'Hapus draft penggajian?',
+        content: '<p>Draft penggajian ini akan dihapus permanen. Transaksi penjualan tidak terpengaruh.</p>',
+        confirmLabel: 'Hapus Draft',
+        destructive: true,
+        onConfirm: () => {
+          const r = payrollStore.deleteDraft(selected, getRole());
+          if (!r.ok) { notice = r.error; detail(); return; }
+          notice = 'Draft penggajian dihapus.';
+          view = 'list';
+          selected = null;
+          list();
+        }
+      });
+      return;
+    }
+    if (a === 'pay-finalize') {
+      showDialog({
+        title: 'Finalisasi penggajian?',
+        content: '<p>Angka seluruh pegawai akan dikunci menjadi snapshot, dan transaksi dalam rentang periode ini tidak dapat dibatalkan lagi.</p>',
+        confirmLabel: 'Finalisasi',
+        onConfirm: () => {
+          const r = payrollStore.finalize(selected, getRole());
+          if (!r.ok) {
+            showDialog({ title: 'Gagal finalisasi', content: `<p>${E(r.error)}</p>`, confirmLabel: 'Tutup', onlyConfirm: true });
+            return;
+          }
+          notice = 'Penggajian berhasil difinalisasi.';
+          detail();
+        }
+      });
+      return;
+    }
+    if (a === 'pay-void') {
+      showReasonDialog({
+        title: 'Batalkan periode penggajian?',
+        content: '<p>Periode ini akan berstatus Dibatalkan dan rentang tanggalnya dapat dibuat ulang.</p>',
+        onConfirm: reason => {
+          const r = payrollStore.voidPeriod(selected, reason, getRole());
+          if (!r.ok) {
+            showDialog({ title: 'Tidak dapat dibatalkan', content: `<p>${E(r.error)}</p>`, confirmLabel: 'Tutup', onlyConfirm: true });
+            return;
+          }
+          notice = 'Periode penggajian dibatalkan.';
+          detail();
+        }
+      });
+    }
+  });
+
+  root.addEventListener('input', ev => {
+    if (!isActive() || view !== 'list') return;
+    if (ev.target.id === 'pay-search') { query = ev.target.value; refreshRows(); }
+  });
+
+  root.addEventListener('change', ev => {
+    if (!isActive() || view !== 'list') return;
+    const t = ev.target;
+    if (t.id === 'pay-status') { statusFilter = t.value; refreshRows(); }
+    if (t.id === 'pay-type') { typeFilter = t.value; refreshRows(); }
+  });
+
+  return {
+    open() { view = 'list'; notice = ''; selected = null; resetFilters(); list(); },
+    render() { view === 'detail' ? detail() : list(); },
+    view: () => view
+  };
+}
+
 const appRoot=document.getElementById('app');
 const appShell=createShell(appRoot);let route='catalog',expanded=false;
 const catalogPage=createCatalog(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='catalog');
@@ -2093,8 +2924,9 @@ const stockPage=createStockPage(appShell.main,view=>appShell.update(route,expand
 const employeePage=createEmployeePage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='employees');
 const posPage=createPosPage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='cashier');
 const transactionsPage=createTransactionsPage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='transactions');
-const hideBottom=()=>route==='transactions'?transactionsPage.view()!=='list':route==='cashier'?posPage.view()!=='list':route==='employees'?employeePage.view()!=='list':route==='catalog'?catalogPage.view()!=='list':isStockRoute(route)&&stockPage.view()!=='list';
-function renderRoute(){if(route==='cashier'){posPage.render();return;}if(route==='transactions'){transactionsPage.open();return;}if(route==='employees'){employeePage.render();return;}if(route==='catalog'){catalogPage.render();return;}if(isStockRoute(route)){stockPage.open(route);return;}appShell.update(route,expanded);const entry=[...mainRoutes,...stockRoutes].find(n=>n[0]===route);const title=route==='menu'?'Menu':route==='dashboard'?'Beranda':entry?.[1]||'SalonPOS';appShell.main.innerHTML=`<h1 class="route-title">${E(title)}</h1>${route==='stock'?routeList(stockRoutes):route==='menu'?routeList(menuRoutes):'<div class="panel empty"><p>Modul belum tersedia.</p></div>'}`;}
+const payrollPage=createPayrollPage(appShell.main,view=>appShell.update(route,expanded,view!=='list'),()=>route==='payroll');
+const hideBottom=()=>route==='payroll'?payrollPage.view()!=='list':route==='transactions'?transactionsPage.view()!=='list':route==='cashier'?posPage.view()!=='list':route==='employees'?employeePage.view()!=='list':route==='catalog'?catalogPage.view()!=='list':isStockRoute(route)&&stockPage.view()!=='list';
+function renderRoute(){if(route==='cashier'){posPage.render();return;}if(route==='transactions'){transactionsPage.open();return;}if(route==='payroll'){payrollPage.open();return;}if(route==='employees'){employeePage.render();return;}if(route==='catalog'){catalogPage.render();return;}if(isStockRoute(route)){stockPage.open(route);return;}appShell.update(route,expanded);const entry=[...mainRoutes,...stockRoutes].find(n=>n[0]===route);const title=route==='menu'?'Menu':route==='dashboard'?'Beranda':entry?.[1]||'SalonPOS';appShell.main.innerHTML=`<h1 class="route-title">${E(title)}</h1>${route==='stock'?routeList(stockRoutes):route==='menu'?routeList(menuRoutes):'<div class="panel empty"><p>Modul belum tersedia.</p></div>'}`;}
 function goTo(target){if(target===route)return;const change=()=>{if(route==='catalog')catalogPage.leave();if(route==='cashier')posPage.leave();route=target;if(isStockRoute(route))expanded=true;renderRoute();window.scrollTo(0,0);};if(isStockRoute(route))stockPage.leave(change);else if(route==='employees')employeePage.leave(change);else change();}
 appRoot.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(!b)return;const target=b.dataset.nav;if(target==='collapse'){appShell.toggle();appShell.update(route,expanded,hideBottom());return;}if(target==='stock'&&window.matchMedia('(min-width: 1024px) and (orientation:landscape), (min-width:1201px)').matches&&!appRoot.querySelector('.shell').classList.contains('collapsed')&&b.closest('#side')){expanded=!expanded;appShell.update(route,expanded,hideBottom());return;}if(target==='stock'){showSelection({title:'Stok',options:stockRoutes,onSelect:goTo});return;}goTo(target);});
 renderRoute();
