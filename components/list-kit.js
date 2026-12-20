@@ -11,7 +11,7 @@ export const heroStat = ({ label, total, sub = '', minis = [], tone = '' }) =>
 
 // Mobile-only button that opens the filter sheet (hidden >= 768px by CSS; wrap inline filters in .lk-inline-filters).
 export const filterButton = (action, count = 0) =>
-  `<button type="button" class="btn lk-filter-btn" data-a="${action}">${I('menu', 16)} Filter${count ? ` <span class="lk-badge">${count}</span>` : ''}</button>`;
+  `<button type="button" class="btn lk-filter-btn" data-a="${action}" aria-label="Filter${count ? ` (${count} aktif)` : ''}">${I('menu', 18)}<span class="lk-filter-label"> Filter</span>${count ? ` <span class="lk-badge">${count}</span>` : ''}</button>`;
 
 // Removable chips for active filters. chips: [{key, label}] -> data-a="<action>" data-k="<key>".
 export const filterChips = (action, chips) =>

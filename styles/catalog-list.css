@@ -9,8 +9,4 @@
 .cat-desc{margin:0;font-size:14px;color:var(--sub,#66716A);overflow-wrap:anywhere}
 @media(max-width:767px){
   .cat-card .detailgrid{grid-template-columns:1fr 1fr;gap:12px}
-  .toolbar.lk-toolbar{flex-wrap:wrap}
-  .toolbar.lk-toolbar .search{flex:1 1 100%}
-  .toolbar.lk-toolbar>.lk-filter-btn{flex:1 1 0}
-  .toolbar.lk-toolbar>.btn.primary{flex:1 1 0;white-space:nowrap;width:auto}
 }

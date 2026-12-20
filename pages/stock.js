@@ -4,7 +4,7 @@ import { B,iconButton } from '../components/actions.js';
 import { F,showFieldErrors } from '../components/forms.js';
 import { thumb,statusLabel,D,emptyState } from '../components/data-display.js';
 import { notification,toast } from '../components/feedback.js';
-import { heroStat,filterButton,filterChips,listCard,detailHead,cardSection,detailLine,summaryRows,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
+import { filterButton,filterChips,listCard,detailHead,cardSection,detailLine,summaryRows,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
 import { showDialog,showProductPicker,showReasonDialog } from '../components/overlays.js';
 import { catalogStore } from '../services/catalog-store.js';
 import { stockEngine } from '../services/stock-engine.js';
@@ -47,14 +47,6 @@ export function createStockPage(root,onView,isActive){
   const rangeInvalid=()=>period==='custom'&&(!from||!to||from>to);
   const signedValue=v=>(v>0n?'+':v<0n?'−':'')+e.money(v<0n?-v:v);
   const rowAmount=t=>isAdj()?signedValue(netValue(t.lines)):e.money(total(t.lines));
-  function heroMarkup(){
-    if(rangeInvalid())return '';
-    const rows=filtered(),per=label(PERIODS,period).toLowerCase();
-    if(statusFilter==='void')return heroStat({label:'Transaksi dibatalkan',total:String(rows.length),sub:`transaksi · ${per}`,tone:'void'});
-    const ok=rows.filter(t=>!t.voided),all=ok.flatMap(t=>t.lines);
-    if(isAdj())return heroStat({label:`Perubahan nilai persediaan · ${per}`,total:signedValue(netValue(all)),sub:`${ok.length} transaksi`});
-    return heroStat({label:`${isRest()?'Total pembelian':'Total biaya pemakaian'} · ${per}`,total:e.money(total(all)),sub:`${ok.length} transaksi`});
-  }
   function chipsMarkup(){
     const chips=[];
     if(period!=='month')chips.push({key:'period',label:label(PERIODS,period)});
@@ -70,11 +62,11 @@ export function createStockPage(root,onView,isActive){
   const selectField=(id,aria,opts,cur)=>`<div class="filter stock-status"><select id="${id}" aria-label="${aria}">${opts.map(([v,l])=>option(v,l,cur)).join('')}</select></div>`;
   function refreshList(){
     const set=(sel,h)=>{const n=root.querySelector(sel);if(n)n.innerHTML=h;};
-    set('#stock-rows',listRows());set('#stock-hero',heroMarkup());set('#stock-chips',chipsMarkup());
+    set('#stock-rows',listRows());set('#stock-chips',chipsMarkup());
     const f=root.querySelector('.lk-filter-btn');if(f)f.outerHTML=filterButton('stk-filter',activeCount());
   }
   function list(){
-    shell(`<h1 class="route-title">${cfg().title}</h1><div class="stock-lk"><div id="stock-hero">${heroMarkup()}</div><section class="panel"><div class="toolbar lk-toolbar stock-toolbar"><div class="search">${I('search',18)}<input id="stock-search" type="search" value="${E(query)}" placeholder="Cari transaksi atau produk..." aria-label="Cari nomor transaksi atau produk"></div>${filterButton('stk-filter',activeCount())}<div class="lk-inline-filters">${selectField('stock-period','Filter tanggal',PERIODS,period)}${selectField('stock-status','Filter status',STATUSES,statusFilter)}</div>${B('stk-add',I('plus',16)+' '+cfg().add,'primary')}</div><div class="lk-inline-filters">${period==='custom'?`<div class="two stock-date-range">${F('Dari','stock-from',from,'date',`max="${todayISO()}"`)}${F('Sampai','stock-to',to,'date',`min="${E(from)}" max="${todayISO()}"`)}</div>`:''}</div><div id="stock-chips">${chipsMarkup()}</div><div id="stock-rows">${listRows()}</div></section></div>`);
+    shell(`<h1 class="route-title">${cfg().title}</h1><div class="stock-lk"><section class="panel"><div class="toolbar lk-toolbar stock-toolbar"><div class="search">${I('search',18)}<input id="stock-search" type="search" value="${E(query)}" placeholder="Cari transaksi atau produk..." aria-label="Cari nomor transaksi atau produk"></div>${filterButton('stk-filter',activeCount())}<div class="lk-inline-filters">${selectField('stock-period','Filter tanggal',PERIODS,period)}${selectField('stock-status','Filter status',STATUSES,statusFilter)}</div>${B('stk-add',I('plus',16)+`<span class="lk-cta-label"> ${cfg().add}</span>`,'primary lk-cta',`aria-label="${cfg().add}"`)}</div><div class="lk-inline-filters">${period==='custom'?`<div class="two stock-date-range">${F('Dari','stock-from',from,'date',`max="${todayISO()}"`)}${F('Sampai','stock-to',to,'date',`min="${E(from)}" max="${todayISO()}"`)}</div>`:''}</div><div id="stock-chips">${chipsMarkup()}</div><div id="stock-rows">${listRows()}</div></section></div>`);
   }
   function openSheet(){
     openFilterSheet({groups:[{key:'period',title:'Tanggal',options:PERIODS},{key:'statusFilter',title:'Status',options:STATUSES}],values:{period,statusFilter,from,to},defaults:DEFAULTS,today:todayISO(),onApply:v=>{({period,statusFilter,from,to}=v);list();}});

@@ -177,10 +177,14 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 .lk-opt.on{background:var(--brand,#79584B);border-color:var(--brand,#79584B);color:#fff}
 .lk-sheet .formfoot{padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
 @media (max-width:767px){
-  .lk-filter-btn{display:inline-flex}
+  .toolbar.lk-toolbar{flex-wrap:nowrap;gap:8px}
+  .lk-filter-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0}
+  .lk-filter-label,.lk-cta-label{display:none}
+  .lk-filter-btn .lk-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;font-size:10px;border:2px solid var(--surface,#fff)}
   .lk-inline-filters{display:none}
   .lk-toolbar .search{flex:1 1 0;min-width:0}
   .toolbar.lk-toolbar>.btn{width:auto}
+  .toolbar.lk-toolbar>.btn.lk-cta{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;justify-content:center}
   .lk-hero-total{font-size:28px}
   }
 
@@ -216,8 +220,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 .stock-lk .lk-void-note{margin-bottom:12px}
 .stock-lk .lk-item-top strong:first-child{min-width:0;overflow-wrap:anywhere}
 @media (max-width:767px){
-  .stock-lk .lk-toolbar .search{flex:1 1 0;min-width:0}
-  .stock-lk .lk-toolbar>.btn.primary{flex:1 1 100%;width:100%;order:3}
   .lk-bar .btn{width:100%}
 }
 
@@ -232,10 +234,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 .cat-desc{margin:0;font-size:14px;color:var(--sub,#66716A);overflow-wrap:anywhere}
 @media(max-width:767px){
   .cat-card .detailgrid{grid-template-columns:1fr 1fr;gap:12px}
-  .toolbar.lk-toolbar{flex-wrap:wrap}
-  .toolbar.lk-toolbar .search{flex:1 1 100%}
-  .toolbar.lk-toolbar>.lk-filter-btn{flex:1 1 0}
-  .toolbar.lk-toolbar>.btn.primary{flex:1 1 0;white-space:nowrap;width:auto}
 }
 
 /* Pegawai list/detail overrides on top of list-kit */
@@ -471,7 +469,7 @@ const heroStat = ({ label, total, sub = '', minis = [], tone = '' }) =>
 
 // Mobile-only button that opens the filter sheet (hidden >= 768px by CSS; wrap inline filters in .lk-inline-filters).
 const filterButton = (action, count = 0) =>
-  `<button type="button" class="btn lk-filter-btn" data-a="${action}">${I('menu', 16)} Filter${count ? ` <span class="lk-badge">${count}</span>` : ''}</button>`;
+  `<button type="button" class="btn lk-filter-btn" data-a="${action}" aria-label="Filter${count ? ` (${count} aktif)` : ''}">${I('menu', 18)}<span class="lk-filter-label"> Filter</span>${count ? ` <span class="lk-badge">${count}</span>` : ''}</button>`;
 
 // Removable chips for active filters. chips: [{key, label}] -> data-a="<action>" data-k="<key>".
 const filterChips = (action, chips) =>
@@ -569,14 +567,13 @@ function resetFilters(){statusFilter='active';stockFilter='all';category='all';q
 const DEFAULTS={statusFilter:'active',category:'all',stockFilter:'all'};
 const STATUS_OPTS=[['active','Aktif'],['inactive','Nonaktif'],['all','Semua status']],STOCK_OPTS=[['all','Semua stok'],['low','Stok menipis'],['empty','Stok habis']];
 const activeCount=()=>(statusFilter!=='active'?1:0)+(category!=='all'?1:0)+(P()&&stockFilter!=='all'?1:0);
-function hero(){const all=items(),act=all.filter(x=>x.active).length;const minis=[{label:'Aktif',value:String(act),pct:all.length?act/all.length*100:0},{label:'Nonaktif',value:String(all.length-act),pct:all.length?(all.length-act)/all.length*100:0}];if(P()){const live=all.filter(x=>x.active);const lo=live.filter(x=>x.stock>0&&x.stock<=5).length,em=live.filter(x=>x.stock===0).length,n=live.length||1;minis.push({label:'Menipis',value:String(lo),pct:lo/n*100},{label:'Habis',value:String(em),pct:em/n*100});}return heroStat({label:P()?'Produk aktif':'Layanan aktif',total:String(act),sub:`dari ${all.length} ${kind().toLowerCase()}`,minis});}
 function chipsMarkup(){const c=[];if(statusFilter!=='active')c.push({key:'status',label:STATUS_OPTS.find(o=>o[0]===statusFilter)[1]});if(category!=='all')c.push({key:'cat',label:category});if(P()&&stockFilter!=='all')c.push({key:'stock',label:STOCK_OPTS.find(o=>o[0]===stockFilter)[1]});return filterChips('catChipRemove',c);}
 function openFilters(){const groups=[{key:'statusFilter',title:'Status',options:STATUS_OPTS},{key:'category',title:'Kategori',options:[['all','Semua kategori'],...categories().map(c=>[c,c])]}];if(P())groups.push({key:'stockFilter',title:'Stok',options:STOCK_OPTS});openFilterSheet({groups,values:{statusFilter,category,stockFilter},defaults:DEFAULTS,onApply:v=>{({statusFilter,category,stockFilter}=v);if(!P())stockFilter='all';render();}});}
 function stats(){const a=statusItems();return metricCards([['all','Total produk',a.length,''],['low','Stok menipis',a.filter(x=>x.stock>0&&x.stock<=5).length,'amber'],['empty','Stok habis',a.filter(x=>x.stock===0).length,'red']],stockFilter);}
 function filtered(){return statusItems().filter(x=>(category==='all'||x.cat===category)&&(!query||(x.name+' '+x.cat).toLowerCase().includes(query.toLowerCase()))&&(!P()||stockFilter==='all'||stockFilter==='low'&&x.stock>0&&x.stock<=5||stockFilter==='empty'&&x.stock===0));}
 function card(x){const flag=!x.active?status(x):P()&&x.stock===0?statusLabel('Habis','error'):P()&&x.stock<=5?statusLabel('Menipis','warning','warn'):'';return listCard({action:'detail',id:x.id,title:x.name,amount:rp(x.price),sub:[x.cat||'Tanpa kategori',P()?x.stock+' unit':'Komisi '+comm(x)].join(' · '),badge:flag,muted:!x.active});}
 function table(){const a=filtered();if(!a.length)return emptyState("Tidak ada hasil.",B("resetFilters","Reset filter"));return `<div class="desktop-data tablewrap"><table><thead><tr><th>${kind()}</th>${P()?'<th>Harga pokok</th>':''}<th>Harga jual</th>${P()?'<th>Stok</th>':''}<th>Komisi</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${a.map(x=>`<tr><td><div class="item">${P()?thumb(x):''}<div><button class="namebutton" data-a="detail" data-id="${x.id}">${E(x.name)}</button><div class="muted">${E(x.cat||'Tanpa kategori')}</div></div></div></td>${P()?`<td>${rp(x.buy)}</td>`:''}<td>${rp(x.price)}</td>${P()?`<td>${stock(x)}</td>`:''}<td>${comm(x)}</td><td>${status(x)}</td><td>${iconButton('detail','eye','Detail '+E(x.name),`data-id="${x.id}"`)}</td></tr>`).join('')}</tbody></table>${a.length?'':'<div class="empty">Tidak ada hasil.</div>'}</div><div class="mobile-data cat-cards">${a.map(card).join('')}</div><div class="foot">${a.length} ${kind().toLowerCase()}</div>`;}
-function list(){shell(`<h1>Layanan &amp; Produk</h1><div class="tabs"><button class="tab ${P()?'':'active'}" data-a="tab" data-v="service">Layanan</button><button class="tab ${P()?'active':''}" data-a="tab" data-v="product">Produk</button></div>${hero()}${P()?stats():''}<section class="panel"><div class="toolbar lk-toolbar"><div class="search">${I('search',18)}<input id="q" value="${E(query)}" placeholder="Cari ${kind().toLowerCase()}..." aria-label="Pencarian"></div>${filterButton('catFilter',activeCount())}<div class="lk-inline-filters"><div class="statusfilter"><select id="statusFilter" aria-label="Status">${STATUS_OPTS.map(([k,l])=>`<option value="${k}" ${statusFilter===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="filter"><select id="cat" aria-label="Kategori"><option value="all">Semua kategori</option>${categories().map(c=>`<option value="${E(c)}" ${category===c?'selected':''}>${E(c)}</option>`).join('')}</select></div></div>${B('add',I('plus',15)+' Tambah '+kind(),'primary')}</div><div id="cat-chips">${chipsMarkup()}</div><div id="table">${table()}</div></section>`);}
+function list(){shell(`<h1>Layanan &amp; Produk</h1><div class="tabs"><button class="tab ${P()?'':'active'}" data-a="tab" data-v="service">Layanan</button><button class="tab ${P()?'active':''}" data-a="tab" data-v="product">Produk</button></div>${P()?stats():''}<section class="panel"><div class="toolbar lk-toolbar"><div class="search">${I('search',18)}<input id="q" value="${E(query)}" placeholder="Cari ${kind().toLowerCase()}..." aria-label="Pencarian"></div>${filterButton('catFilter',activeCount())}<div class="lk-inline-filters"><div class="statusfilter"><select id="statusFilter" aria-label="Status">${STATUS_OPTS.map(([k,l])=>`<option value="${k}" ${statusFilter===k?'selected':''}>${l}</option>`).join('')}</select></div><div class="filter"><select id="cat" aria-label="Kategori"><option value="all">Semua kategori</option>${categories().map(c=>`<option value="${E(c)}" ${category===c?'selected':''}>${E(c)}</option>`).join('')}</select></div></div>${B('add',I('plus',16)+`<span class="lk-cta-label"> Tambah ${kind()}</span>`,'primary lk-cta',`aria-label="Tambah ${kind()}"`)}</div><div id="cat-chips">${chipsMarkup()}</div><div id="table">${table()}</div></section>`);}
 function startForm(edit=false){view=edit?'edit':'add';draft=edit?{...current()}:{name:'',cat:'',price:'',buy:'',stock:0,desc:'',image:'',custom:false,ctype:'percent',rate:def()};form();}
 function form(){const edit=view==='edit';shell(`<div class="formtop"><button class="back" data-a="${edit?'detailBack':'list'}" aria-label="Kembali">${I('back')}</button><h1>${edit?'Edit':'Tambah'} ${kind()}</h1></div><form id="item" class="formpanel" novalidate><div class="fields">${P()?`<div class="upload"><div class="preview">${draft.image?`<img src="${E(draft.image)}" alt="Gambar produk">`:I('image',23)}</div><div><div style="font-weight:600;margin-bottom:7px">Gambar <span class="optional">(opsional)</span></div>${B('pickImage','Pilih gambar','sm')}<input id="img" type="file" accept="image/jpeg,image/png,image/webp" hidden>${draft.image?' '+B('removeImage','Hapus','sm ghost'):''}</div></div>`:''}<div class="two identity-fields">${F('Nama '+kind()+' *','name',draft.name,'text','required')}<label class="field">Kategori<select name="category"><option value="">Pilih kategori</option>${categories().map(c=>`<option value="${E(c)}" ${draft.cat===c?'selected':''}>${E(c)}</option>`).join('')}<option value="__new" ${draft.cat&&!categories().includes(draft.cat)?'selected':''}>+ Kategori baru</option></select><input name="newCategory" placeholder="Nama kategori" value="${draft.cat&&!categories().includes(draft.cat)?E(draft.cat):''}" style="${draft.cat&&!categories().includes(draft.cat)?'':'display:none'}"><span class="field-error" data-error="newCategory"></span></label></div>${P()?`<div class="three">${F(edit?'Harga pokok (Rp)':'Harga beli (Rp) *','buy',edit?Math.round(draft.buy):draft.buy,'number',edit?'readonly':'required min="0" step="1"','0')}${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}${F(edit?'Stok saat ini':'Stok awal *','stock',draft.stock,'number',edit?'readonly':'required min="0" step="1"')}</div>`:`<div class="two">${F('Harga jual (Rp) *','price',draft.price,'number','required min="0" step="1"','0')}</div>`}<label class="field"><span>Deskripsi <span class="optional">(opsional)</span></span><textarea name="desc" rows="2">${E(draft.desc)}</textarea></label><div class="section">${commissionFields(draft,def()+'%')}</div></div><div class="error" id="err" role="alert"></div><div class="formfoot">${B(edit?'detailBack':'list','Batal')}<button type="submit" class="btn primary">Simpan</button></div></form>`);}
 function readDraft(){let f=root.querySelector('#item');if(!f)return;for(const k of ['name','price','buy','stock','desc','ctype','rate'])if(f.elements[k])draft[k]=f.elements[k].value;draft.cat=f.elements.category.value==='__new'?f.elements.newCategory.value:f.elements.category.value;draft.custom=f.elements.commissionMode.value==='custom';}
@@ -635,14 +632,6 @@ function createStockPage(root,onView,isActive){
   const rangeInvalid=()=>period==='custom'&&(!from||!to||from>to);
   const signedValue=v=>(v>0n?'+':v<0n?'−':'')+e.money(v<0n?-v:v);
   const rowAmount=t=>isAdj()?signedValue(netValue(t.lines)):e.money(total(t.lines));
-  function heroMarkup(){
-    if(rangeInvalid())return '';
-    const rows=filtered(),per=label(PERIODS,period).toLowerCase();
-    if(statusFilter==='void')return heroStat({label:'Transaksi dibatalkan',total:String(rows.length),sub:`transaksi · ${per}`,tone:'void'});
-    const ok=rows.filter(t=>!t.voided),all=ok.flatMap(t=>t.lines);
-    if(isAdj())return heroStat({label:`Perubahan nilai persediaan · ${per}`,total:signedValue(netValue(all)),sub:`${ok.length} transaksi`});
-    return heroStat({label:`${isRest()?'Total pembelian':'Total biaya pemakaian'} · ${per}`,total:e.money(total(all)),sub:`${ok.length} transaksi`});
-  }
   function chipsMarkup(){
     const chips=[];
     if(period!=='month')chips.push({key:'period',label:label(PERIODS,period)});
@@ -658,11 +647,11 @@ function createStockPage(root,onView,isActive){
   const selectField=(id,aria,opts,cur)=>`<div class="filter stock-status"><select id="${id}" aria-label="${aria}">${opts.map(([v,l])=>option(v,l,cur)).join('')}</select></div>`;
   function refreshList(){
     const set=(sel,h)=>{const n=root.querySelector(sel);if(n)n.innerHTML=h;};
-    set('#stock-rows',listRows());set('#stock-hero',heroMarkup());set('#stock-chips',chipsMarkup());
+    set('#stock-rows',listRows());set('#stock-chips',chipsMarkup());
     const f=root.querySelector('.lk-filter-btn');if(f)f.outerHTML=filterButton('stk-filter',activeCount());
   }
   function list(){
-    shell(`<h1 class="route-title">${cfg().title}</h1><div class="stock-lk"><div id="stock-hero">${heroMarkup()}</div><section class="panel"><div class="toolbar lk-toolbar stock-toolbar"><div class="search">${I('search',18)}<input id="stock-search" type="search" value="${E(query)}" placeholder="Cari transaksi atau produk..." aria-label="Cari nomor transaksi atau produk"></div>${filterButton('stk-filter',activeCount())}<div class="lk-inline-filters">${selectField('stock-period','Filter tanggal',PERIODS,period)}${selectField('stock-status','Filter status',STATUSES,statusFilter)}</div>${B('stk-add',I('plus',16)+' '+cfg().add,'primary')}</div><div class="lk-inline-filters">${period==='custom'?`<div class="two stock-date-range">${F('Dari','stock-from',from,'date',`max="${todayISO()}"`)}${F('Sampai','stock-to',to,'date',`min="${E(from)}" max="${todayISO()}"`)}</div>`:''}</div><div id="stock-chips">${chipsMarkup()}</div><div id="stock-rows">${listRows()}</div></section></div>`);
+    shell(`<h1 class="route-title">${cfg().title}</h1><div class="stock-lk"><section class="panel"><div class="toolbar lk-toolbar stock-toolbar"><div class="search">${I('search',18)}<input id="stock-search" type="search" value="${E(query)}" placeholder="Cari transaksi atau produk..." aria-label="Cari nomor transaksi atau produk"></div>${filterButton('stk-filter',activeCount())}<div class="lk-inline-filters">${selectField('stock-period','Filter tanggal',PERIODS,period)}${selectField('stock-status','Filter status',STATUSES,statusFilter)}</div>${B('stk-add',I('plus',16)+`<span class="lk-cta-label"> ${cfg().add}</span>`,'primary lk-cta',`aria-label="${cfg().add}"`)}</div><div class="lk-inline-filters">${period==='custom'?`<div class="two stock-date-range">${F('Dari','stock-from',from,'date',`max="${todayISO()}"`)}${F('Sampai','stock-to',to,'date',`min="${E(from)}" max="${todayISO()}"`)}</div>`:''}</div><div id="stock-chips">${chipsMarkup()}</div><div id="stock-rows">${listRows()}</div></section></div>`);
   }
   function openSheet(){
     openFilterSheet({groups:[{key:'period',title:'Tanggal',options:PERIODS},{key:'statusFilter',title:'Status',options:STATUSES}],values:{period,statusFilter,from,to},defaults:DEFAULTS,today:todayISO(),onApply:v=>{({period,statusFilter,from,to}=v);list();}});
@@ -940,10 +929,6 @@ function createEmployeePage(root,onView,isActive){
     if(gradeFilter!=='all')c.push({key:'grade',label:nameOf('grade',gradeFilter)});
     return filterChips('emp-chip-remove',c);
   }
-  function heroMarkup(){
-    const all=employeeStore.list(),on=all.filter(e=>e.active).length,off=all.length-on,pct=n=>all.length?Math.round(n/all.length*100):0;
-    return heroStat({label:'Pegawai aktif',total:String(on),sub:'dari '+all.length+' pegawai',minis:[{label:'Aktif',value:String(on),pct:pct(on)},{label:'Nonaktif',value:String(off),pct:pct(off)}]});
-  }
   function refresh(){
     const r=root.querySelector('#emp-results');if(r)r.innerHTML=rows();
     const c=root.querySelector('#emp-chips');if(c)c.innerHTML=chipsMarkup();
@@ -953,7 +938,7 @@ function createEmployeePage(root,onView,isActive){
     openFilterSheet({title:'Filter',groups:[{key:'statusFilter',title:'Status',options:STATUSES},{key:'positionFilter',title:'Posisi',options:masterOpts('position','Posisi')},{key:'gradeFilter',title:'Jabatan',options:masterOpts('grade','Jabatan')}],values:{statusFilter,positionFilter,gradeFilter},defaults:{statusFilter:'active',positionFilter:'all',gradeFilter:'all'},onApply:v=>{({statusFilter,positionFilter,gradeFilter}=v);list();}});
   }
   function list(){
-    shell('<h1>Pegawai</h1><div id="emp-hero">'+heroMarkup()+'</div><section class="panel"><div class="toolbar employee-toolbar lk-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div>'+filterButton('emp-filter',activeCount())+'<div class="lk-inline-filters"><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+STATUSES.map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+'</div>'+B('emp-add',I('plus',15)+' Tambah Pegawai','primary')+'</div><div id="emp-chips">'+chipsMarkup()+'</div><div id="emp-results">'+rows()+'</div></section>');
+    shell('<h1>Pegawai</h1><section class="panel"><div class="toolbar employee-toolbar lk-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div>'+filterButton('emp-filter',activeCount())+'<div class="lk-inline-filters"><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+STATUSES.map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+'</div>'+B('emp-add',I('plus',16)+'<span class="lk-cta-label"> Tambah Pegawai</span>','primary lk-cta','aria-label="Tambah Pegawai"')+'</div><div id="emp-chips">'+chipsMarkup()+'</div><div id="emp-results">'+rows()+'</div></section>');
   }
   function masterField(type,label,key){
     const isNew=draft[type]==='__new';

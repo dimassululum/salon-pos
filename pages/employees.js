@@ -5,7 +5,7 @@ import { F,showFieldErrors } from '../components/forms.js';
 import { status,D,emptyState } from '../components/data-display.js';
 import { toast,notification } from '../components/feedback.js';
 import { showDialog } from '../components/overlays.js';
-import { heroStat,filterButton,filterChips,listCard,detailHead,cardSection,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
+import { filterButton,filterChips,listCard,detailHead,cardSection,infoBlock,actionBar,openFilterSheet } from '../components/list-kit.js';
 import { employeeStore } from '../services/employee-store.js';
 export function createEmployeePage(root,onView,isActive){
   let view='list',query='',statusFilter='active',positionFilter='all',gradeFilter='all',selected=null,notice='',draft=null,original=null;
@@ -44,10 +44,6 @@ export function createEmployeePage(root,onView,isActive){
     if(gradeFilter!=='all')c.push({key:'grade',label:nameOf('grade',gradeFilter)});
     return filterChips('emp-chip-remove',c);
   }
-  function heroMarkup(){
-    const all=employeeStore.list(),on=all.filter(e=>e.active).length,off=all.length-on,pct=n=>all.length?Math.round(n/all.length*100):0;
-    return heroStat({label:'Pegawai aktif',total:String(on),sub:'dari '+all.length+' pegawai',minis:[{label:'Aktif',value:String(on),pct:pct(on)},{label:'Nonaktif',value:String(off),pct:pct(off)}]});
-  }
   function refresh(){
     const r=root.querySelector('#emp-results');if(r)r.innerHTML=rows();
     const c=root.querySelector('#emp-chips');if(c)c.innerHTML=chipsMarkup();
@@ -57,7 +53,7 @@ export function createEmployeePage(root,onView,isActive){
     openFilterSheet({title:'Filter',groups:[{key:'statusFilter',title:'Status',options:STATUSES},{key:'positionFilter',title:'Posisi',options:masterOpts('position','Posisi')},{key:'gradeFilter',title:'Jabatan',options:masterOpts('grade','Jabatan')}],values:{statusFilter,positionFilter,gradeFilter},defaults:{statusFilter:'active',positionFilter:'all',gradeFilter:'all'},onApply:v=>{({statusFilter,positionFilter,gradeFilter}=v);list();}});
   }
   function list(){
-    shell('<h1>Pegawai</h1><div id="emp-hero">'+heroMarkup()+'</div><section class="panel"><div class="toolbar employee-toolbar lk-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div>'+filterButton('emp-filter',activeCount())+'<div class="lk-inline-filters"><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+STATUSES.map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+'</div>'+B('emp-add',I('plus',15)+' Tambah Pegawai','primary')+'</div><div id="emp-chips">'+chipsMarkup()+'</div><div id="emp-results">'+rows()+'</div></section>');
+    shell('<h1>Pegawai</h1><section class="panel"><div class="toolbar employee-toolbar lk-toolbar"><div class="search">'+I('search',18)+'<input id="emp-search" value="'+E(query)+'" placeholder="Cari pegawai..." aria-label="Cari pegawai"></div>'+filterButton('emp-filter',activeCount())+'<div class="lk-inline-filters"><div class="statusfilter"><select id="emp-status-filter" aria-label="Status">'+STATUSES.map(([v,l])=>option(v,l,statusFilter)).join('')+'</select></div>'+filterSelect('position',positionFilter,'Posisi')+filterSelect('grade',gradeFilter,'Jabatan')+'</div>'+B('emp-add',I('plus',16)+'<span class="lk-cta-label"> Tambah Pegawai</span>','primary lk-cta','aria-label="Tambah Pegawai"')+'</div><div id="emp-chips">'+chipsMarkup()+'</div><div id="emp-results">'+rows()+'</div></section>');
   }
   function masterField(type,label,key){
     const isNew=draft[type]==='__new';

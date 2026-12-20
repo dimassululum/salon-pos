@@ -46,10 +46,14 @@
 .lk-opt.on{background:var(--brand,#79584B);border-color:var(--brand,#79584B);color:#fff}
 .lk-sheet .formfoot{padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
 @media (max-width:767px){
-  .lk-filter-btn{display:inline-flex}
+  .toolbar.lk-toolbar{flex-wrap:nowrap;gap:8px}
+  .lk-filter-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0}
+  .lk-filter-label,.lk-cta-label{display:none}
+  .lk-filter-btn .lk-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;font-size:10px;border:2px solid var(--surface,#fff)}
   .lk-inline-filters{display:none}
   .lk-toolbar .search{flex:1 1 0;min-width:0}
   .toolbar.lk-toolbar>.btn{width:auto}
+  .toolbar.lk-toolbar>.btn.lk-cta{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;justify-content:center}
   .lk-hero-total{font-size:28px}
   }
 
