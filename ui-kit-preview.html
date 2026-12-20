@@ -129,19 +129,78 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
   .pos-catalog{padding-bottom:124px}
 }
 
-.trx-unused{box-sizing:border-box;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 12px}
-.trx-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface,#FFFFFF);border:1px solid var(--border,#E6E6EA);border-radius:12px;font-size:12px}
-.trx-card strong{font-size:16px;color:var(--text,#242429)}
-.trx-totals{display:flex;flex-direction:column;gap:8px}
-.trx-sum-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--text-secondary,#66716A)}
-.trx-sum-row strong{color:var(--text,#242429)}
-.trx-sum-row.grand{border-top:1px solid var(--border,#E6E6EA);padding-top:10px;font-size:16px;font-weight:700;color:var(--text,#242429)}
-.trx-sum-row.grand strong{font-size:18px;color:var(--primary,#79584B)}
+/* Shared list & detail kit (see components/list-kit.js) */
+.lk-totals{display:flex;flex-direction:column;gap:8px}
+.lk-sum-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--text-secondary,#66716A)}
+.lk-sum-row strong{color:var(--text,#242429)}
+.lk-sum-row.grand{border-top:1px solid var(--border,#E6E6EA);padding-top:10px;font-size:16px;font-weight:700;color:var(--text,#242429)}
+.lk-sum-row.grand strong{font-size:18px;color:var(--primary,#79584B)}
+.lk-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Hero stats */
+.lk-hero{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:18px 18px 16px;border-radius:16px;background:var(--brand,#79584B);color:#fff}
+.lk-hero-label{font-size:13px;opacity:.85}
+.lk-hero-total{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.lk-hero-sub{font-size:13px;opacity:.85}
+.lk-hero.void{background:#A33F35}
+.lk-minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22)}
+.lk-mini{position:relative;display:flex;flex-direction:column;gap:2px;font-size:12px;padding-bottom:8px;min-width:0}
+.lk-mini span{opacity:.85}
+.lk-mini strong{font-size:14px;white-space:nowrap}
+.lk-mini i{position:absolute;left:0;bottom:0;height:3px;max-width:100%;border-radius:2px;background:rgba(255,255,255,.85)}
+.lk-mini::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:rgba(255,255,255,.2);z-index:0}
+.lk-mini i{z-index:1}
+/* Toolbar / filters */
+.lk-toolbar .search{flex:1 1 220px}
+.lk-filter-btn{display:none;align-items:center;gap:6px}
+.lk-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand,#79584B);color:#fff;font-size:11px;font-weight:700}
+.lk-inline-filters{display:contents}
+.lk-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+.lk-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#E6E6EA);background:var(--soft,#F2EBE8);color:var(--brand,#79584B);font:600 12px/1.2 inherit;cursor:pointer}
+/* Mobile cards */
+.lk-item{display:flex;flex-direction:column;gap:4px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line,#E6E6EA);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.lk-item:active{background:var(--soft,#F2EBE8)}
+.lk-item-top{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.lk-item-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub,#66716A)}
+.lk-item.is-void .lk-item-top{opacity:.55}
+.lk-item.is-void .lk-amt{text-decoration:line-through}
+/* Filter sheet */
+.lk-sheet{margin:auto 0 0;width:100%;max-width:560px;max-height:85dvh;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--surface,#fff);overflow:auto}
+.lk-sheet::backdrop{background:rgba(36,36,41,.45)}
+@media (min-width:768px){.lk-sheet{margin:auto;border-radius:20px}}
+.lk-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+.lk-sheet-head h2{margin:0;font-size:18px}
+.lk-sheet-body{padding:4px 20px 8px}
+.lk-group h3{margin:14px 0 8px;font-size:13px;color:var(--sub,#66716A);font-weight:600}
+.lk-opts{display:flex;flex-wrap:wrap;gap:8px}
+.lk-opt{padding:9px 14px;border-radius:999px;border:1px solid var(--control,#D4D4D8);background:var(--surface,#fff);font:500 14px/1.2 inherit;cursor:pointer;color:inherit}
+.lk-opt.on{background:var(--brand,#79584B);border-color:var(--brand,#79584B);color:#fff}
+.lk-sheet .formfoot{padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
+@media (max-width:767px){
+  .lk-filter-btn{display:inline-flex}
+  .lk-inline-filters{display:none}
+  .lk-toolbar .search{flex:1 1 0;min-width:0}
+  .toolbar.lk-toolbar>.btn{width:auto}
+  .lk-hero-total{font-size:28px}
+  }
+
+/* Detail */
+.lk-head{border:0;background:none;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:4px;margin:0 2px 14px}
+.lk-head-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lk-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.lk-void-note{margin-bottom:12px}
+.lk-card2{margin-bottom:12px;padding:16px 18px;background:var(--surface,#fff);border:1px solid var(--line,#E6E6EA);border-radius:14px}
+.lk-label{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#66716A)}
+.lk-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.lk-line+.lk-line{border-top:1px solid var(--line,#E6E6EA)}
+.lk-pay{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.lk-pay-row{display:flex;justify-content:space-between;align-items:center}
+.lk-bar{display:flex;gap:8px;position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg,#F7F7F8)}
+.lk-bar .btn{flex:1}
+
 .trx-proof{margin-top:12px}
 .trx-proof img{display:block;max-width:240px;max-height:240px;margin-top:6px;border-radius:10px;border:1px solid var(--border,#E6E6EA);object-fit:contain}
-.trx-actions{display:flex;gap:8px;flex-wrap:wrap}
 #receipt-print{display:none}
-@media (max-width:640px){.trx-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{
   body.printing-receipt > *:not(#receipt-print){display:none!important}
   body.printing-receipt #receipt-print{display:block}
@@ -153,66 +212,8 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
   .r-void{text-align:center;font-weight:700;font-size:16px;border:2px solid #000;padding:4px;margin:8px 0}
 }
 
-/* Hero stats */
-.trx-hero{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:18px 18px 16px;border-radius:16px;background:var(--brand,#79584B);color:#fff}
-.trx-hero-label{font-size:13px;opacity:.85}
-.trx-hero-total{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
-.trx-hero-sub{font-size:13px;opacity:.85}
-.trx-hero.void{background:#A33F35}
-.trx-minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.22)}
-.trx-mini{position:relative;display:flex;flex-direction:column;gap:2px;font-size:12px;padding-bottom:8px;min-width:0}
-.trx-mini span{opacity:.85}
-.trx-mini strong{font-size:14px;white-space:nowrap}
-.trx-mini i{position:absolute;left:0;bottom:0;height:3px;max-width:100%;border-radius:2px;background:rgba(255,255,255,.85)}
-.trx-mini::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:rgba(255,255,255,.2);z-index:0}
-.trx-mini i{z-index:1}
-/* Toolbar / filters */
-.trx-toolbar .search{flex:1 1 220px}
-.trx-filter-btn{display:none;align-items:center;gap:6px}
-.trx-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand,#79584B);color:#fff;font-size:11px;font-weight:700}
-.trx-inline-filters{display:contents}
-.trx-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
-.trx-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,#E6E6EA);background:var(--soft,#F2EBE8);color:var(--brand,#79584B);font:600 12px/1.2 inherit;cursor:pointer}
-/* Mobile cards */
-.trx-item{display:flex;flex-direction:column;gap:4px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--line,#E6E6EA);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.trx-item:active{background:var(--soft,#F2EBE8)}
-.trx-item-top{display:flex;justify-content:space-between;gap:12px;font-size:15px}
-.trx-item-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--sub,#66716A)}
-.trx-item.is-void .trx-item-top{opacity:.55}
-.trx-item.is-void .trx-amt{text-decoration:line-through}
-/* Filter sheet */
-.trx-sheet{margin:auto 0 0;width:100%;max-width:560px;max-height:85dvh;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--surface,#fff);overflow:auto}
-.trx-sheet::backdrop{background:rgba(36,36,41,.45)}
-@media (min-width:768px){.trx-sheet{margin:auto;border-radius:20px}}
-.trx-sheet-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
-.trx-sheet-head h2{margin:0;font-size:18px}
-.trx-sheet-body{padding:4px 20px 8px}
-.trx-group h3{margin:14px 0 8px;font-size:13px;color:var(--sub,#66716A);font-weight:600}
-.trx-opts{display:flex;flex-wrap:wrap;gap:8px}
-.trx-opt{padding:9px 14px;border-radius:999px;border:1px solid var(--control,#D4D4D8);background:var(--surface,#fff);font:500 14px/1.2 inherit;cursor:pointer;color:inherit}
-.trx-opt.on{background:var(--brand,#79584B);border-color:var(--brand,#79584B);color:#fff}
-.trx-sheet .formfoot{padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
-@media (max-width:767px){
-  .trx-filter-btn{display:inline-flex}
-  .trx-inline-filters{display:none}
-  .trx-toolbar .search{flex:1 1 0;min-width:0}
-  .toolbar.trx-toolbar>.btn{width:auto}
-  .trx-hero-total{font-size:28px}
-  }
 
-/* Detail */
-.trx-head{border:0;background:none;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:4px;margin:0 2px 14px}
-.trx-head-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.trx-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
-.trx-void-note{margin-bottom:12px}
-.trx-card2{margin-bottom:12px;padding:16px 18px;background:var(--surface,#fff);border:1px solid var(--line,#E6E6EA);border-radius:14px}
-.trx-label{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#66716A)}
-.trx-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
-.trx-line+.trx-line{border-top:1px solid var(--line,#E6E6EA)}
-.trx-pay{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:6px;font-size:13px}
-.trx-pay-row{display:flex;justify-content:space-between;align-items:center}
-.trx-bar{display:flex;gap:8px;position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg,#F7F7F8)}
-.trx-bar .btn{flex:1}
+
 </style></head><body><header><div class="logo">Salon<span>POS</span></div><a class="btn" href="preview.html">Buka aplikasi</a></header><main class="kit-main" id="kit"></main><script>(()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
@@ -427,6 +428,84 @@ function showReasonDialog({title,content,onConfirm,confirmLabel='Ya, Batalkan'})
   field.addEventListener('input',()=>confirm.disabled=!field.value.trim());dialog.querySelector('[data-reason-cancel]').addEventListener('click',()=>dialog.close('cancel'));confirm.addEventListener('click',()=>{if(field.value.trim())dialog.close('confirm')});
   dialog.addEventListener('close',()=>{const ok=dialog.returnValue==='confirm',reason=field.value.trim();dialog.remove();if(ok&&reason)onConfirm(reason);if(opener?.isConnected)opener.focus();else document.querySelector('.formtop .back')?.focus();},{once:true});
   document.body.append(dialog);dialog.showModal();
+}
+
+// Shared list & detail kit: hero stats, filter button + sheet + chips, compact mobile cards,
+// plain detail header, section cards, summary rows, sticky action bar. Styles: styles/list-kit.css.
+// Pages keep their own state and action names; the kit only renders markup / opens the filter sheet.
+// Hero stat card. minis: [{label, value, pct}] (pct 0-100 draws a thin proportion bar). tone: '' | 'void'.
+const heroStat = ({ label, total, sub = '', minis = [], tone = '' }) =>
+  `<section class="lk-hero ${tone}"><span class="lk-hero-label">${E(label)}</span><strong class="lk-hero-total">${E(total)}</strong>${sub ? `<span class="lk-hero-sub">${E(sub)}</span>` : ''}${minis.length ? `<div class="lk-minis" style="grid-template-columns:repeat(${minis.length},minmax(0,1fr))">${minis.map(m => `<div class="lk-mini"><span>${E(m.label)}</span><strong>${E(m.value)}</strong><i style="width:${Math.max(0, Math.min(100, m.pct ?? 0))}%"></i></div>`).join('')}</div>` : ''}</section>`;
+
+// Mobile-only button that opens the filter sheet (hidden >= 768px by CSS; wrap inline filters in .lk-inline-filters).
+const filterButton = (action, count = 0) =>
+  `<button type="button" class="btn lk-filter-btn" data-a="${action}">${I('menu', 16)} Filter${count ? ` <span class="lk-badge">${count}</span>` : ''}</button>`;
+
+// Removable chips for active filters. chips: [{key, label}] -> data-a="<action>" data-k="<key>".
+const filterChips = (action, chips) =>
+  chips.length ? `<div class="lk-chips">${chips.map(c => `<button type="button" class="lk-chip" data-a="${action}" data-k="${E(c.key)}" aria-label="Hapus filter ${E(c.label)}">${E(c.label)} ${I('close', 12)}</button>`).join('')}</div>` : '';
+
+// Compact 2-line mobile card (whole card is the tap target). badge only for exceptional states.
+const listCard = ({ action, id, title, amount = '', sub = '', badge = '', muted = false }) =>
+  `<button type="button" class="lk-item ${muted ? 'is-void' : ''}" data-a="${action}" data-id="${E(id)}"><span class="lk-item-top"><strong>${E(title)}</strong>${amount ? `<strong class="lk-amt">${E(amount)}</strong>` : ''}</span><span class="lk-item-sub"><span>${E(sub)}</span>${badge}</span></button>`;
+
+// Plain detail header (title + status badge + muted meta line).
+const detailHead = ({ title, badge = '', meta = '' }) =>
+  `<header class="lk-head"><div class="lk-head-top"><h2>${E(title)}</h2>${badge}</div>${meta ? `<div class="muted">${meta}</div>` : ''}</header>`;
+
+const cardSection = (label, html, cls = '') => `<section class="lk-card2 ${cls}">${label ? `<h3 class="lk-label">${E(label)}</h3>` : ''}${html}</section>`;
+
+// Item line for mobile detail lists: name, sub, optional detail, amount on the right.
+const detailLine = ({ name, sub = '', detail = '', amount = '' }) =>
+  `<div class="lk-line"><div class="grow"><div class="itemname">${E(name)}</div>${sub ? `<div class="muted">${E(sub)}</div>` : ''}${detail ? `<div class="muted">${E(detail)}</div>` : ''}</div>${amount ? `<strong>${E(amount)}</strong>` : ''}</div>`;
+
+// Receipt-like summary rows: [{label, value, grand}] (label/value are escaped; grand = emphasised last row).
+const summaryRows = rows =>
+  `<div class="lk-totals">${rows.map(r => `<div class="lk-sum-row ${r.grand ? 'grand' : ''}"><span>${E(r.label)}</span><strong>${E(r.value)}</strong></div>`).join('')}</div>`;
+
+// Light secondary block under the summary: rows [{label, value}] and optional extra html.
+const infoBlock = (rows, extra = '') =>
+  `<div class="lk-pay">${rows.map(r => `<div class="lk-pay-row"><span class="muted">${E(r.label)}</span><span>${E(r.value)}</span></div>`).join('')}${extra}</div>`;
+
+// Sticky bottom action bar for detail pages (buttons share width).
+const actionBar = html => `<div class="lk-bar">${html}</div>`;
+
+/**
+ * Bottom sheet (centred dialog >= 768px) with chip groups.
+ * groups: [{key, title, options: [[value, label], ...]}]; a group with key 'period' reveals Dari/Sampai inputs when value === 'custom'.
+ * values/defaults: plain objects keyed by group key (+ from/to). onApply(values) is called with the chosen values.
+ */
+function openFilterSheet({ title = 'Filter', groups, values, defaults, today, onApply }) {
+  const draft = { ...values };
+  const dialog = document.createElement('dialog');
+  dialog.className = 'lk-sheet';
+  dialog.setAttribute('aria-label', title);
+  const group = g => `<div class="lk-group"><h3>${E(g.title)}</h3><div class="lk-opts">${g.options.map(([v, l]) => `<button type="button" class="lk-opt ${draft[g.key] === v ? 'on' : ''}" data-k="${E(g.key)}" data-v="${E(v)}" aria-pressed="${draft[g.key] === v}">${E(l)}</button>`).join('')}</div></div>`;
+  const range = () => draft.period === 'custom' && today
+    ? `<div class="two">${F('Dari', 'sheet-from', draft.from, 'date', `max="${today}"`)}${F('Sampai', 'sheet-to', draft.to, 'date', `min="${E(draft.from)}" max="${today}"`)}</div>` : '';
+  const render = () => {
+    dialog.innerHTML = `<div class="lk-sheet-head"><h2>${E(title)}</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${groups.map(g => group(g) + (g.key === 'period' ? range() : '')).join('')}</div><div class="formfoot"><button type="button" class="btn" data-x="reset">Reset</button><button type="button" class="btn primary" data-x="apply">Terapkan</button></div>`;
+  };
+  render();
+  dialog.addEventListener('click', ev => {
+    const opt = ev.target.closest('[data-k]');
+    if (opt) { draft[opt.dataset.k] = opt.dataset.v; render(); return; }
+    const x = ev.target.closest('[data-x]')?.dataset.x;
+    if (x === 'close') dialog.close();
+    if (x === 'reset') { Object.assign(draft, defaults); render(); }
+    if (x === 'apply') {
+      if (draft.period === 'custom' && (!draft.from || !draft.to || draft.from > draft.to)) return;
+      dialog.close();
+      onApply({ ...draft });
+    }
+  });
+  dialog.addEventListener('change', ev => {
+    if (ev.target.name === 'sheet-from') { draft.from = ev.target.value; render(); }
+    if (ev.target.name === 'sheet-to') draft.to = ev.target.value;
+  });
+  dialog.addEventListener('close', () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 const mainRoutes=[['dashboard','Dashboard','home'],['cashier','Kasir','plus'],['transactions','Transaksi','receipt'],['catalog','Layanan & Produk','scissors'],['stock','Stok','package'],['employees','Pegawai','users'],['payroll','Penggajian','wallet'],['settings','Pengaturan','settings']];
@@ -1727,15 +1806,23 @@ function createPosPage(root, onViewChange, isActive) {
 function createTransactionsPage(root, onView, isActive, getRole = () => 'owner') {
   let view = 'list', query = '', period = 'month', statusFilter = 'recorded', methodFilter = 'all', from = '', to = '', selected = null, notice = '';
   const todayISO = () => stockEngine.dateKey();
-  const fmtDate = s => stockEngine.formatDate(s);
   const timeLabel = s => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(s));
+  const shortTime = s => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(s));
   const option = (v, l, s) => `<option value="${E(v)}" ${v === s ? 'selected' : ''}>${E(l)}</option>`;
   const isVoid = t => t.status === 'voided';
   const statusMark = t => statusLabel(isVoid(t) ? 'Dibatalkan' : 'Tercatat', isVoid(t) ? 'error' : 'success', isVoid(t) ? '' : 'check');
   const kindLabel = k => (k === 'product' ? 'Produk' : 'Layanan');
   const shell = html => { root.innerHTML = `${notice ? toast(notice) : ''}${html}`; onView(view); };
 
+  const PERIODS = [['month', 'Bulan ini'], ['today', 'Hari ini'], ['all', 'Semua tanggal'], ['custom', 'Rentang tanggal']];
+  const STATUSES = [['recorded', 'Tercatat'], ['all', 'Semua status'], ['void', 'Dibatalkan']];
+  const METHODS = [['all', 'Semua metode'], ['Tunai', 'Tunai'], ['QRIS', 'QRIS'], ['Transfer', 'Transfer']];
+  const label = (arr, v) => arr.find(x => x[0] === v)?.[1] || '';
+  const DEFAULTS = { period: 'month', statusFilter: 'recorded', methodFilter: 'all' };
+  const activeCount = () => (period !== 'month' ? 1 : 0) + (statusFilter !== 'recorded' ? 1 : 0) + (methodFilter !== 'all' ? 1 : 0);
+
   function resetFilters() { query = ''; period = 'month'; statusFilter = 'recorded'; methodFilter = 'all'; from = todayISO().slice(0, 7) + '-01'; to = todayISO(); }
+  const rangeInvalid = () => period === 'custom' && (!from || !to || from > to);
 
   function filtered() {
     const q = query.trim().toLowerCase(), today = todayISO();
@@ -1747,26 +1834,14 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
       (!q || `${t.id} ${t.customer.name} ${t.items.map(i => i.name).join(' ')}`.toLowerCase().includes(q)));
   }
 
-  const rangeInvalid = () => period === 'custom' && (!from || !to || from > to);
-
-  const PERIODS = [['month', 'Bulan ini'], ['today', 'Hari ini'], ['all', 'Semua tanggal'], ['custom', 'Rentang tanggal']];
-  const STATUSES = [['recorded', 'Tercatat'], ['all', 'Semua status'], ['void', 'Dibatalkan']];
-  const METHODS = [['all', 'Semua metode'], ['Tunai', 'Tunai'], ['QRIS', 'QRIS'], ['Transfer', 'Transfer']];
-  const label = (arr, v) => arr.find(x => x[0] === v)?.[1] || '';
-  const shortTime = s => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(s));
-  const activeCount = () => (period !== 'month' ? 1 : 0) + (statusFilter !== 'recorded' ? 1 : 0) + (methodFilter !== 'all' ? 1 : 0);
-
   function heroMarkup() {
     if (rangeInvalid()) return '';
     const rows = filtered();
-    if (statusFilter === 'void') {
-      return `<section class="trx-hero void"><span class="trx-hero-label">Transaksi dibatalkan</span><strong class="trx-hero-total">${rows.length}</strong><span class="trx-hero-sub">transaksi · ${E(label(PERIODS, period).toLowerCase())}</span></section>`;
-    }
+    if (statusFilter === 'void') return heroStat({ label: 'Transaksi dibatalkan', total: String(rows.length), sub: `transaksi · ${label(PERIODS, period).toLowerCase()}`, tone: 'void' });
     const ok = rows.filter(t => !isVoid(t));
     const total = ok.reduce((s, t) => s + t.grandTotal, 0);
     const by = m => ok.filter(t => t.paymentMethod === m).reduce((s, t) => s + t.grandTotal, 0);
-    const mini = m => `<div class="trx-mini"><span>${m}</span><strong>${rp(by(m))}</strong><i style="width:${total ? Math.round(by(m) / total * 100) : 0}%"></i></div>`;
-    return `<section class="trx-hero"><span class="trx-hero-label">Total penjualan · ${E(label(PERIODS, period).toLowerCase())}</span><strong class="trx-hero-total">${rp(total)}</strong><span class="trx-hero-sub">${ok.length} transaksi</span><div class="trx-minis">${['Tunai', 'QRIS', 'Transfer'].map(mini).join('')}</div></section>`;
+    return heroStat({ label: `Total penjualan · ${label(PERIODS, period).toLowerCase()}`, total: rp(total), sub: `${ok.length} transaksi`, minis: ['Tunai', 'QRIS', 'Transfer'].map(m => ({ label: m, value: rp(by(m)), pct: total ? Math.round(by(m) / total * 100) : 0 })) });
   }
 
   const action = t => iconButton('trx-detail', 'eye', 'Detail ' + t.id, `data-id="${t.id}"`);
@@ -1775,7 +1850,7 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
     if (rangeInvalid()) return `<div class="stock-list-error">${notification('error', 'Pilih tanggal awal dan akhir yang valid.', 'Rentang tanggal tidak valid')}</div>`;
     const rows = filtered();
     if (!rows.length) return emptyState('Tidak ada transaksi.', B('trx-reset', 'Reset filter')) + '<div class="foot">0 transaksi</div>';
-    return `<div class="desktop-data tablewrap"><table class="stock-table"><thead><tr><th>Transaksi</th><th>Pelanggan</th><th>Total bayar</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(t => `<tr><td><button class="namebutton" type="button" data-a="trx-detail" data-id="${t.id}">${t.id}</button><div class="muted">${E(timeLabel(t.postedAt))}</div></td><td>${t.customer.name ? E(t.customer.name) : '-'}</td><td><strong>${rp(t.grandTotal)}</strong></td><td>${E(t.paymentMethod)}</td><td>${statusMark(t)}</td><td>${action(t)}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data trx-cards">${rows.map(t => `<button type="button" class="trx-item ${isVoid(t) ? 'is-void' : ''}" data-a="trx-detail" data-id="${t.id}"><span class="trx-item-top"><strong>${t.id}</strong><strong class="trx-amt">${rp(t.grandTotal)}</strong></span><span class="trx-item-sub"><span>${E([shortTime(t.postedAt), t.paymentMethod, t.customer.name].filter(Boolean).join(' · '))}</span>${isVoid(t) ? statusMark(t) : ''}</span></button>`).join('')}</div><div class="foot">${rows.length} transaksi</div>`;
+    return `<div class="desktop-data tablewrap"><table class="stock-table"><thead><tr><th>Transaksi</th><th>Pelanggan</th><th>Total bayar</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(t => `<tr><td><button class="namebutton" type="button" data-a="trx-detail" data-id="${t.id}">${t.id}</button><div class="muted">${E(timeLabel(t.postedAt))}</div></td><td>${t.customer.name ? E(t.customer.name) : '-'}</td><td><strong>${rp(t.grandTotal)}</strong></td><td>${E(t.paymentMethod)}</td><td>${statusMark(t)}</td><td>${action(t)}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${rows.map(t => listCard({ action: 'trx-detail', id: t.id, title: t.id, amount: rp(t.grandTotal), sub: [shortTime(t.postedAt), t.paymentMethod, t.customer.name].filter(Boolean).join(' · '), badge: isVoid(t) ? statusMark(t) : '', muted: isVoid(t) })).join('')}</div><div class="foot">${rows.length} transaksi</div>`;
   }
 
   const selectField = (id, aria, opts, cur) => `<div class="filter stock-status"><select id="${id}" aria-label="${aria}">${opts.map(([v, l]) => option(v, l, cur)).join('')}</select></div>`;
@@ -1783,43 +1858,22 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
 
   function chipsMarkup() {
     const chips = [];
-    if (period !== 'month') chips.push(['period', label(PERIODS, period)]);
-    if (statusFilter !== 'recorded') chips.push(['status', label(STATUSES, statusFilter)]);
-    if (methodFilter !== 'all') chips.push(['method', methodFilter]);
-    return chips.length ? `<div class="trx-chips">${chips.map(([k, l]) => `<button type="button" class="trx-chip" data-a="trx-chip-remove" data-k="${k}" aria-label="Hapus filter ${E(l)}">${E(l)} ${I('close', 12)}</button>`).join('')}</div>` : '';
+    if (period !== 'month') chips.push({ key: 'period', label: label(PERIODS, period) });
+    if (statusFilter !== 'recorded') chips.push({ key: 'status', label: label(STATUSES, statusFilter) });
+    if (methodFilter !== 'all') chips.push({ key: 'method', label: methodFilter });
+    return filterChips('trx-chip-remove', chips);
   }
 
   function list() {
-    const n = activeCount();
-    shell(`<h1 class="route-title">Transaksi</h1><div id="trx-hero">${heroMarkup()}</div><section class="panel"><div class="toolbar trx-toolbar"><div class="search">${I('search', 18)}<input id="trx-search" type="search" value="${E(query)}" placeholder="Cari transaksi..." aria-label="Cari transaksi"></div><button type="button" class="btn trx-filter-btn" data-a="trx-filter">${I('menu', 16)} Filter${n ? ` <span class="trx-badge">${n}</span>` : ''}</button><div class="trx-inline-filters">${selectField('trx-period', 'Filter tanggal', PERIODS, period)}${selectField('trx-status', 'Filter status', STATUSES, statusFilter)}${selectField('trx-method', 'Filter metode bayar', METHODS, methodFilter)}</div></div><div class="trx-inline-filters">${dateRange()}</div><div id="trx-chips" class="trx-chips-wrap">${chipsMarkup()}</div><div id="trx-rows">${listBody()}</div></section>`);
+    shell(`<h1 class="route-title">Transaksi</h1><div id="trx-hero">${heroMarkup()}</div><section class="panel"><div class="toolbar lk-toolbar"><div class="search">${I('search', 18)}<input id="trx-search" type="search" value="${E(query)}" placeholder="Cari transaksi..." aria-label="Cari transaksi"></div>${filterButton('trx-filter', activeCount())}<div class="lk-inline-filters">${selectField('trx-period', 'Filter tanggal', PERIODS, period)}${selectField('trx-status', 'Filter status', STATUSES, statusFilter)}${selectField('trx-method', 'Filter metode bayar', METHODS, methodFilter)}</div></div><div class="lk-inline-filters">${dateRange()}</div><div id="trx-chips">${chipsMarkup()}</div><div id="trx-rows">${listBody()}</div></section>`);
   }
 
   function openSheet() {
-    const draft = { period, statusFilter, methodFilter, from, to };
-    const dialog = document.createElement('dialog');
-    dialog.className = 'trx-sheet';
-    dialog.setAttribute('aria-label', 'Filter transaksi');
-    const group = (title, key, opts) => `<div class="trx-group"><h3>${title}</h3><div class="trx-opts">${opts.map(([v, l]) => `<button type="button" class="trx-opt ${draft[key] === v ? 'on' : ''}" data-k="${key}" data-v="${E(v)}" aria-pressed="${draft[key] === v}">${E(l)}</button>`).join('')}</div></div>`;
-    const render = () => {
-      dialog.innerHTML = `<div class="trx-sheet-head"><h2>Filter</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="trx-sheet-body">${group('Tanggal', 'period', PERIODS)}${draft.period === 'custom' ? `<div class="two">${F('Dari', 'sheet-from', draft.from, 'date', `max="${todayISO()}"`)}${F('Sampai', 'sheet-to', draft.to, 'date', `min="${E(draft.from)}" max="${todayISO()}"`)}</div>` : ''}${group('Status', 'statusFilter', STATUSES)}${group('Metode bayar', 'methodFilter', METHODS)}</div><div class="formfoot"><button type="button" class="btn" data-x="reset">Reset</button><button type="button" class="btn primary" data-x="apply">Terapkan</button></div>`;
-    };
-    render();
-    dialog.addEventListener('click', ev => {
-      const opt = ev.target.closest('[data-k]');
-      if (opt) { draft[opt.dataset.k] = opt.dataset.v; render(); return; }
-      const x = ev.target.closest('[data-x]')?.dataset.x;
-      if (x === 'close') dialog.close();
-      if (x === 'reset') { Object.assign(draft, { period: 'month', statusFilter: 'recorded', methodFilter: 'all' }); render(); }
-      if (x === 'apply') {
-        if (draft.period === 'custom' && (!draft.from || !draft.to || draft.from > draft.to)) return;
-        ({ period, statusFilter, methodFilter, from, to } = draft);
-        dialog.close(); list();
-      }
+    openFilterSheet({
+      groups: [{ key: 'period', title: 'Tanggal', options: PERIODS }, { key: 'statusFilter', title: 'Status', options: STATUSES }, { key: 'methodFilter', title: 'Metode bayar', options: METHODS }],
+      values: { period, statusFilter, methodFilter, from, to }, defaults: DEFAULTS, today: todayISO(),
+      onApply: v => { ({ period, statusFilter, methodFilter, from, to } = v); list(); }
     });
-    dialog.addEventListener('change', ev => { if (ev.target.name === 'sheet-from') draft.from = ev.target.value; if (ev.target.name === 'sheet-to') draft.to = ev.target.value; });
-    dialog.addEventListener('close', () => dialog.remove());
-    document.body.append(dialog);
-    dialog.showModal();
   }
 
   const back = () => `<button type="button" class="back" data-a="trx-back" aria-label="Kembali">${I('back')}</button>`;
@@ -1833,16 +1887,20 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
       if (disc) detail.push(`diskon −${rp(disc)}`);
       return { name: i.name, emp: i.employeeName, kind: kindLabel(i.kind), qty: i.qty, price: i.price, master: i.masterPrice, disc, net: i.net, detail: detail.join(' · ') };
     });
-    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master !== l.price ? ` <span class="muted">(master ${rp(l.master)})</span>` : ''}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data trx-lines">${ls.map(l => `<div class="trx-line"><div class="grow"><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div>${l.detail ? `<div class="muted">${E(l.detail)}</div>` : ''}</div><strong>${rp(l.net)}</strong></div>`).join('')}</div>`;
+    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master !== l.price ? ` <span class="muted">(master ${rp(l.master)})</span>` : ''}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${ls.map(l => detailLine({ name: l.name, sub: l.emp || l.kind, detail: l.detail, amount: rp(l.net) })).join('')}</div>`;
   }
-
-  const sumRow = (l, v, cls = '') => `<div class="trx-sum-row ${cls}"><span>${l}</span><strong>${v}</strong></div>`;
 
   function summaryCard(t) {
     const modeLabel = t.discountMode === 'trx' ? 'Diskon transaksi' : t.discountMode === 'item' ? 'Diskon item' : 'Diskon';
     const cash = t.paymentMethod === 'Tunai';
     const proof = t.proof ? `<div class="trx-proof"><div class="muted">Bukti pembayaran</div><img src="${E(t.proof.dataUrl)}" alt="Bukti pembayaran ${E(t.id)}"></div>` : '';
-    return `<section class="trx-card2 trx-summary-card"><div class="trx-totals">${sumRow('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? sumRow(modeLabel, '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => sumRow('Tips · ' + E(x.employeeName), rp(x.amount))).join('')}${sumRow('Total bayar', rp(t.grandTotal), 'grand')}</div><div class="trx-pay"><div class="trx-pay-row"><span class="muted">Dibayar dengan</span><strong>${E(t.paymentMethod)}</strong></div>${cash ? `<div class="trx-pay-row"><span class="muted">Uang diterima</span><span>${rp(t.cashReceived)}</span></div><div class="trx-pay-row"><span class="muted">Kembalian</span><span>${rp(t.change)}</span></div>` : ''}${proof}</div></section>`;
+    const rows = [{ label: 'Subtotal', value: rp(t.grossSubtotal) }];
+    if (t.totalDiscount > 0) rows.push({ label: modeLabel, value: '−' + rp(t.totalDiscount) });
+    t.tips.forEach(x => rows.push({ label: 'Tips · ' + x.employeeName, value: rp(x.amount) }));
+    rows.push({ label: 'Total bayar', value: rp(t.grandTotal), grand: true });
+    const pay = [{ label: 'Dibayar dengan', value: t.paymentMethod }];
+    if (cash) pay.push({ label: 'Uang diterima', value: rp(t.cashReceived) }, { label: 'Kembalian', value: rp(t.change) });
+    return cardSection('', summaryRows(rows) + infoBlock(pay, proof));
   }
 
   function detail() {
@@ -1850,7 +1908,7 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
     if (!t) { toList(); return; }
     const owner = getRole() === 'owner';
     const who = [t.actor, t.customer.name, t.customer.phone].filter(Boolean).map(E).join(' · ');
-    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div><header class="trx-head"><div class="trx-head-top"><h2>${t.id}</h2>${statusMark(t)}</div><div class="muted">${E(timeLabel(t.postedAt))} · ${who}</div></header>${isVoid(t) ? `<div class="trx-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}<section class="trx-card2"><h3 class="trx-label">Item</h3>${itemsMarkup(t)}</section>${summaryCard(t)}${t.note ? `<section class="trx-card2">${D('Catatan', E(t.note))}</section>` : ''}<div class="trx-bar">${B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF')}${owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''}</div>`);
+    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div>${detailHead({ title: t.id, badge: statusMark(t), meta: `${E(timeLabel(t.postedAt))} · ${who}` })}${isVoid(t) ? `<div class="lk-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}${cardSection('Item', itemsMarkup(t))}${summaryCard(t)}${t.note ? cardSection('', D('Catatan', E(t.note))) : ''}${actionBar(B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF') + (owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''))}`);
   }
 
   function receiptHtml(t) {
@@ -1890,7 +1948,7 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
   }
 
   function toList() { notice = ''; view = 'list'; list(); window.scrollTo(0, 0); }
-  const refreshRows = () => { const n = root.querySelector('#trx-rows'); if (n) n.innerHTML = listBody(); const h = root.querySelector('#trx-hero'); if (h) h.innerHTML = heroMarkup(); const c = root.querySelector('#trx-chips'); if (c) c.innerHTML = chipsMarkup(); const f = root.querySelector('.trx-filter-btn'); if (f) f.innerHTML = `${I('menu', 16)} Filter${activeCount() ? ` <span class="trx-badge">${activeCount()}</span>` : ''}`; };
+  const refreshRows = () => { const n = root.querySelector('#trx-rows'); if (n) n.innerHTML = listBody(); const h = root.querySelector('#trx-hero'); if (h) h.innerHTML = heroMarkup(); const c = root.querySelector('#trx-chips'); if (c) c.innerHTML = chipsMarkup(); const f = root.querySelector('.lk-filter-btn'); if (f) f.outerHTML = filterButton('trx-filter', activeCount()); };
 
   root.addEventListener('click', ev => {
     if (!isActive()) return;
