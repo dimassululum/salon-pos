@@ -35,10 +35,11 @@ Memberikan gambaran ringkas performa penjualan dan kesehatan operasional usaha s
 
 ## 4. Definisi Metrik (Owner)
 - **Total Penjualan (Omzet):** jumlah `salesTotal` (subtotal item setelah diskon, tidak termasuk tips) dari seluruh transaksi *Tercatat* pada periode aktif.
-  - Sub-info: jumlah transaksi dan rata-rata nilai per transaksi.
+  - Sub-info: jumlah transaksi, rata-rata nilai per transaksi, serta total **Tips** (jika > 0) agar selisih dengan total kas masuk per metode bayar terlihat transparan.
   - Rincian metode bayar (Tunai / QRIS / Transfer) mengikuti total penerimaan (`grandTotal`) per metode agar konsisten dengan daftar Transaksi.
-- **Estimasi Laba Kotor:** `Total Penjualan − HPP Produk Terjual − Biaya Pemakaian Operasional` pada periode aktif (semua dari snapshot `pos-store.js` dan `stock-engine.js` berstatus *Tercatat*).
-- **Penggajian Belum Dibayar:** total sisa gaji yang belum dibayar dari seluruh periode penggajian berstatus **Final** dan **Dibayar sebagian** (lintas periode, klik langsung ke menu Penggajian).
+- **Estimasi Laba Kotor:** `Total Penjualan − HPP Produk Terjual − Biaya Pemakaian Operasional − Komisi Transaksi` pada periode aktif (semua dari snapshot `pos-store.js` dan `stock-engine.js` berstatus *Tercatat*).
+- **Penggajian Belum Dibayar:** total sisa gaji yang belum dibayar dari seluruh periode penggajian berstatus **Final** dan **Dibayar sebagian** (ditandai jelas **"Saat ini · semua periode"**, klik langsung ke menu Penggajian).
+- **Komposisi Penjualan:** perbandingan total dan persentase penjualan **Layanan** vs **Produk** pada periode aktif.
 
 ## 5. Visualisasi & Ringkasan Performa (Owner)
 - **Tren Penjualan (Bar Chart):**
@@ -51,10 +52,11 @@ Memberikan gambaran ringkas performa penjualan dan kesehatan operasional usaha s
   - Diurutkan berdasarkan total penjualan item yang diatribusikan ke pegawai tersebut; menampilkan nama pegawai, jumlah item, dan total penjualan (tanpa menampilkan komisi/gaji).
 
 ## 6. Prinsip UI/UX
-- Menggunakan bahasa visual yang sama dengan `list-kit`:
-  - **Hero card** (coklat brand) di atas untuk **Total Penjualan** + mini-bar metode bayar.
-  - 2 kartu metrik ringkas berdampingan di bawah hero (hanya Owner).
-  - Kartu-kartu performa (`lk-card2`): Grafik Tren Penjualan, lalu grid 2 kolom di desktop/tablet (bertumpuk di mobile) untuk **Item Terlaris** dan **Kontribusi Pegawai**.
+- Menggunakan bahasa visual yang sama dengan `list-kit` dengan batas lebar konten terukur (`max-width: 1120px`):
+  - Subtitle di bawah `Beranda` menampilkan rentang tanggal aktif (tidak mengulang nama usaha).
+  - Baris atas desktop (`2fr 1fr`): **Hero card Total Penjualan** di kiri, **2 kartu KPI** bertumpuk di kanan.
+  - Baris tengah desktop (`2fr 1fr`): **Grafik Tren Penjualan** di kiri, **Komposisi Layanan vs Produk** di kanan.
+  - Baris bawah: grid 2 kolom di desktop/tablet (bertumpuk di mobile) untuk **Item Terlaris** dan **Kontribusi Pegawai**.
   - Empty state yang ramah saat belum ada transaksi pada periode terpilih (dengan pintasan ke **Kasir** atau ubah ke **Bulan ini**).
 
 ## 7. Catatan Implementasi Prototype

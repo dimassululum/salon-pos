@@ -26,17 +26,21 @@ check('hari ini: hanya menghitung transaksi Tercatat hari ini dan blok waktu', (
   assert.equal(m.rangeValid, true);
   assert.equal(m.trxCount, 1);
   assert.equal(m.revenue, 85000); // Haircut 50k + Kids Haircut 35k (tips 5k excluded from salesTotal)
+  assert.equal(m.totalTips, 5000);
+  assert.equal(m.totalCommission, 25500);
+  assert.equal(m.serviceSales, 85000);
+  assert.equal(m.productSales, 0);
   assert.equal(m.byMethod.Tunai, 90000); // grandTotal includes tips
   assert.equal(m.buckets.length, 4);
   assert.equal(m.buckets[0].total, 85000); // 10:00 WIB -> Pagi
 });
 
-check('bulan ini: mengecualikan transaksi Dibatalkan, menghitung laba kotor & top items/pegawai', () => {
+check('bulan ini: mengecualikan transaksi Dibatalkan, menghitung laba kotor (incl. komisi) & top items/pegawai', () => {
   const { pos, stock, payroll } = setup();
   const m = computeDashboardMetrics({ pos, stock, payroll, period: 'month', today: '2026-12-20' });
   assert.equal(m.trxCount, 5); // 6 seed - 1 voided
   assert.equal(m.usageCost, 28000); // 1 seeded usage OPS-000001 on 2026-12-12
-  assert.equal(m.grossProfit, m.revenue - m.cogs - m.usageCost);
+  assert.equal(m.grossProfit, m.revenue - m.cogs - m.usageCost - m.totalCommission);
   assert.ok(m.topItems.length > 0 && m.topItems.length <= 5);
   assert.ok(m.topEmployees.length > 0 && m.topEmployees.length <= 5);
   assert.ok(m.topItems[0].total >= m.topItems[m.topItems.length - 1].total);
