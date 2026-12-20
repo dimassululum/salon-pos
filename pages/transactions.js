@@ -109,27 +109,24 @@ export function createTransactionsPage(root, onView, isActive, getRole = () => '
   const back = () => `<button type="button" class="back" data-a="trx-back" aria-label="Kembali">${I('back')}</button>`;
 
   function itemsMarkup(t) {
-    const line = i => {
+    const ls = t.items.map(i => {
       const disc = (i.itemDiscount || 0) + (i.allocatedTrxDiscount || 0);
-      return { name: i.name, meta: `${kindLabel(i.kind)}${i.employeeName ? ' · ' + E(i.employeeName) : ''}`, qty: i.qty, price: i.price, master: i.masterPrice !== i.price ? ` <span class="muted">(master ${rp(i.masterPrice)})</span>` : '', disc, net: i.net };
-    };
-    const ls = t.items.map(line);
-    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${l.meta}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${ls.map(l => `<div class="compact-item stock-detail-item"><div class="grow"><div class="itemname">${E(l.name)}</div><div class="muted">${l.meta}</div><div class="muted">${l.qty} × ${rp(l.price)}${l.master}${l.disc ? ' · diskon −' + rp(l.disc) : ''}</div></div><div class="stock-detail-amount"><strong>${rp(l.net)}</strong></div></div>`).join('')}</div>`;
+      const detail = [];
+      if (i.qty > 1 || i.masterPrice !== i.price) detail.push(`${i.qty} × ${rp(i.price)}`);
+      if (i.masterPrice !== i.price) detail.push(`harga master ${rp(i.masterPrice)}`);
+      if (disc) detail.push(`diskon −${rp(disc)}`);
+      return { name: i.name, emp: i.employeeName, kind: kindLabel(i.kind), qty: i.qty, price: i.price, master: i.masterPrice, disc, net: i.net, detail: detail.join(' · ') };
+    });
+    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master !== l.price ? ` <span class="muted">(master ${rp(l.master)})</span>` : ''}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data trx-lines">${ls.map(l => `<div class="trx-line"><div class="grow"><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div>${l.detail ? `<div class="muted">${E(l.detail)}</div>` : ''}</div><strong>${rp(l.net)}</strong></div>`).join('')}</div>`;
   }
 
   const sumRow = (l, v, cls = '') => `<div class="trx-sum-row ${cls}"><span>${l}</span><strong>${v}</strong></div>`;
 
-  function totalsMarkup(t) {
+  function summaryCard(t) {
     const modeLabel = t.discountMode === 'trx' ? 'Diskon transaksi' : t.discountMode === 'item' ? 'Diskon item' : 'Diskon';
-    return `<div class="trx-totals">${sumRow('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? sumRow(modeLabel, '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => sumRow('Tips · ' + E(x.employeeName), rp(x.amount))).join('')}${sumRow('Total bayar', rp(t.grandTotal), 'grand')}</div>`;
-  }
-
-  const kv = (l, v) => `<div class="trx-kv"><span>${l}</span><strong>${v}</strong></div>`;
-
-  function paymentMarkup(t) {
     const cash = t.paymentMethod === 'Tunai';
     const proof = t.proof ? `<div class="trx-proof"><div class="muted">Bukti pembayaran</div><img src="${E(t.proof.dataUrl)}" alt="Bukti pembayaran ${E(t.id)}"></div>` : '';
-    return `${kv('Metode bayar', E(t.paymentMethod))}${cash ? kv('Uang diterima', rp(t.cashReceived)) + kv('Kembalian', rp(t.change)) : ''}${proof}`;
+    return `<section class="trx-card2 trx-summary-card"><div class="trx-totals">${sumRow('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? sumRow(modeLabel, '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => sumRow('Tips · ' + E(x.employeeName), rp(x.amount))).join('')}${sumRow('Total bayar', rp(t.grandTotal), 'grand')}</div><div class="trx-pay"><div class="trx-pay-row"><span class="muted">Dibayar dengan</span><strong>${E(t.paymentMethod)}</strong></div>${cash ? `<div class="trx-pay-row"><span class="muted">Uang diterima</span><span>${rp(t.cashReceived)}</span></div><div class="trx-pay-row"><span class="muted">Kembalian</span><span>${rp(t.change)}</span></div>` : ''}${proof}</div></section>`;
   }
 
   function detail() {
@@ -137,7 +134,7 @@ export function createTransactionsPage(root, onView, isActive, getRole = () => '
     if (!t) { toList(); return; }
     const owner = getRole() === 'owner';
     const who = [t.actor, t.customer.name, t.customer.phone].filter(Boolean).map(E).join(' · ');
-    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div><section class="trx-dhero ${isVoid(t) ? 'void' : ''}"><div class="trx-dhero-top"><span>${t.id}</span>${statusMark(t)}</div><strong class="trx-dhero-total">${rp(t.grandTotal)}</strong><span class="trx-dhero-sub">${E(timeLabel(t.postedAt))} · ${who}</span></section><section class="formpanel stock-detail trx-detail">${isVoid(t) ? `<div class="section">${notification('error', 'Alasan: ' + t.voidReason, 'Transaksi dibatalkan')}<div class="muted stock-void-meta">${E(t.voidedBy)} · ${E(timeLabel(t.voidedAt))}</div></div>` : ''}<div class="section stock-detail-lines"><h3>Daftar item</h3>${itemsMarkup(t)}</div><div class="section">${totalsMarkup(t)}</div><div class="section"><h3>Pembayaran</h3>${paymentMarkup(t)}</div>${t.note ? `<div class="section">${D('Catatan', E(t.note))}</div>` : ''}</section><div class="trx-bar">${B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF', 'primary')}${owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'trx-void-btn') : ''}</div>`);
+    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div><header class="trx-head"><div class="trx-head-top"><h2>${t.id}</h2>${statusMark(t)}</div><div class="muted">${E(timeLabel(t.postedAt))} · ${who}</div></header>${isVoid(t) ? `<div class="trx-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}<section class="trx-card2"><h3 class="trx-label">Item</h3>${itemsMarkup(t)}</section>${summaryCard(t)}${t.note ? `<section class="trx-card2">${D('Catatan', E(t.note))}</section>` : ''}<div class="trx-bar">${B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF')}${owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''}</div>`);
   }
 
   function receiptHtml(t) {

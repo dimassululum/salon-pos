@@ -192,28 +192,27 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 .trx-opt{padding:9px 14px;border-radius:999px;border:1px solid var(--control,#D4D4D8);background:var(--surface,#fff);font:500 14px/1.2 inherit;cursor:pointer;color:inherit}
 .trx-opt.on{background:var(--brand,#79584B);border-color:var(--brand,#79584B);color:#fff}
 .trx-sheet .formfoot{padding:14px 20px calc(14px + env(safe-area-inset-bottom))}
-/* Detail */
-.trx-dhero{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;padding:16px 18px;border-radius:16px;background:var(--soft,#F2EBE8);border:1px solid var(--line,#E6E6EA)}
-.trx-dhero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--sub,#66716A)}
-.trx-dhero-total{font-size:30px;font-weight:800;line-height:1.15;color:var(--brand,#79584B)}
-.trx-dhero-sub{font-size:13px;color:var(--sub,#66716A)}
-.trx-dhero.void .trx-dhero-total{text-decoration:line-through;opacity:.6}
-.trx-kv{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px;border-bottom:1px solid var(--line,#E6E6EA)}
-.trx-kv:last-of-type{border-bottom:0}
-.trx-kv span{color:var(--sub,#66716A)}
-.trx-detail h3{margin:0 0 8px}
-.trx-detail>.section:first-child{border-top:0;margin-top:0;padding-top:0}
-.trx-bar{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;padding:12px 0;background:var(--bg,#F7F7F8)}
-.trx-bar .btn{flex:1}
-.trx-void-btn{color:var(--error,#A33F35);border-color:transparent;background:none}
 @media (max-width:767px){
   .trx-filter-btn{display:inline-flex}
   .trx-inline-filters{display:none}
   .trx-toolbar .search{flex:1 1 0;min-width:0}
   .toolbar.trx-toolbar>.btn{width:auto}
   .trx-hero-total{font-size:28px}
-  .trx-bar{position:sticky;bottom:0;margin:12px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line,#E6E6EA)}
-}
+  }
+
+/* Detail */
+.trx-head{border:0;background:none;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:4px;margin:0 2px 14px}
+.trx-head-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trx-head h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.trx-void-note{margin-bottom:12px}
+.trx-card2{margin-bottom:12px;padding:16px 18px;background:var(--surface,#fff);border:1px solid var(--line,#E6E6EA);border-radius:14px}
+.trx-label{margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sub,#66716A)}
+.trx-line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px}
+.trx-line+.trx-line{border-top:1px solid var(--line,#E6E6EA)}
+.trx-pay{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:6px;font-size:13px}
+.trx-pay-row{display:flex;justify-content:space-between;align-items:center}
+.trx-bar{display:flex;gap:8px;position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg,#F7F7F8)}
+.trx-bar .btn{flex:1}
 </style></head><body><header><div class="logo">Salon<span>POS</span></div><a class="btn" href="preview.html">Buka aplikasi</a></header><main class="kit-main" id="kit"></main><script>(()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
@@ -1826,27 +1825,24 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
   const back = () => `<button type="button" class="back" data-a="trx-back" aria-label="Kembali">${I('back')}</button>`;
 
   function itemsMarkup(t) {
-    const line = i => {
+    const ls = t.items.map(i => {
       const disc = (i.itemDiscount || 0) + (i.allocatedTrxDiscount || 0);
-      return { name: i.name, meta: `${kindLabel(i.kind)}${i.employeeName ? ' · ' + E(i.employeeName) : ''}`, qty: i.qty, price: i.price, master: i.masterPrice !== i.price ? ` <span class="muted">(master ${rp(i.masterPrice)})</span>` : '', disc, net: i.net };
-    };
-    const ls = t.items.map(line);
-    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${l.meta}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${ls.map(l => `<div class="compact-item stock-detail-item"><div class="grow"><div class="itemname">${E(l.name)}</div><div class="muted">${l.meta}</div><div class="muted">${l.qty} × ${rp(l.price)}${l.master}${l.disc ? ' · diskon −' + rp(l.disc) : ''}</div></div><div class="stock-detail-amount"><strong>${rp(l.net)}</strong></div></div>`).join('')}</div>`;
+      const detail = [];
+      if (i.qty > 1 || i.masterPrice !== i.price) detail.push(`${i.qty} × ${rp(i.price)}`);
+      if (i.masterPrice !== i.price) detail.push(`harga master ${rp(i.masterPrice)}`);
+      if (disc) detail.push(`diskon −${rp(disc)}`);
+      return { name: i.name, emp: i.employeeName, kind: kindLabel(i.kind), qty: i.qty, price: i.price, master: i.masterPrice, disc, net: i.net, detail: detail.join(' · ') };
+    });
+    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master !== l.price ? ` <span class="muted">(master ${rp(l.master)})</span>` : ''}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data trx-lines">${ls.map(l => `<div class="trx-line"><div class="grow"><div class="itemname">${E(l.name)}</div><div class="muted">${E(l.emp || l.kind)}</div>${l.detail ? `<div class="muted">${E(l.detail)}</div>` : ''}</div><strong>${rp(l.net)}</strong></div>`).join('')}</div>`;
   }
 
   const sumRow = (l, v, cls = '') => `<div class="trx-sum-row ${cls}"><span>${l}</span><strong>${v}</strong></div>`;
 
-  function totalsMarkup(t) {
+  function summaryCard(t) {
     const modeLabel = t.discountMode === 'trx' ? 'Diskon transaksi' : t.discountMode === 'item' ? 'Diskon item' : 'Diskon';
-    return `<div class="trx-totals">${sumRow('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? sumRow(modeLabel, '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => sumRow('Tips · ' + E(x.employeeName), rp(x.amount))).join('')}${sumRow('Total bayar', rp(t.grandTotal), 'grand')}</div>`;
-  }
-
-  const kv = (l, v) => `<div class="trx-kv"><span>${l}</span><strong>${v}</strong></div>`;
-
-  function paymentMarkup(t) {
     const cash = t.paymentMethod === 'Tunai';
     const proof = t.proof ? `<div class="trx-proof"><div class="muted">Bukti pembayaran</div><img src="${E(t.proof.dataUrl)}" alt="Bukti pembayaran ${E(t.id)}"></div>` : '';
-    return `${kv('Metode bayar', E(t.paymentMethod))}${cash ? kv('Uang diterima', rp(t.cashReceived)) + kv('Kembalian', rp(t.change)) : ''}${proof}`;
+    return `<section class="trx-card2 trx-summary-card"><div class="trx-totals">${sumRow('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? sumRow(modeLabel, '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => sumRow('Tips · ' + E(x.employeeName), rp(x.amount))).join('')}${sumRow('Total bayar', rp(t.grandTotal), 'grand')}</div><div class="trx-pay"><div class="trx-pay-row"><span class="muted">Dibayar dengan</span><strong>${E(t.paymentMethod)}</strong></div>${cash ? `<div class="trx-pay-row"><span class="muted">Uang diterima</span><span>${rp(t.cashReceived)}</span></div><div class="trx-pay-row"><span class="muted">Kembalian</span><span>${rp(t.change)}</span></div>` : ''}${proof}</div></section>`;
   }
 
   function detail() {
@@ -1854,7 +1850,7 @@ function createTransactionsPage(root, onView, isActive, getRole = () => 'owner')
     if (!t) { toList(); return; }
     const owner = getRole() === 'owner';
     const who = [t.actor, t.customer.name, t.customer.phone].filter(Boolean).map(E).join(' · ');
-    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div><section class="trx-dhero ${isVoid(t) ? 'void' : ''}"><div class="trx-dhero-top"><span>${t.id}</span>${statusMark(t)}</div><strong class="trx-dhero-total">${rp(t.grandTotal)}</strong><span class="trx-dhero-sub">${E(timeLabel(t.postedAt))} · ${who}</span></section><section class="formpanel stock-detail trx-detail">${isVoid(t) ? `<div class="section">${notification('error', 'Alasan: ' + t.voidReason, 'Transaksi dibatalkan')}<div class="muted stock-void-meta">${E(t.voidedBy)} · ${E(timeLabel(t.voidedAt))}</div></div>` : ''}<div class="section stock-detail-lines"><h3>Daftar item</h3>${itemsMarkup(t)}</div><div class="section">${totalsMarkup(t)}</div><div class="section"><h3>Pembayaran</h3>${paymentMarkup(t)}</div>${t.note ? `<div class="section">${D('Catatan', E(t.note))}</div>` : ''}</section><div class="trx-bar">${B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF', 'primary')}${owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'trx-void-btn') : ''}</div>`);
+    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div><header class="trx-head"><div class="trx-head-top"><h2>${t.id}</h2>${statusMark(t)}</div><div class="muted">${E(timeLabel(t.postedAt))} · ${who}</div></header>${isVoid(t) ? `<div class="trx-void-note">${notification('error', `Alasan: ${t.voidReason} — ${t.voidedBy} · ${timeLabel(t.voidedAt)}`, 'Transaksi dibatalkan')}</div>` : ''}<section class="trx-card2"><h3 class="trx-label">Item</h3>${itemsMarkup(t)}</section>${summaryCard(t)}${t.note ? `<section class="trx-card2">${D('Catatan', E(t.note))}</section>` : ''}<div class="trx-bar">${B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF')}${owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''}</div>`);
   }
 
   function receiptHtml(t) {
