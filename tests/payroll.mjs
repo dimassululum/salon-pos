@@ -34,8 +34,11 @@ check('buat draft menarik komisi & tips transaksi Tercatat dan cegah overlap', (
   assert.ok(andi.serviceCommission > 0, 'Andi harus punya komisi layanan dari transaksi Desember');
   assert.ok(andi.tips > 0, 'Andi harus punya tips dari transaksi Desember');
   assert.ok(andi.trxRefs.length > 0, 'Harus menyimpan referensi transaksi');
-  // Overlap ditolak
-  const dup = payroll.createDraft({ periodType: 'weekly', startDate: '2026-12-15', endDate: '2026-12-21' });
+  // Tipe periode berbeda dari pengaturan usaha ditolak
+  const wrongType = payroll.createDraft({ periodType: 'weekly', startDate: '2026-12-15', endDate: '2026-12-21' });
+  assert.equal(wrongType.ok, false);
+  // Overlap bulan yang sama ditolak
+  const dup = payroll.createDraft({ month: '2026-12' });
   assert.equal(dup.ok, false);
 });
 
@@ -89,9 +92,10 @@ check('pembayaran per pegawai mengubah status Final -> Dibayar sebagian -> Lunas
   payroll.finalize(d.period.id);
   const emps = payroll.find(d.period.id).entries;
   assert.ok(emps.length >= 2);
-  const p1 = payroll.markPaid(d.period.id, emps[0].employeeId, { paymentMethod: 'Transfer', paidDate: '2026-12-20' });
+  const p1 = payroll.markPaid(d.period.id, emps[0].employeeId, { paymentMethod: 'Transfer', paidDate: '2026-12-20', proofDataUrl: 'data:image/png;base64,AA==', proofName: 'bukti.png' });
   assert.equal(p1.ok, true, p1.error);
   assert.equal(p1.period.status, 'partial');
+  assert.equal(p1.period.entries[0].proof?.name, 'bukti.png');
   assert.equal(payroll.canVoid(d.period.id), false);
   assert.equal(payroll.voidPeriod(d.period.id, 'alasan').ok, false);
   for (let i = 1; i < emps.length; i++) {

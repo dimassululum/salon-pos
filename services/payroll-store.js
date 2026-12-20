@@ -7,10 +7,12 @@ export function createPayrollStore({
   pos = posStore,
   stock = stockEngine,
   clock = () => new Date(),
-  seedDemo = false
+  seedDemo = false,
+  defaultPeriodType = 'monthly'
 } = {}) {
   const periods = [];
   let seq = 1;
+  let businessPeriodType = ['monthly', 'biweekly', 'weekly'].includes(defaultPeriodType) ? defaultPeriodType : 'monthly';
 
   const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
   const parseIntNonNeg = v => {
@@ -102,7 +104,8 @@ export function createPayrollStore({
         paid: false,
         paymentMethod: null,
         paidAt: null,
-        paymentNote: ''
+        paymentNote: '',
+        proof: null
       }));
     }
     result.sort((a, b) => a.employeeName.localeCompare(b.employeeName, 'id', { sensitivity: 'base' }));
@@ -139,9 +142,24 @@ export function createPayrollStore({
     return { startDate: mon.toISOString().slice(0, 10), endDate: sun.toISOString().slice(0, 10) };
   }
 
-  function createDraft({ periodType = 'monthly', startDate, endDate, note = '' } = {}, role = 'owner') {
+  function rangeForMonth(ym) {
+    if (!/^\d{4}-\d{2}$/.test(String(ym || ''))) return null;
+    const [y, m] = ym.split('-').map(Number);
+    if (m < 1 || m > 12) return null;
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const pad = n => String(n).padStart(2, '0');
+    return { startDate: `${y}-${pad(m)}-01`, endDate: `${y}-${pad(m)}-${pad(last)}` };
+  }
+
+  function createDraft({ periodType = businessPeriodType, month, startDate, endDate, note = '' } = {}, role = 'owner') {
     if (role !== 'owner') return denied();
-    if (!['monthly', 'biweekly', 'weekly'].includes(periodType)) return { ok: false, error: 'Tipe periode tidak valid.' };
+    const effectiveType = businessPeriodType;
+    if (periodType && periodType !== effectiveType) return { ok: false, error: 'Tipe periode harus mengikuti pengaturan usaha.' };
+    if (effectiveType === 'monthly' && month && !startDate && !endDate) {
+      const r = rangeForMonth(month);
+      if (!r) return { ok: false, error: 'Bulan periode tidak valid.' };
+      ({ startDate, endDate } = r);
+    }
     if (!validDate(startDate) || !validDate(endDate) || startDate > endDate) {
       return { ok: false, error: 'Rentang tanggal periode tidak valid.' };
     }
@@ -154,7 +172,7 @@ export function createPayrollStore({
     const id = `PAY-${String(seq++).padStart(6, '0')}`;
     const period = sumPeriod({
       id,
-      periodType,
+      periodType: effectiveType,
       startDate,
       endDate,
       status: 'draft',
@@ -234,7 +252,7 @@ export function createPayrollStore({
     return { ok: true, period: clone(p) };
   }
 
-  function markPaid(id, employeeId, { paymentMethod = 'Transfer', paidDate, note = '' } = {}, role = 'owner') {
+  function markPaid(id, employeeId, { paymentMethod = 'Transfer', paidDate, note = '', proofDataUrl = '', proofName = '' } = {}, role = 'owner') {
     if (role !== 'owner') return denied();
     const p = findRaw(id);
     if (!p) return { ok: false, error: 'Periode penggajian tidak ditemukan.' };
@@ -245,7 +263,8 @@ export function createPayrollStore({
     const entry = p.entries.find(e => e.employeeId === Number(employeeId));
     if (!entry) return { ok: false, error: 'Pegawai tidak ditemukan dalam periode.' };
     if (entry.paid) return { ok: false, error: 'Gaji pegawai ini sudah ditandai dibayar.' };
-    Object.assign(entry, { paid: true, paymentMethod, paidAt: date, paymentNote: String(note || '').trim() });
+    const proof = proofDataUrl ? { name: proofName || 'lampiran', dataUrl: proofDataUrl } : null;
+    Object.assign(entry, { paid: true, paymentMethod, paidAt: date, paymentNote: String(note || '').trim(), proof });
     const allPaid = p.entries.every(e => e.paid);
     p.status = allPaid ? 'paid' : 'partial';
     Object.assign(p, sumPeriod(p));
@@ -304,7 +323,8 @@ export function createPayrollStore({
         paid: true,
         paymentMethod: r.method,
         paidAt: '2026-12-01',
-        paymentNote: ''
+        paymentNote: '',
+        proof: null
       });
     }).filter(Boolean);
     const id = `PAY-${String(seq++).padStart(6, '0')}`;
@@ -332,8 +352,15 @@ export function createPayrollStore({
   return {
     list: (role = 'owner') => role === 'owner' ? periods.map(clone) : [],
     find: (id, role = 'owner') => role === 'owner' ? clone(findRaw(id)) : null,
+    periodType: () => businessPeriodType,
+    setPeriodType: (t, role = 'owner') => {
+      if (role !== 'owner' || !['monthly', 'biweekly', 'weekly'].includes(t)) return false;
+      businessPeriodType = t;
+      return true;
+    },
     isDateLocked,
     suggestRange,
+    rangeForMonth,
     createDraft,
     syncDraft,
     updateEntry,

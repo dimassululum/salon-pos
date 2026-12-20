@@ -1,22 +1,27 @@
 /* Penggajian (Payroll) styles on top of list-kit */
 .pay-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .pay-sec-head .lk-label{margin:0}
-.pay-emp-list{display:flex;flex-direction:column}
-.pay-emp-row{display:flex;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line,#E6E6EA);background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.pay-emp-row:first-child{border-top:0;padding-top:4px}
-.pay-emp-row:hover{color:var(--brand,#79584B)}
-.pay-emp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
-.pay-emp-role{font-size:12px;margin-top:2px}
-.pay-emp-sub{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:12px}
+.pay-emp-card .pay-mobile-cards{margin:0 -18px -16px}
+.pay-emp-card .pay-mobile-cards .lk-item:first-child{border-top:1px solid var(--line,#E6E6EA)}
+.pay-emp-table td.green{color:var(--success,#2E6F4E);font-weight:600}
+.pay-emp-table td.red{color:var(--error,#A33F35);font-weight:600}
 .pay-edit-hint{font-size:12px;font-weight:600;color:var(--brand,#79584B);white-space:nowrap}
 .pay-err{margin-bottom:10px}
-.pay-dates{margin-top:12px}
-.pay-note-field{margin-top:12px}
+.pay-create-fields{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.pay-range-hint{font-size:13px;line-height:1.4}
+.pay-dates{margin-top:8px}
 .pay-edit-fields{display:flex;flex-direction:column;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA)}
 .pay-live-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);font-size:15px;font-weight:700}
 .pay-live-total strong{font-size:18px;color:var(--brand,#79584B)}
-.pay-mark-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:8px}
-.pay-refs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:6px}
+.pay-mark-box{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);display:flex;flex-direction:column;gap:10px}
+.pay-upload{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.pay-proof,.pay-proof-preview{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pay-proof img,.pay-proof-preview img{display:block;max-width:220px;max-height:180px;border-radius:10px;border:1px solid var(--line,#E6E6EA);object-fit:contain}
+.pay-proof-actions{display:flex;gap:8px}
+.pay-refs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA)}
+.pay-refs summary{font-size:13px;font-weight:600;color:var(--brand,#79584B);cursor:pointer;list-style:none}
+.pay-refs summary::-webkit-details-marker{display:none}
+.pay-ref-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .pay-ref-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub,#66716A)}
 #payslip-print{display:none}
 @media print{

@@ -8,11 +8,11 @@ Menghitung, memfinalisasi, dan mencatat pembayaran penghasilan pegawai per perio
 
 **In Scope MVP:**
 - Konfigurasi dasar penghasilan per pegawai pada master **Pegawai** (gaji pokok, upah harian, kelayakan komisi layanan, komisi produk, dan tips).
-- Pembuatan periode penggajian (**Bulanan**, **2 Mingguan**, atau **Mingguan** sesuai default usaha) dengan validasi anti-overlap.
+- Pembuatan periode penggajian mengikuti **1 tipe periode usaha** yang diatur di Pengaturan (**Bulanan**, **2 Mingguan**, atau **Mingguan**; sementara default **Bulanan**) dengan validasi anti-overlap.
 - Alur status periode: **Draft** → **Final** → **Dibayar sebagian** → **Lunas** (serta **Dibatalkan** jika di-void dari status Final).
 - Penarikan otomatis komisi layanan, komisi produk, dan tips dari transaksi berstatus **Tercatat** dalam rentang periode.
 - Input manual per pegawai pada Draft: jumlah hari kerja (untuk upah harian), bonus (+ catatan opsional), dan potongan (+ catatan opsional).
-- Pencatatan pembayaran per pegawai (metode **Tunai** / **Transfer**, tanggal bayar, catatan opsional).
+- Pencatatan pembayaran per pegawai (metode **Tunai** / **Transfer**, tanggal bayar, catatan opsional, dan **lampiran** gambar opsional).
 - **Cetak / Simpan PDF** slip gaji per pegawai (dialog cetak browser).
 - Pembatalan (*void*) periode berstatus **Final** (belum ada pembayaran) oleh Owner dengan alasan wajib.
 
@@ -38,9 +38,9 @@ Tindak lanjut dari `employees.md` — ditambahkan pada form tambah/edit dan deta
 
 ## 4. Periode & Siklus Status Penggajian
 - **Nomor periode:** `PAY-YYYYMM-NN` atau urutan otomatis `PAY-000001` (unik per periode).
-- **Rentang tanggal:**
-  - Disarankan otomatis berdasarkan periode default usaha (**Bulanan** sebagai default awal prototype; opsi **2 Mingguan** dan **Mingguan** juga didukung; konfigurasi default usaha nanti di Pengaturan).
-  - Tanggal mulai dan tanggal selesai dapat disesuaikan, dengan syarat `tanggal mulai ≤ tanggal selesai`.
+- **Rentang tanggal (Rigid sesuai Pengaturan Usaha):**
+  - Satu usaha hanya menggunakan **1 tipe periode** (**Bulanan**, **2 Mingguan**, atau **Mingguan**) yang dikonfigurasi pada modul Pengaturan (default awal prototype: **Bulanan**). Perubahan tipe periode di Pengaturan hanya berlaku untuk periode baru ke depan.
+  - Saat membuat periode baru, Owner tidak memilih tipe periode atau mengedit tanggal bebas, melainkan langsung memilih slot periode (mis. **Bulan** untuk tipe Bulanan) sehingga rentang tanggal otomatis terisi penuh dan konsisten dengan gaji pokok.
   - **Validasi anti-overlap:** rentang tanggal tidak boleh bertumpukan dengan periode lain yang berstatus **Draft**, **Final**, **Dibayar sebagian**, atau **Lunas** (periode **Dibatalkan** tidak menghalangi).
 - **Pegawai yang masuk periode baru:**
   - Seluruh pegawai berstatus **Aktif** otomatis masuk.
@@ -69,11 +69,11 @@ Untuk setiap pegawai pada periode `[tanggal mulai .. tanggal selesai]`:
 ## 6. Pembayaran per Pegawai & Slip Gaji
 - **Pencatatan Pembayaran (pada status Final / Dibayar sebagian):**
   - Owner memilih pegawai yang belum dibayar → klik **Tandai Dibayar**.
-  - Input: **Metode bayar** (`Tunai` atau `Transfer`), **Tanggal bayar** (default hari ini), dan **Catatan** (opsional).
-  - Setelah tersimpan, status pegawai berubah menjadi **Dibayar**, dan status periode otomatis diperbarui (**Dibayar sebagian** atau **Lunas** jika semua pegawai sudah dibayar).
+  - Input: **Metode bayar** (`Tunai` atau `Transfer`), **Tanggal bayar** (default hari ini), **Catatan** (opsional), dan **Lampiran** (opsional — foto/gambar JPG/PNG/WebP maks. 5 MB dengan preview, ganti, dan hapus; tersedia untuk Tunai maupun Transfer).
+  - Setelah tersimpan, status pegawai berubah menjadi **Dibayar** (beserta preview lampiran jika ada), dan status periode otomatis diperbarui (**Dibayar sebagian** atau **Lunas** jika semua pegawai sudah dibayar).
 - **Slip Gaji (Cetak / Simpan PDF):**
   - Tersedia per pegawai pada detail penggajian (status Final / Dibayar sebagian / Lunas).
-  - Memuat: nama usaha, nomor & rentang periode, nama/posisi/jabatan pegawai, rincian seluruh komponen penghasilan (yang bernilai > 0 + gaji pokok/upah harian jika aktif), potongan, **Total Diterima**, serta status/tanggal/metode pembayaran.
+  - Memuat: nama usaha, nomor & rentang periode, nama/posisi/jabatan pegawai, rincian seluruh komponen penghasilan (yang bernilai > 0 + gaji pokok/upah harian jika aktif), potongan, **Total Diterima**, serta status/tanggal/metode pembayaran (tanpa lampiran).
   - Menggunakan dialog cetak browser (dapat disimpan sebagai PDF).
 
 ## 7. Pembatalan (Void) & Dampak Lintas Modul
@@ -96,14 +96,16 @@ Mengikuti standar `list-kit`:
    - Toolbar 1 baris di mobile (Search + Filter sheet + tombol `+` Buat Periode); dropdown inline di tablet/desktop.
    - Filter: **Status** (default: aktif / non-Dibatalkan, opsi Semua / Draft / Final / Dibayar sebagian / Lunas / Dibatalkan) dan **Tahun / Periode**.
    - Daftar: tabel di tablet, kartu ringkas 2 baris di mobile (rentang periode + total gaji; jumlah pegawai + badge status).
-2. **Buat Periode Baru (Form/Dialog):**
-   - Pilih tipe periode (`Bulanan` / `2 Mingguan` / `Mingguan`), tanggal mulai & selesai (auto-isi, bisa disesuaikan), catatan opsional → klik **Buat Draft**.
+2. **Buat Periode Baru (Dialog):**
+   - Mengikuti tipe periode usaha di Pengaturan (mis. pilih **Bulan** untuk tipe Bulanan, rentang tanggal otomatis terisi), catatan opsional → klik **Buat Draft**.
 3. **Detail Periode Penggajian:**
    - `backNav` polos (`← Penggajian`) + card identitas periode (`PAY-...`, rentang tanggal, badge status, total beban gaji, progres pembayaran `X/Y pegawai dibayar`).
    - Banner alasan jika **Dibatalkan**.
-   - Daftar pegawai dalam periode: ringkasan take-home pay & status bayar per pegawai.
-     - Pada **Draft**: tap pegawai membuka panel/sheet edit **Hari kerja**, **Bonus**, **Potongan**, serta melihat rincian otomatis komisi & tips (dengan referensi transaksi); tombol **Sinkronkan Transaksi**, **Hapus Draft**, dan **Finalisasi Penggajian**.
-     - Pada **Final / Dibayar sebagian / Lunas**: tap pegawai membuka rincian komponen + referensi transaksi + tombol **Tandai Dibayar** (jika belum bayar) dan **Cetak Slip Gaji**.
+   - Daftar pegawai dalam periode:
+     - **Desktop/Tablet:** tabel (`Pegawai`, `Gaji & Harian`, `Komisi & Tips`, `Bonus / Potongan`, `Total Diterima`, `Status`, `Aksi`).
+     - **Mobile:** card ringkas 2 baris saja (`Nama` + `Total Diterima`; `Posisi · Jabatan` + badge status/`Atur`, tanpa teks breakdown panjang).
+     - Pada **Draft**: tap pegawai membuka sheet edit **Hari kerja**, **Bonus**, **Potongan**, serta melihat rincian otomatis komisi & tips (dengan referensi transaksi *collapsible*); tombol **Sinkronkan Transaksi**, **Hapus Draft**, dan **Finalisasi Penggajian**.
+     - Pada **Final / Dibayar sebagian / Lunas**: tap pegawai membuka rincian komponen + referensi transaksi (*collapsible*) + form **Tandai Dibayar** (dengan **Lampiran** opsional) dan **Cetak Slip Gaji**.
    - Action bar bawah: aksi utama sesuai status (**Finalisasi** pada Draft; **Batalkan Periode** hanya pada Final yang belum ada pembayaran).
 
 ## 9. Catatan Implementasi Prototype
