@@ -23,18 +23,26 @@
 .set-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .set-sec-head .lk-label{margin:0}
 .set-user-list{display:flex;flex-direction:column}
-.set-user-row{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line,#E6E6EA)}
+.set-user-row{display:flex;flex-direction:column;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line,#E6E6EA);background:none;text-align:left;font:inherit;color:inherit}
 .set-user-row:first-child{border-top:0;padding-top:4px}
-.set-user-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.set-user-row.is-clickable{cursor:pointer}
+.set-user-row.is-clickable:hover .itemname{color:var(--brand,#79584B)}
+.set-user-top{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
 .set-user-meta{flex:1;min-width:0}
 .set-user-email{font-size:13px;overflow-wrap:anywhere;margin-top:2px}
-.set-user-actions{display:flex;gap:8px;justify-content:flex-end}
+.set-user-right{display:flex;align-items:center;gap:6px;flex-shrink:0;color:var(--sub,#66716A)}
+.set-user-status-box{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;padding-top:12px;border-top:1px solid var(--line,#E6E6EA);font-size:13px}
+.set-user-status-box .muted{font-size:12px;margin-top:2px}
+.set-sticky-bar{max-width:760px}
 .set-mobile-back{display:none}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .role-pill{font-size:12px;padding:0 10px;min-height:32px;background:var(--warning-bg,#FBF3E2);color:var(--warning,#8D6018);border-color:transparent}
 .r-logo{display:block;max-width:72px;max-height:56px;margin:0 auto 6px;object-fit:contain}
 @media(max-width:767px){
   .set-mobile-back{display:block}
+  .set-page{padding-bottom:76px}
+  .set-sticky-bar{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:none;padding:0 16px;background:var(--surface,#fff);border-top:1px solid var(--line,#E6E6EA);box-shadow:0 -4px 12px rgba(36,36,41,.05)}
+  .set-sticky-bar .lk-bar{position:static;background:transparent;padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
 }
 @media(max-width:640px){
   .set-comm-row{flex-direction:column;align-items:stretch}

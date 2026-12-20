@@ -86,10 +86,10 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
     const listHtml = users.map(u => {
       const isOwner = u.role === 'owner';
       const badge = isOwner ? statusLabel('Owner', 'info') : statusLabel(u.active ? 'Aktif' : 'Nonaktif', u.active ? 'success' : 'off', u.active ? 'check' : '');
-      const actions = isOwner
-        ? ''
-        : `<div class="set-user-actions">${B('set-edit-user', 'Edit', 'sm', `data-id="${u.id}"`)}${B('set-toggle-user', u.active ? 'Nonaktifkan' : 'Aktifkan', 'sm ghost', `data-id="${u.id}"`)}</div>`;
-      return `<div class="set-user-row"><div class="set-user-top"><div class="set-user-meta"><div class="itemname">${E(u.name)}</div><div class="muted set-user-email">${E(u.username)}</div></div>${badge}</div>${actions}</div>`;
+      if (isOwner) {
+        return `<div class="set-user-row"><div class="set-user-top"><div class="set-user-meta"><div class="itemname">${E(u.name)}</div><div class="muted set-user-email">${E(u.username)}</div></div>${badge}</div></div>`;
+      }
+      return `<button type="button" class="set-user-row is-clickable" data-a="set-edit-user" data-id="${u.id}"><div class="set-user-top"><div class="set-user-meta"><div class="itemname">${E(u.name)}</div><div class="muted set-user-email">${E(u.username)}</div></div><div class="set-user-right">${badge}${I('chevron', 16)}</div></div></button>`;
     }).join('');
     return cardSection('', `<div class="set-sec-head"><h3 class="lk-label">Pengguna &amp; Akses</h3>${B('set-add-user', I('plus', 15) + ' Tambah Kasir', 'sm')}</div><div class="set-user-list">${listHtml}</div>`);
   }
@@ -108,8 +108,8 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
     const isEdit = mode === 'edit';
     const back = isEdit ? backNav('set-cancel', 'Pengaturan') : `<div class="set-mobile-back">${backNav('set-back', 'Menu')}</div>`;
     const body = isEdit
-      ? `<form id="set-edit-form" novalidate><div class="set-stack">${profileCard()}${commCard()}${periodCard()}</div>${actionBar(B('set-cancel', 'Batal') + '<button type="submit" class="btn primary">Simpan Pengaturan</button>')}</form>`
-      : `<div class="set-stack">${profileCard()}${commCard()}${periodCard()}${usersCard()}${roleCard()}</div>${actionBar(B('set-edit', 'Edit Pengaturan', 'primary'))}`;
+      ? `<form id="set-edit-form" class="set-page" novalidate><div class="set-stack">${profileCard()}${commCard()}${periodCard()}</div><div class="set-sticky-bar">${actionBar(B('set-cancel', 'Batal') + '<button type="submit" class="btn primary">Simpan Pengaturan</button>')}</div></form>`
+      : `<div class="set-page"><div class="set-stack">${profileCard()}${commCard()}${periodCard()}${usersCard()}${roleCard()}</div><div class="set-sticky-bar">${actionBar(B('set-edit', 'Edit Pengaturan', 'primary'))}</div></div>`;
     shell(`${back}<h1 class="route-title">${isEdit ? 'Edit Pengaturan' : 'Pengaturan'}</h1>${body}`);
   }
 
@@ -141,7 +141,10 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
     dialog.className = 'lk-sheet set-user-dialog';
     dialog.setAttribute('aria-label', existing ? 'Edit Akun Kasir' : 'Tambah Akun Kasir');
     const draw = () => {
-      dialog.innerHTML = `<div class="lk-sheet-head"><h2>${existing ? 'Edit Akun Kasir' : 'Tambah Akun Kasir'}</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${state.error ? `<div class="pay-err">${notification('error', state.error)}</div>` : ''}<div class="set-form">${F('Nama kasir *', 'u-name', state.name, 'text', 'required')}${F('Email / Username *', 'u-user', state.username, 'text', 'required', 'kasir2@studiobarbershop.id')}</div></div><div class="formfoot"><button type="button" class="btn" data-x="close">Batal</button><button type="button" class="btn primary" data-x="save">Simpan</button></div>`;
+      const statusBox = existing
+        ? `<div class="set-user-status-box"><div><strong>Status akun</strong><div class="muted">${existing.active ? 'Aktif — dapat digunakan untuk login kasir.' : 'Nonaktif — tidak dapat digunakan untuk login.'}</div></div><button type="button" class="btn sm ${existing.active ? 'danger-outline' : 'secondary'}" data-x="toggle">${existing.active ? 'Nonaktifkan' : 'Aktifkan'}</button></div>`
+        : '';
+      dialog.innerHTML = `<div class="lk-sheet-head"><h2>${existing ? 'Edit Akun Kasir' : 'Tambah Akun Kasir'}</h2><button type="button" class="back" data-x="close" aria-label="Tutup">${I('close')}</button></div><div class="lk-sheet-body">${state.error ? `<div class="pay-err">${notification('error', state.error)}</div>` : ''}<div class="set-form">${F('Nama kasir *', 'u-name', state.name, 'text', 'required')}${F('Email / Username *', 'u-user', state.username, 'text', 'required', 'kasir2@studiobarbershop.id')}${statusBox}</div></div><div class="formfoot"><button type="button" class="btn" data-x="close">Batal</button><button type="button" class="btn primary" data-x="save">Simpan</button></div>`;
     };
     draw();
     dialog.addEventListener('input', ev => {
@@ -152,6 +155,21 @@ export function createSettingsPage(root, onView, isActive, onChange = () => {}) 
     dialog.addEventListener('click', ev => {
       const x = ev.target.closest('[data-x]')?.dataset.x;
       if (x === 'close') { dialog.close(); return; }
+      if (x === 'toggle' && existing) {
+        const label = existing.active ? 'Nonaktifkan' : 'Aktifkan';
+        dialog.close();
+        showDialog({
+          title: `${label} akun kasir?`,
+          content: `<p>${E(existing.name)} ${existing.active ? 'tidak akan dapat login lagi. Riwayat transaksi tetap tersimpan.' : 'akan kembali aktif untuk operasional kasir.'}</p>`,
+          confirmLabel: label,
+          destructive: existing.active,
+          onConfirm: () => {
+            const r = settingsStore.setUserActive(existing.id, !existing.active, 'owner');
+            if (r.ok) { notice = `Akun ${existing.name} berhasil di${existing.active ? 'nonaktifkan' : 'aktifkan'}.`; render(); }
+          }
+        });
+        return;
+      }
       if (x === 'save') {
         const r = settingsStore.saveUser(existing?.id ?? null, { name: state.name, username: state.username }, 'owner');
         if (!r.ok) { state.error = r.error; draw(); return; }
