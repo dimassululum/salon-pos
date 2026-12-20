@@ -3,7 +3,7 @@ export function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=t
   const SCALE=1000000n, MAX=BigInt(Number.MAX_SAFE_INTEGER)*SCALE;
   const types={restock:{prefix:'RST',label:'Restock'},usage:{prefix:'OPS',label:'Pemakaian operasional'},adjustment:{prefix:'ADJ',label:'Koreksi stok'},sale:{prefix:'SLS',label:'Penjualan'}};
   const reasons={count:'Selisih stok fisik',damage:'Produk rusak',lost:'Produk hilang',expired:'Kedaluwarsa',other:'Lainnya'};
-  const transactions=[],next={restock:1,usage:1,adjustment:1};
+  const transactions=[],next={restock:1,usage:1,adjustment:1,sale:1};
   let sequence=0;
   const num=v=>typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;
   const integer=(v,min=0)=>Number.isSafeInteger(num(v))&&num(v)>=min;

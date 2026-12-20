@@ -41,6 +41,117 @@ input:not([type=checkbox]):not([type=radio]):not([type=file]):not([readonly]):no
 @media(max-width:360px){
   .compact-master{column-gap:4px}
 }
+
+.pos-shell{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.pos-catalog{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pos-tabs{display:flex;gap:4px;border-bottom:1px solid var(--border,#E6E6EA)}
+.pos-tab{padding:9px 14px;font:600 13px/1.2 var(--font,inherit);color:var(--text-secondary,#66716A);background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.pos-tab.active{color:var(--primary,#79584B);border-bottom-color:var(--primary,#79584B)}
+.pos-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pos-chip{padding:6px 12px;border-radius:999px;border:1px solid var(--border-control,#D4D4D8);background:var(--surface,#FFFFFF);color:var(--text-secondary,#66716A);font:500 12px/1.2 var(--font,inherit);white-space:nowrap;cursor:pointer}
+.pos-chip.active{background:var(--primary,#79584B);border-color:var(--primary,#79584B);color:#FFFFFF}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.pos-card{display:flex;flex-direction:column;gap:6px;padding:14px;text-align:left;background:var(--surface,#FFFFFF);border:1px solid var(--border,#E6E6EA);border-radius:12px;cursor:pointer;transition:border-color .12s,background .12s}
+.pos-card:hover:not(:disabled){border-color:var(--primary,#79584B)}
+.pos-card:active:not(:disabled){background:var(--primary-soft,#F2EBE8)}
+.pos-card:disabled{opacity:.5;cursor:not-allowed;background:#FAFAFB}
+.pos-thumb{width:100%;height:72px;border-radius:8px;background:var(--primary-soft,#F2EBE8);color:var(--primary,#79584B);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pos-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.pos-card-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.pos-card-name{font-size:14px;font-weight:600;color:var(--text,#242429);line-height:1.3}
+.pos-card-price{font-size:13px;font-weight:700;color:var(--primary,#79584B)}
+.pos-stock{width:fit-content;font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;margin-top:2px}
+.pos-stock.low{background:#FBF3E2;color:#8D6018}
+.pos-stock.out{background:#FBEBE9;color:#A33F35}
+.pos-cart{background:var(--surface,#FFFFFF);border:1px solid var(--border,#E6E6EA);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:sticky;top:16px;max-height:calc(100vh - 104px)}
+.pos-cart-head{padding:14px 16px;border-bottom:1px solid var(--border,#E6E6EA);display:flex;align-items:center;justify-content:space-between}
+.pos-cart-head h2{margin:0;font-size:15px;font-weight:700}
+.pos-cart-list{padding:4px 16px;overflow-y:auto;flex:1;min-height:120px}
+.pos-cart-empty{padding:32px 12px;text-align:center;color:var(--text-secondary,#66716A);font-size:13px}
+.pos-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border,#E6E6EA);cursor:pointer}
+.pos-line:last-child{border-bottom:0}
+.pos-line-left{flex:1;min-width:0}
+.pos-line-name{font-size:13px;font-weight:600;color:var(--text,#242429);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos-line-sub{font-size:12px;color:var(--text-secondary,#66716A);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pos-line-sub.missing{color:var(--error,#A33F35);font-weight:500}
+.pos-disc-pill{font-size:10px;font-weight:600;color:var(--error,#A33F35);background:#FBEBE9;padding:1px 6px;border-radius:5px}
+.pos-line-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.pos-qty{display:inline-flex;align-items:center;border:1px solid var(--border-control,#D4D4D8);border-radius:7px;overflow:hidden;background:#FFFFFF}
+.pos-qty button{width:26px;height:26px;border:0;background:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--text,#242429)}
+.pos-qty span{min-width:22px;text-align:center;font-size:12px;font-weight:600}
+.pos-line-price{font-size:13px;font-weight:700;min-width:72px;text-align:right;color:var(--text,#242429)}
+.pos-cart-foot{background:#F6F3F1;border-top:1px solid #DFD7D2;box-shadow:0 -4px 12px rgba(36,36,41,.04);padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.pos-sum-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--text-secondary,#66716A)}
+.pos-sum-row.total{font-size:16px;font-weight:700;color:var(--text,#242429);padding-top:6px;border-top:1px solid #DFD7D2}
+.pos-sum-row .disc-val{color:var(--error,#A33F35);font-weight:600}
+.pos-link{background:none;border:0;padding:0;font:600 12px/1.2 var(--font,inherit);color:var(--primary,#79584B);cursor:pointer}
+.pos-link.danger{color:var(--error,#A33F35)}
+.pos-float-bar{display:none;position:fixed;left:12px;right:12px;bottom:72px;z-index:25;background:var(--primary,#79584B);color:#FFFFFF;border:0;border-radius:12px;padding:12px 16px;align-items:center;justify-content:space-between;box-shadow:0 8px 20px rgba(121,88,75,.32);font:600 14px/1.2 var(--font,inherit);cursor:pointer}
+.pos-pay-wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.pos-pay-card{background:var(--surface,#FFFFFF);border:1px solid var(--border,#E6E6EA);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pos-pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pos-pay-opt{height:44px;border-radius:10px;border:1.5px solid var(--border-control,#D4D4D8);background:var(--surface,#FFFFFF);color:var(--text-secondary,#66716A);font:600 13px/1 var(--font,inherit);cursor:pointer}
+.pos-pay-opt.active{border-color:var(--primary,#79584B);background:var(--primary-soft,#F2EBE8);color:var(--primary,#79584B)}
+.pos-quick-row{display:flex;flex-wrap:wrap;gap:6px}
+.pos-q-btn{padding:6px 10px;border-radius:8px;border:1px solid var(--border-control,#D4D4D8);background:#FFFFFF;font:600 12px/1.2 var(--font,inherit);cursor:pointer}
+.pos-q-btn:hover{border-color:var(--primary,#79584B);color:var(--primary,#79584B)}
+.pos-tip-row{display:grid;grid-template-columns:1fr 120px 32px;gap:6px;align-items:center}
+.pos-seg{display:inline-flex;border:1px solid var(--border-control,#D4D4D8);border-radius:9px;overflow:hidden;flex-shrink:0}
+.pos-seg button{width:42px;height:40px;border:0;background:#FFFFFF;color:var(--text-secondary,#66716A);font:700 12px/1 var(--font,inherit);cursor:pointer}
+.pos-seg button.active{background:var(--primary-soft,#F2EBE8);color:var(--primary,#79584B)}
+.pos-disc-group{display:flex;gap:8px;align-items:center}
+.pos-disc-group input{flex:1}
+.pos-proof-box{border:1px dashed var(--border-control,#D4D4D8);border-radius:10px;padding:12px;background:#FAFAFB;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pos-proof-preview{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border,#E6E6EA)}
+.pos-success-wrap{max-width:440px;margin:16px auto;background:var(--surface,#FFFFFF);border:1px solid var(--border,#E6E6EA);border-radius:16px;padding:28px 20px 20px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.pos-success-icon{width:54px;height:54px;border-radius:999px;background:#E9F3EC;color:#39734D;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.pos-receipt{border:1px dashed var(--border-control,#D4D4D8);border-radius:10px;padding:12px 14px;background:var(--bg,#F7F7F7);display:flex;flex-direction:column;gap:6px;text-align:left}
+.pos-readonly-hint{font-size:11px;color:var(--text-secondary,#66716A);margin-top:3px}
+@media (max-width:1023px){
+  .pos-shell{grid-template-columns:1fr}
+  .pos-cart{display:none}
+  .pos-float-bar{display:flex}
+  .pos-catalog{padding-bottom:84px}
+}
+@media (max-width:640px){
+  .pos-grid{grid-template-columns:1fr;gap:8px}
+  .pos-card{flex-direction:row;align-items:center;padding:11px 12px;gap:12px}
+  .pos-thumb{width:46px;height:46px}
+  .pos-float-bar{bottom:74px}
+}
+.dialog.sheet.pos-sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:100%;max-height:85vh;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.dialog.sheet.pos-sheet .pos-cart-list{max-height:52vh}
+.pos-edit-dialog .field input:disabled{background:var(--bg,#F7F7F7);color:var(--text-secondary,#66716A);border-color:var(--border,#E6E6EA);cursor:not-allowed}
+@media (max-width:1023px){
+  .pos-catalog{padding-bottom:112px}
+}
+@media (max-width:640px){
+  .pos-catalog{padding-bottom:124px}
+}
+
+.trx-summary{box-sizing:border-box;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 12px}
+.trx-card{box-sizing:border-box;min-width:0;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--surface,#FFFFFF);border:1px solid var(--border,#E6E6EA);border-radius:12px;font-size:12px}
+.trx-card strong{font-size:16px;color:var(--text,#242429)}
+.trx-totals{display:flex;flex-direction:column;gap:8px}
+.trx-sum-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--text-secondary,#66716A)}
+.trx-sum-row strong{color:var(--text,#242429)}
+.trx-sum-row.grand{border-top:1px solid var(--border,#E6E6EA);padding-top:10px;font-size:16px;font-weight:700;color:var(--text,#242429)}
+.trx-sum-row.grand strong{font-size:18px;color:var(--primary,#79584B)}
+.trx-proof{margin-top:12px}
+.trx-proof img{display:block;max-width:240px;max-height:240px;margin-top:6px;border-radius:10px;border:1px solid var(--border,#E6E6EA);object-fit:contain}
+.trx-actions{display:flex;gap:8px;flex-wrap:wrap}
+#receipt-print{display:none}
+@media (max-width:640px){.trx-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+  body.printing-receipt > *:not(#receipt-print){display:none!important}
+  body.printing-receipt #receipt-print{display:block}
+  .receipt{width:280px;margin:0 auto;font:12px/1.4 monospace;color:#000}
+  .receipt hr{border:0;border-top:1px dashed #000;margin:8px 0}
+  .r-center{text-align:center}
+  .r-line{display:flex;justify-content:space-between;gap:8px}
+  .r-bold{font-weight:700;font-size:14px}
+  .r-void{text-align:center;font-weight:700;font-size:16px;border:2px solid #000;padding:4px;margin:8px 0}
+}
 </style></head><body><header><div class="logo">Salon<span>POS</span></div><a class="btn" href="preview.html">Buka aplikasi</a></header><main class="kit-main" id="kit"></main><script>(()=>{
 const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
@@ -49,9 +160,9 @@ const today=()=>new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',yea
 const paths={edit:'<path d="m14 5 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14z"/>',trash:'<path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/>',minus:'<path d="M5 12h14"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',back:'<path d="m12 5-7 7 7 7M5 12h14"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',package:'<path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/>',image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',home:'<path d="m3 10 9-8 9 8M5 8v13h14V8M9 21v-8h6v8"/>',receipt:'<path d="m5 3 3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2zM9 9h6M9 14h6"/>',scissors:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 14 14M8 16 14 10m3-3 5-5"/>',users:'<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M21 20v-3a5 5 0 0 0-4-5"/>',wallet:'<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M21 12h-6v4h6"/>',settings:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',chevron:'<path d="m9 6 6 6-6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',warn:'<path d="M12 3 2 21h20zM12 9v5M12 17h.01"/>',error:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>'};
 const I=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[n]||paths.package}</svg>`;
 
-const base=(id,name,cat,price,active=true,custom=false,ctype='percent',rate=30)=>({id,name,cat,price,active,custom,ctype,rate,desc:'',image:''});
-const product=(id,name,cat,buy,price,stock,active=true)=>({...base(id,name,cat,price,active,false,'percent',5),buy,stock,history:stock?[{date:'10 Des 2026',type:'Stok awal',delta:stock,cost:buy,after:stock}]:[]});
-let services=[base(1,'Haircut','Potong rambut',50000),base(2,'Kids Haircut','Potong rambut',35000),base(3,'Hair Coloring','Pewarnaan',150000,true,true,'percent',20),base(4,'Hair Spa','Perawatan',100000,true,true,'fixed',20000),base(5,'Shaving','Potong rambut',25000,false)];
+const base=(id,name,cat,price,active=true,custom=false,ctype='percent',rate=30,editablePrice=false)=>({id,name,cat,price,active,custom,ctype,rate,editablePrice,desc:'',image:''});
+const product=(id,name,cat,buy,price,stock,active=true)=>({...base(id,name,cat,price,active,false,'percent',5,false),buy,stock,history:stock?[{date:'10 Des 2026',type:'Stok awal',delta:stock,cost:buy,after:stock}]:[]});
+let services=[base(1,'Haircut','Potong rambut',50000),base(2,'Kids Haircut','Potong rambut',35000),base(3,'Hair Coloring','Pewarnaan',150000,true,true,'percent',20,true),base(4,'Hair Spa','Perawatan',100000,true,true,'fixed',20000,true),base(5,'Shaving','Potong rambut',25000,false)];
 let products=[product(11,'Pomade Matte','Styling',40000,65000,10),product(12,'Hair Tonic','Perawatan',28000,55000,4),product(13,'Shampoo 250 ml','Perawatan',18000,35000,12),product(14,'Krim Pewarna','Pewarnaan',42000,75000,0),product(15,'Tisu Wajah','Perlengkapan',6000,12000,3),product(16,'Hair Powder','Styling',35000,65000,0),product(17,'Pomade Gloss','Styling',32000,60000,8,false)];
 products[1].history=[{date:'10 Des 2026',type:'Stok awal',delta:10,cost:28000,after:10},{date:'11 Des 2026',type:'Penjualan',delta:-5,cost:28000,after:5},{date:'12 Des 2026',type:'Pemakaian operasional',delta:-1,cost:28000,after:4}];
 
@@ -66,9 +177,9 @@ const catalogStore={
 
 function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=true) {
   const SCALE=1000000n, MAX=BigInt(Number.MAX_SAFE_INTEGER)*SCALE;
-  const types={restock:{prefix:'RST',label:'Restock'},usage:{prefix:'OPS',label:'Pemakaian operasional'},adjustment:{prefix:'ADJ',label:'Koreksi stok'}};
+  const types={restock:{prefix:'RST',label:'Restock'},usage:{prefix:'OPS',label:'Pemakaian operasional'},adjustment:{prefix:'ADJ',label:'Koreksi stok'},sale:{prefix:'SLS',label:'Penjualan'}};
   const reasons={count:'Selisih stok fisik',damage:'Produk rusak',lost:'Produk hilang',expired:'Kedaluwarsa',other:'Lainnya'};
-  const transactions=[],next={restock:1,usage:1,adjustment:1};
+  const transactions=[],next={restock:1,usage:1,adjustment:1,sale:1};
   let sequence=0;
   const num=v=>typeof v==='number'?v:typeof v==='string'&&v.trim()!==''?Number(v):NaN;
   const integer=(v,min=0)=>Number.isSafeInteger(num(v))&&num(v)>=min;
@@ -88,7 +199,7 @@ function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=true) {
     const value=typeof p.valueMicros==='bigint'?p.valueMicros:wac===null?(p.stock===0?0n:null):BigInt(p.stock)*wac;
     return {qty:p.stock,wac,value,revision:revision(p)};
   }
-  function eligible(kind,p){return kind==='restock'?p.active:kind==='usage'?p.stock>0:kind==='adjustment'}
+  function eligible(kind,p){return kind==='restock'?p.active:kind==='usage'?p.stock>0:kind==='sale'?p.active&&p.stock>0:kind==='adjustment'}
   const reasonKeys=delta=>delta>0?['count','other']:Object.keys(reasons);
   function amount(q,mode,price){
     if(!integer(q,1)||!integer(price)||!['unit','total'].includes(mode))return null;
@@ -116,7 +227,7 @@ function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=true) {
       if(!Number.isSafeInteger(p.stock)||p.stock<0){errors.global='Data persediaan tidak valid.';continue;}
       const before=snapshot(p);
       if(kind==='adjustment'&&(raw.expectedStock!==p.stock||raw.expectedRevision!==revision(p))){conflicts.push({pid:id,name:p.name,before:raw.expectedStock,after:p.stock});continue;}
-      if(!eligible(kind,p)){errors['qty_'+id]=kind==='usage'?'Stok tidak tersedia.':'Produk tidak aktif.';continue;}
+      if(!eligible(kind,p)){errors['qty_'+id]=kind==='usage'||kind==='sale'?'Stok tidak tersedia atau produk nonaktif.':'Produk tidak aktif.';continue;}
       let qty,delta,value,cost,after,reason='',explanation='';
       if(kind==='restock'){
         if(!integer(raw.qty,1)){errors['qty_'+id]='Masukkan bilangan bulat minimal 1.';continue;}
@@ -128,8 +239,8 @@ function createStockEngine(getProducts, clock=()=>new Date(), seedUsage=true) {
         if(!Number.isSafeInteger(newQty)||newValue>MAX){errors.global='Jumlah atau nilai persediaan melebihi batas.';continue;}
         cost=rounded(value,BigInt(qty));after={qty:newQty,value:newValue,wac:rounded(newValue,BigInt(newQty))};
       }else {
-        if(kind==='usage'){
-          if(!integer(raw.qty,1)||num(raw.qty)>p.stock){errors['qty_'+id]='Jumlah pemakaian harus 1 sampai stok tersedia.';continue;}
+        if(kind==='usage'||kind==='sale'){
+          if(!integer(raw.qty,1)||num(raw.qty)>p.stock){errors['qty_'+id]='Jumlah harus 1 sampai stok tersedia.';continue;}
           qty=num(raw.qty);delta=-qty;
         }else{
           if(!integer(raw.actual)){errors['actual_'+id]='Masukkan bilangan bulat minimal 0.';continue;}
@@ -656,6 +767,1046 @@ function createEmployeePage(root,onView,isActive){
   root.addEventListener('change',ev=>{if(!isActive())return;const t=ev.target;if(t.id==='emp-status-filter')statusFilter=t.value;else if(t.id==='emp-position-filter')positionFilter=t.value;else if(t.id==='emp-grade-filter')gradeFilter=t.value;else{if(['add','edit'].includes(view))updateInput(t);return;}root.querySelector('#emp-results').innerHTML=rows();});
   root.addEventListener('submit',ev=>{if(!isActive()||ev.target.id!=='employee-form')return;ev.preventDefault();save();});
   return {render,leave,view:()=>view};
+}
+
+function createPosStore({
+  catalog = catalogStore,
+  employees = employeeStore,
+  stock = stockEngine,
+  clock = () => new Date(),
+  seedDemo = false
+} = {}) {
+  const sales = [];
+  const seqByDate = new Map();
+
+  const num = v => Math.max(0, Number(v) || 0);
+
+  function nextId(dateKey) {
+    const n = (seqByDate.get(dateKey) || 0) + 1;
+    seqByDate.set(dateKey, n);
+    return `TRX-${dateKey.replaceAll('-', '')}-${String(n).padStart(3, '0')}`;
+  }
+
+  function resolveCommissionRule(kind, item) {
+    if (item && item.custom) {
+      return {
+        type: item.ctype === 'fixed' ? 'fixed' : 'percent',
+        rate: num(item.rate),
+        source: 'override'
+      };
+    }
+    const def = catalog.defaultCommission(kind);
+    return { type: def.type, rate: num(def.rate), source: 'default' };
+  }
+
+  function calculate({ cart = [], discountMode = 'none', trxDiscount = { type: 'percent', value: 0 }, tips = [] }) {
+    let grossSubtotal = 0;
+
+    const lineDetails = cart.map(line => {
+      const qty = Math.max(1, Math.round(num(line.qty)));
+      const unitPrice = Math.round(num(line.price));
+      const gross = unitPrice * qty;
+      grossSubtotal += gross;
+
+      const discValue = num(line.discValue);
+      const itemDiscount = discountMode === 'item'
+        ? (line.discType === 'percent'
+          ? Math.round(gross * Math.min(100, discValue) / 100)
+          : Math.min(gross, Math.round(discValue)))
+        : 0;
+
+      return { line, qty, unitPrice, gross, itemDiscount, allocatedTrxDiscount: 0 };
+    });
+
+    const totalItemDiscount = lineDetails.reduce((s, d) => s + d.itemDiscount, 0);
+    let totalTrxDiscount = 0;
+
+    if (discountMode === 'trx') {
+      const val = num(trxDiscount.value);
+      totalTrxDiscount = trxDiscount.type === 'percent'
+        ? Math.round(grossSubtotal * Math.min(100, val) / 100)
+        : Math.min(grossSubtotal, Math.round(val));
+
+      let allocated = 0;
+      lineDetails.forEach((d, idx) => {
+        if (grossSubtotal === 0) d.allocatedTrxDiscount = 0;
+        else if (idx === lineDetails.length - 1) d.allocatedTrxDiscount = Math.max(0, totalTrxDiscount - allocated);
+        else {
+          d.allocatedTrxDiscount = Math.round(totalTrxDiscount * (d.gross / grossSubtotal));
+          allocated += d.allocatedTrxDiscount;
+        }
+      });
+    }
+
+    let totalCommission = 0;
+    const computedLines = lineDetails.map(d => {
+      const discount = d.itemDiscount + d.allocatedTrxDiscount;
+      const net = Math.max(0, d.gross - discount);
+      const rule = d.line.commissionRule || { type: 'percent', rate: 0, source: 'default' };
+      const commissionAmount = rule.type === 'percent'
+        ? Math.round(net * rule.rate / 100)
+        : Math.round(rule.rate) * d.qty;
+
+      totalCommission += commissionAmount;
+      return {
+        ...d.line,
+        qty: d.qty,
+        price: d.unitPrice,
+        gross: d.gross,
+        itemDiscount: d.itemDiscount,
+        allocatedTrxDiscount: d.allocatedTrxDiscount,
+        net,
+        commissionRule: rule,
+        commissionAmount
+      };
+    });
+
+    const totalDiscount = totalItemDiscount + totalTrxDiscount;
+    const salesTotal = Math.max(0, grossSubtotal - totalDiscount);
+    const cleanTips = tips
+      .map(t => ({ employeeId: t.employeeId, amount: Math.round(num(t.amount)) }))
+      .filter(t => t.employeeId && t.amount > 0);
+    const totalTips = cleanTips.reduce((s, t) => s + t.amount, 0);
+    const grandTotal = salesTotal + totalTips;
+    const missingEmployee = cart.some(l => l.kind === 'service' && !l.employeeId);
+
+    return {
+      lines: computedLines,
+      grossSubtotal,
+      totalDiscount,
+      salesTotal,
+      tips: cleanTips,
+      totalTips,
+      grandTotal,
+      totalCommission,
+      missingEmployee
+    };
+  }
+
+  function commitSale(payload, role = 'cashier') {
+    const {
+      cart = [],
+      discountMode = 'none',
+      trxDiscount = { type: 'percent', value: 0 },
+      customer = { name: '', phone: '' },
+      tips = [],
+      paymentMethod = 'Tunai',
+      cashReceived = 0,
+      proofDataUrl = '',
+      proofName = '',
+      note = ''
+    } = payload || {};
+
+    if (!cart.length) return { ok: false, error: 'Keranjang masih kosong.' };
+
+    const totals = calculate({ cart, discountMode, trxDiscount, tips });
+    if (totals.missingEmployee) return { ok: false, error: 'Lengkapi pegawai untuk semua layanan.' };
+    if (!['Tunai', 'QRIS', 'Transfer'].includes(paymentMethod)) return { ok: false, error: 'Metode pembayaran tidak valid.' };
+
+    const received = paymentMethod === 'Tunai' ? Math.round(num(cashReceived)) : totals.grandTotal;
+    if (paymentMethod === 'Tunai' && received < totals.grandTotal) {
+      return { ok: false, error: 'Uang diterima kurang dari total bayar.' };
+    }
+
+    const activeEmployees = employees.activeForCheckout();
+    const empMap = new Map(activeEmployees.map(e => [String(e.id), e]));
+
+    // Validate services & build product stock deduction lines
+    const productQtyMap = new Map();
+    for (const line of totals.lines) {
+      const master = catalog.find(line.kind, line.itemId);
+      if (!master || !master.active) {
+        return { ok: false, error: `${line.name} sudah tidak aktif.` };
+      }
+      if (line.kind === 'product') {
+        productQtyMap.set(line.itemId, (productQtyMap.get(line.itemId) || 0) + line.qty);
+      }
+    }
+
+    let stockTx = null;
+    if (productQtyMap.size > 0) {
+      const stockLines = [...productQtyMap.entries()].map(([pid, qty]) => ({ pid, qty }));
+      const res = stock.post('sale', { date: stock.dateKey(), lines: stockLines, note }, role);
+      if (!res.ok) {
+        const firstErr = res.errors?.global || Object.values(res.errors || {})[0] || 'Stok produk tidak mencukupi.';
+        return { ok: false, error: firstErr };
+      }
+      stockTx = res.tx;
+    }
+
+    const costMap = new Map();
+    if (stockTx) {
+      stockTx.lines.forEach(sl => costMap.set(sl.pid, { costMicros: sl.cost, valueMicros: sl.value }));
+    }
+
+    const now = clock();
+    const id = nextId(stock.dateKey());
+
+    const sale = {
+      id,
+      date: stock.dateKey(),
+      postedAt: now.toISOString(),
+      actor: role === 'owner' ? 'Owner' : 'Kasir',
+      status: 'completed',
+      stockRef: stockTx ? stockTx.id : null,
+      customer: {
+        name: String(customer.name || '').trim(),
+        phone: String(customer.phone || '').trim()
+      },
+      discountMode,
+      trxDiscount: discountMode === 'trx' ? { ...trxDiscount } : null,
+      grossSubtotal: totals.grossSubtotal,
+      totalDiscount: totals.totalDiscount,
+      salesTotal: totals.salesTotal,
+      tips: totals.tips.map(t => ({
+        employeeId: t.employeeId,
+        employeeName: empMap.get(String(t.employeeId))?.name || '',
+        amount: t.amount
+      })),
+      totalTips: totals.totalTips,
+      grandTotal: totals.grandTotal,
+      totalCommission: totals.totalCommission,
+      paymentMethod,
+      cashReceived: paymentMethod === 'Tunai' ? received : null,
+      change: paymentMethod === 'Tunai' ? received - totals.grandTotal : 0,
+      proof: (paymentMethod === 'QRIS' || paymentMethod === 'Transfer') && proofDataUrl
+        ? { name: proofName || 'bukti-pembayaran', dataUrl: proofDataUrl }
+        : null,
+      items: totals.lines.map(l => ({
+        itemId: l.itemId,
+        kind: l.kind,
+        name: l.name,
+        masterPrice: l.masterPrice,
+        price: l.price,
+        qty: l.qty,
+        gross: l.gross,
+        discType: l.discValue > 0 && discountMode === 'item' ? l.discType : null,
+        discValue: l.discValue > 0 && discountMode === 'item' ? l.discValue : 0,
+        itemDiscount: l.itemDiscount,
+        allocatedTrxDiscount: l.allocatedTrxDiscount,
+        net: l.net,
+        employeeId: l.employeeId || null,
+        employeeName: l.employeeId ? (empMap.get(String(l.employeeId))?.name || '') : '',
+        commissionRule: l.commissionRule,
+        commissionAmount: l.commissionAmount,
+        costSnapshot: l.kind === 'product' ? (costMap.get(l.itemId) || null) : null
+      })),
+      note: String(note || '').trim()
+    };
+
+    sales.unshift(sale);
+    return { ok: true, sale };
+  }
+
+  const findSale = id => sales.find(s => s.id === id) || null;
+
+  function canVoid(id, role = 'owner') {
+    const s = findSale(id);
+    if (!s || role !== 'owner' || s.status !== 'completed') return false;
+    return s.stockRef ? stock.canVoid(s.stockRef, role) : true;
+  }
+
+  function voidSale(id, reason, role = 'owner') {
+    const s = findSale(id);
+    if (!s) return { ok: false, error: 'Transaksi tidak ditemukan.' };
+    if (role !== 'owner') return { ok: false, error: 'Akses tidak diizinkan.' };
+    if (s.status !== 'completed') return { ok: false, error: 'Transaksi sudah dibatalkan.' };
+    const text = String(reason ?? '').trim();
+    if (!text) return { ok: false, error: 'Alasan pembatalan wajib diisi.' };
+    if (s.stockRef) {
+      if (!stock.canVoid(s.stockRef, role)) {
+        return { ok: false, error: 'Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya.' };
+      }
+      const res = stock.voidTransaction(s.stockRef, text, role);
+      if (!res.ok) return { ok: false, error: res.error };
+    }
+    Object.assign(s, { status: 'voided', voidReason: text, voidedAt: clock().toISOString(), voidedBy: 'Owner' });
+    return { ok: true, sale: s };
+  }
+
+  // Demo history (service-only, no stock effect) so the Transaksi list is not empty.
+  function seed() {
+    const mk = (ago, n, time, items, opt = {}) => {
+      const { method = 'Tunai', cash = null, customer = { name: '', phone: '' }, tips = [], discount = 0, voided = false, actor = 'Kasir' } = opt;
+      const date = stock.dateKey(new Date(clock().getTime() - ago * 86400000));
+      const empName = id => employees.list ? (employees.list().find(e => e.id === id)?.name || '') : '';
+      const gross = items.reduce((s, [, , price]) => s + price, 0);
+      let allocated = 0;
+      const lines = items.map(([itemId, employeeId, price], i) => {
+        const item = catalog.find('service', itemId);
+        const alloc = i === items.length - 1 ? discount - allocated : Math.round(discount * price / gross);
+        allocated += alloc;
+        const net = price - alloc;
+        const rule = resolveCommissionRule('service', item);
+        return {
+          itemId, kind: 'service', name: item.name, masterPrice: item.price, price, qty: 1, gross: price,
+          discType: null, discValue: 0, itemDiscount: 0, allocatedTrxDiscount: alloc, net,
+          employeeId, employeeName: empName(employeeId), commissionRule: rule,
+          commissionAmount: rule.type === 'fixed' ? rule.rate : Math.round(net * rule.rate / 100),
+          costSnapshot: null
+        };
+      });
+      const salesTotal = gross - discount;
+      const totalTips = tips.reduce((s, t) => s + t.amount, 0);
+      const grandTotal = salesTotal + totalTips;
+      const received = method === 'Tunai' ? (cash ?? grandTotal) : null;
+      const sale = {
+        id: `TRX-${date.replaceAll('-', '')}-${String(n).padStart(3, '0')}`,
+        date, postedAt: new Date(`${date}T${time}:00+07:00`).toISOString(), actor, status: 'completed', stockRef: null,
+        customer, discountMode: discount ? 'trx' : 'none', trxDiscount: discount ? { type: 'fixed', value: discount } : null,
+        grossSubtotal: gross, totalDiscount: discount, salesTotal,
+        tips: tips.map(t => ({ ...t, employeeName: empName(t.employeeId) })), totalTips, grandTotal,
+        totalCommission: lines.reduce((s, l) => s + l.commissionAmount, 0),
+        paymentMethod: method, cashReceived: received, change: received === null ? 0 : received - grandTotal,
+        proof: null, items: lines, note: ''
+      };
+      if (voided) Object.assign(sale, { status: 'voided', voidReason: 'Salah input layanan', voidedAt: new Date(`${date}T18:00:00+07:00`).toISOString(), voidedBy: 'Owner' });
+      seqByDate.set(date, Math.max(seqByDate.get(date) || 0, n));
+      sales.push(sale);
+    };
+    mk(3, 1, '10:15', [[1, 1, 50000]], { cash: 50000 });
+    mk(3, 2, '13:40', [[3, 3, 150000]], { method: 'QRIS', customer: { name: 'Rizky', phone: '081300000001' } });
+    mk(2, 1, '09:30', [[1, 2, 50000], [4, 3, 100000]], { method: 'Transfer', discount: 15000, tips: [{ employeeId: 3, amount: 10000 }] });
+    mk(1, 1, '11:05', [[2, 1, 35000]], { cash: 50000, customer: { name: 'Bu Sari', phone: '' } });
+    mk(1, 2, '15:20', [[1, 1, 50000]], { voided: true });
+    mk(0, 1, '10:00', [[1, 1, 50000], [2, 2, 35000]], { cash: 100000, tips: [{ employeeId: 1, amount: 5000 }], actor: 'Owner' });
+    sales.sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+  }
+  if (seedDemo) seed();
+
+  return {
+    resolveCommissionRule,
+    calculate,
+    commitSale,
+    canVoid,
+    voidSale,
+    list: () => [...sales],
+    find: findSale
+  };
+}
+
+const posStore = createPosStore({ seedDemo: true });
+
+function createPosPage(root, onViewChange, isActive) {
+  let view = 'list'; // 'list' | 'payment' | 'success'
+  let tab = 'service';
+  let category = 'Semua';
+  let query = '';
+  let cart = [];
+  let discMode = 'none'; // 'none' | 'item' | 'trx'
+  let trxDisc = { type: 'percent', value: 0 };
+  let showCustomer = false;
+  let customer = { name: '', phone: '' };
+  let tips = [];
+  let payMethod = 'Tunai';
+  let cashReceived = 0;
+  let proofDataUrl = '';
+  let proofName = '';
+  let lastSale = null;
+  let lineSeq = 1;
+  let toastTimer = null;
+
+  const notify = msg => {
+    const old = root.querySelector('.toast-host');
+    if (old) old.remove();
+    const host = document.createElement('div');
+    host.className = 'toast-host';
+    host.innerHTML = toast(msg);
+    root.append(host);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => host.remove(), 2200);
+  };
+
+  const activeEmployees = () => employeeStore.activeForCheckout();
+  const empName = id => activeEmployees().find(e => String(e.id) === String(id))?.name || '';
+  const activeItems = kind => catalogStore.list(kind).filter(x => x.active);
+  const qtyInCart = (kind, itemId) => cart.filter(l => l.kind === kind && l.itemId === itemId).reduce((s, l) => s + l.qty, 0);
+
+  function syncDiscMode() {
+    if (cart.some(l => (Number(l.discValue) || 0) > 0)) discMode = 'item';
+    else if ((Number(trxDisc.value) || 0) > 0) discMode = 'trx';
+    else discMode = 'none';
+  }
+
+  function totals() {
+    return posStore.calculate({ cart, discountMode: discMode, trxDiscount: trxDisc, tips });
+  }
+
+  function openConfirmDialog(title, text, confirmLabel, onYes, onCancel) {
+    const d = document.createElement('dialog');
+    d.className = 'dialog';
+    d.innerHTML = `<h2>${E(title)}</h2><div class="dialog-content"><p>${E(text)}</p></div><form method="dialog" class="formfoot"><button class="btn" value="cancel">Batal</button><button class="btn primary" value="confirm">${E(confirmLabel)}</button></form>`;
+    document.body.append(d);
+    d.addEventListener('close', () => { const ok = d.returnValue === 'confirm'; d.remove(); if (ok) onYes(); else onCancel?.(); }, { once: true });
+    d.showModal();
+  }
+
+  function openEditLineDialog(lineId, reopenCart = false) {
+    const line = cart.find(l => l.lineId === lineId);
+    if (!line) return;
+    const emps = activeEmployees();
+    const isService = line.kind === 'service';
+    const master = catalogStore.find(line.kind, line.itemId);
+    const canEditPrice = isService && Boolean(master?.editablePrice);
+    let draftDiscType = line.discType || 'percent';
+
+    const d = document.createElement('dialog');
+    d.className = 'dialog pos-edit-dialog';
+    d.innerHTML = `
+      <div class="selection-head"><h2>${E(line.name)}</h2><button type="button" class="icon-action ghost" data-close aria-label="Tutup">${I('close', 18)}</button></div>
+      <div class="dialog-content" style="display:flex;flex-direction:column;gap:12px">
+        <div class="field">
+          <label for="pos-edit-emp">${isService ? 'Pegawai (wajib)' : 'Pegawai (opsional)'}</label>
+          <select id="pos-edit-emp">
+            <option value="">${isService ? '— Pilih pegawai —' : '— Tanpa pegawai —'}</option>
+            ${emps.map(e => `<option value="${E(e.id)}" ${String(line.employeeId) === String(e.id) ? 'selected' : ''}>${E(e.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label for="pos-edit-price">Harga satuan (Rp)</label>
+          <input id="pos-edit-price" type="number" min="0" value="${line.price}" ${canEditPrice ? '' : 'disabled'} />
+          ${canEditPrice ? '' : '<div class="pos-readonly-hint">Harga mengikuti master</div>'}
+        </div>
+        <div class="field">
+          <label for="pos-edit-disc">Diskon item</label>
+          <div class="pos-disc-group">
+            <div class="pos-seg">
+              <button type="button" data-dt="percent" class="${draftDiscType === 'percent' ? 'active' : ''}">%</button>
+              <button type="button" data-dt="fixed" class="${draftDiscType === 'fixed' ? 'active' : ''}">Rp</button>
+            </div>
+            <input id="pos-edit-disc" type="number" min="0" placeholder="0" value="${line.discValue || ''}" />
+          </div>
+        </div>
+      </div>
+      <div class="formfoot">
+        <button type="button" class="btn danger" data-act="del">Hapus</button>
+        <button type="button" class="btn primary" data-act="save">Simpan</button>
+      </div>
+    `;
+    document.body.append(d);
+
+    d.querySelector('[data-close]').addEventListener('click', () => { d.close(); if (reopenCart) openCartDialog(); });
+
+    d.querySelectorAll('[data-dt]').forEach(btn => btn.addEventListener('click', () => {
+      draftDiscType = btn.dataset.dt;
+      d.querySelectorAll('[data-dt]').forEach(b => b.classList.toggle('active', b === btn));
+    }));
+
+    d.querySelector('[data-act="del"]').addEventListener('click', () => {
+      cart = cart.filter(l => l.lineId !== lineId);
+      syncDiscMode();
+      d.close();
+      render();
+      if (reopenCart) openCartDialog();
+    });
+
+    d.querySelector('[data-act="save"]').addEventListener('click', () => {
+      const empId = d.querySelector('#pos-edit-emp').value;
+      const nextPrice = canEditPrice ? Math.max(0, Math.round(Number(d.querySelector('#pos-edit-price').value) || 0)) : line.price;
+      const rawDisc = Math.max(0, Number(d.querySelector('#pos-edit-disc').value) || 0);
+      const nextDisc = draftDiscType === 'percent' ? Math.min(100, rawDisc) : Math.round(rawDisc);
+
+      const apply = () => {
+        line.employeeId = empId ? Number(empId) : '';
+        line.price = nextPrice;
+        line.discType = draftDiscType;
+        line.discValue = nextDisc;
+        syncDiscMode();
+        render();
+        if (reopenCart) openCartDialog();
+      };
+
+      d.close();
+      if (nextDisc > 0 && discMode === 'trx') {
+        openConfirmDialog('Ganti mode diskon?', 'Diskon transaksi akan dihapus jika memakai diskon per item.', 'Ganti', () => {
+          trxDisc = { type: 'percent', value: 0 };
+          apply();
+        }, () => { if (reopenCart) openCartDialog(); });
+      } else {
+        apply();
+      }
+    });
+
+    d.addEventListener('close', () => d.remove(), { once: true });
+    d.showModal();
+  }
+
+  function openTrxDiscDialog(reopenCart = false) {
+    let draftType = trxDisc.type || 'percent';
+    const d = document.createElement('dialog');
+    d.className = 'dialog';
+    d.innerHTML = `
+      <h2>Diskon Transaksi</h2>
+      <div class="dialog-content">
+        <div class="pos-disc-group">
+          <div class="pos-seg">
+            <button type="button" data-dt="percent" class="${draftType === 'percent' ? 'active' : ''}">%</button>
+            <button type="button" data-dt="fixed" class="${draftType === 'fixed' ? 'active' : ''}">Rp</button>
+          </div>
+          <input id="pos-trx-disc" type="number" min="0" placeholder="0" value="${trxDisc.value || ''}" />
+        </div>
+      </div>
+      <div class="formfoot">
+        <button type="button" class="btn" data-act="clear">Hapus</button>
+        <button type="button" class="btn primary" data-act="apply">Terapkan</button>
+      </div>
+    `;
+    document.body.append(d);
+
+    d.querySelectorAll('[data-dt]').forEach(btn => btn.addEventListener('click', () => {
+      draftType = btn.dataset.dt;
+      d.querySelectorAll('[data-dt]').forEach(b => b.classList.toggle('active', b === btn));
+    }));
+
+    d.querySelector('[data-act="clear"]').addEventListener('click', () => {
+      trxDisc = { type: 'percent', value: 0 };
+      syncDiscMode();
+      d.close();
+      render();
+      if (reopenCart) openCartDialog();
+    });
+
+    d.querySelector('[data-act="apply"]').addEventListener('click', () => {
+      const raw = Math.max(0, Number(d.querySelector('#pos-trx-disc').value) || 0);
+      const val = draftType === 'percent' ? Math.min(100, raw) : Math.round(raw);
+      const apply = () => {
+        trxDisc = { type: draftType, value: val };
+        syncDiscMode();
+        render();
+        if (reopenCart) openCartDialog();
+      };
+      d.close();
+      if (val > 0 && discMode === 'item') {
+        openConfirmDialog('Ganti mode diskon?', 'Semua diskon per item akan dihapus jika memakai diskon transaksi.', 'Ganti', () => {
+          cart.forEach(l => { l.discValue = 0; });
+          apply();
+        });
+      } else {
+        apply();
+      }
+    });
+
+    d.addEventListener('close', () => d.remove(), { once: true });
+    d.showModal();
+  }
+
+  function cartLinesHtml(t) {
+    if (!cart.length) return '<div class="pos-cart-empty">Belum ada item</div>';
+    return t.lines.map(l => {
+      const missing = l.kind === 'service' && !l.employeeId;
+      const sub = missing ? 'Pilih pegawai' : (l.employeeId ? empName(l.employeeId) : (l.kind === 'product' ? 'Tanpa pegawai' : ''));
+      const dAmt = l.itemDiscount || 0;
+      const discPill = dAmt > 0 ? `<span class="pos-disc-pill">−${l.discType === 'percent' ? l.discValue + '%' : rp(dAmt)}</span>` : '';
+      return `
+        <div class="pos-line" data-edit-line="${l.lineId}">
+          <div class="pos-line-left">
+            <div class="pos-line-name">${E(l.name)}</div>
+            <div class="pos-line-sub ${missing ? 'missing' : ''}"><span>${E(sub)}</span>${discPill}</div>
+          </div>
+          <div class="pos-line-right">
+            ${l.kind === 'product' ? `
+              <div class="pos-qty">
+                <button type="button" data-qty-line="${l.lineId}" data-delta="-1" aria-label="Kurangi">−</button>
+                <span>${l.qty}</span>
+                <button type="button" data-qty-line="${l.lineId}" data-delta="1" aria-label="Tambah">+</button>
+              </div>
+            ` : ''}
+            <div class="pos-line-price">${rp(l.net)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function cartFootHtml(t) {
+    const canPay = cart.length > 0 && !t.missingEmployee;
+    const discLabel = discMode === 'trx'
+      ? `Ubah (${trxDisc.type === 'percent' ? trxDisc.value + '%' : rp(trxDisc.value)})`
+      : '+ Diskon transaksi';
+    return `
+      <div class="pos-sum-row"><span>Subtotal</span><span>${rp(t.grossSubtotal)}</span></div>
+      ${t.totalDiscount > 0 ? `<div class="pos-sum-row"><span>Diskon</span><span class="disc-val">−${rp(t.totalDiscount)}</span></div>` : ''}
+      <div class="pos-sum-row" style="justify-content:flex-end"><button type="button" class="pos-link" data-act="trx-disc">${discLabel}</button></div>
+      <div class="pos-sum-row total"><span>Total</span><span>${rp(t.salesTotal)}</span></div>
+      <button type="button" class="btn primary" data-act="go-pay" ${canPay ? '' : 'disabled'}>Bayar</button>
+    `;
+  }
+
+  function openCartDialog() {
+    const t = totals();
+    const d = document.createElement('dialog');
+    d.className = 'dialog sheet pos-sheet';
+    d.innerHTML = `
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="selection-head"><h2>Keranjang</h2><button type="button" class="icon-action ghost" data-close aria-label="Tutup">${I('close', 18)}</button></div>
+      <div class="pos-cart-list" style="max-height:50vh">${cartLinesHtml(t)}</div>
+      <div class="pos-cart-foot">${cartFootHtml(t)}</div>
+    `;
+    document.body.append(d);
+
+    d.querySelector('[data-close]').addEventListener('click', () => d.close());
+    d.addEventListener('click', e => {
+      const qtyBtn = e.target.closest('[data-qty-line]');
+      if (qtyBtn) {
+        e.stopPropagation();
+        adjustQty(Number(qtyBtn.dataset.qtyLine), Number(qtyBtn.dataset.delta));
+        d.close();
+        openCartDialog();
+        return;
+      }
+      const lineEl = e.target.closest('[data-edit-line]');
+      if (lineEl) {
+        d.close();
+        openEditLineDialog(Number(lineEl.dataset.editLine), true);
+        return;
+      }
+      if (e.target.closest('[data-act="trx-disc"]')) { d.close(); openTrxDiscDialog(true); return; }
+      if (e.target.closest('[data-act="go-pay"]')) {
+        d.close();
+        view = 'payment';
+        onViewChange?.(view);
+        render();
+      }
+    });
+    d.addEventListener('close', () => d.remove(), { once: true });
+    d.showModal();
+  }
+
+  function addItem(kind, itemId) {
+    const item = catalogStore.find(kind, itemId);
+    if (!item || !item.active) return;
+    if (kind === 'product') {
+      if (item.stock <= 0) return;
+      const existing = cart.find(l => l.kind === 'product' && l.itemId === itemId);
+      if (existing) {
+        if (qtyInCart('product', itemId) >= item.stock) { notify(`Stok sisa ${item.stock} unit`); return; }
+        existing.qty += 1;
+      } else {
+        cart.push({
+          lineId: lineSeq++, itemId: item.id, kind: 'product', name: item.name,
+          masterPrice: item.price, price: item.price, qty: 1, employeeId: '',
+          discType: 'percent', discValue: 0,
+          commissionRule: posStore.resolveCommissionRule('product', item)
+        });
+      }
+    } else {
+      cart.push({
+        lineId: lineSeq++, itemId: item.id, kind: 'service', name: item.name,
+        masterPrice: item.price, price: item.price, qty: 1, employeeId: '',
+        discType: 'percent', discValue: 0,
+        commissionRule: posStore.resolveCommissionRule('service', item)
+      });
+    }
+    render();
+  }
+
+  function adjustQty(lineId, delta) {
+    const line = cart.find(l => l.lineId === lineId);
+    if (!line) return;
+    const next = line.qty + delta;
+    if (next < 1) {
+      cart = cart.filter(l => l.lineId !== lineId);
+      syncDiscMode();
+    } else {
+      const p = catalogStore.find('product', line.itemId);
+      if (line.kind === 'product' && next > p.stock) { notify(`Stok sisa ${p.stock} unit`); return; }
+      line.qty = next;
+    }
+    render();
+  }
+
+  function renderList() {
+    const items = activeItems(tab);
+    const cats = ['Semua', ...new Set(items.map(i => i.cat).filter(Boolean))];
+    if (!cats.includes(category)) category = 'Semua';
+    const filtered = items.filter(i =>
+      (category === 'Semua' || i.cat === category) &&
+      (!query || i.name.toLowerCase().includes(query))
+    );
+    const t = totals();
+    const count = cart.reduce((s, l) => s + l.qty, 0);
+
+    root.innerHTML = `
+      <h1 class="route-title">Kasir</h1>
+      <div class="pos-shell">
+        <section class="pos-catalog">
+          <div class="search">${I('search', 18)}<input id="pos-search" type="search" placeholder="Cari layanan atau produk" value="${E(query)}" aria-label="Cari layanan atau produk" /></div>
+          <div class="pos-tabs">
+            <button type="button" class="pos-tab ${tab === 'service' ? 'active' : ''}" data-tab="service">Layanan</button>
+            <button type="button" class="pos-tab ${tab === 'product' ? 'active' : ''}" data-tab="product">Produk</button>
+          </div>
+          <div class="pos-chips">
+            ${cats.map(c => `<button type="button" class="pos-chip ${c === category ? 'active' : ''}" data-cat="${E(c)}">${E(c)}</button>`).join('')}
+          </div>
+          <div class="pos-grid">
+            ${filtered.length ? filtered.map(i => {
+              const isProd = tab === 'product';
+              const out = isProd && i.stock <= 0;
+              const low = isProd && i.stock > 0 && i.stock <= 5;
+              return `
+                <button type="button" class="pos-card" data-add-kind="${tab}" data-add-id="${i.id}" ${out ? 'disabled' : ''}>
+                  ${isProd ? `<div class="pos-thumb">${i.image ? `<img src="${E(i.image)}" alt="${E(i.name)}" />` : I('package', 24)}</div>` : ''}
+                  <div class="pos-card-info">
+                    <div class="pos-card-name">${E(i.name)}</div>
+                    <div class="pos-card-price">${rp(i.price)}</div>
+                    ${out ? '<span class="pos-stock out">Habis</span>' : low ? `<span class="pos-stock low">Sisa ${i.stock}</span>` : ''}
+                  </div>
+                </button>
+              `;
+            }).join('') : '<div class="pos-cart-empty" style="grid-column:1/-1">Tidak ditemukan</div>'}
+          </div>
+        </section>
+
+        <aside class="pos-cart">
+          <div class="pos-cart-head">
+            <h2>Keranjang</h2>
+            ${cart.length ? '<button type="button" class="pos-link danger" data-act="clear">Kosongkan</button>' : ''}
+          </div>
+          <div class="pos-cart-list">${cartLinesHtml(t)}</div>
+          <div class="pos-cart-foot">${cartFootHtml(t)}</div>
+        </aside>
+      </div>
+
+      <button type="button" class="pos-float-bar" data-act="open-cart">
+        <span>${count} item</span>
+        <span>${rp(t.salesTotal)} · Lihat →</span>
+      </button>
+    `;
+
+    root.querySelector('#pos-search').addEventListener('input', e => {
+      query = e.target.value.trim().toLowerCase();
+      const pos = e.target.selectionStart;
+      renderList();
+      const inp = root.querySelector('#pos-search');
+      if (inp) { inp.focus(); inp.setSelectionRange(pos, pos); }
+    });
+    root.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; category = 'Semua'; renderList(); }));
+    root.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { category = b.dataset.cat; renderList(); }));
+    root.querySelectorAll('[data-add-id]').forEach(b => b.addEventListener('click', () => addItem(b.dataset.addKind, Number(b.dataset.addId))));
+    root.querySelector('[data-act="clear"]')?.addEventListener('click', () => { cart = []; discMode = 'none'; trxDisc = { type: 'percent', value: 0 }; render(); });
+    root.querySelector('[data-act="open-cart"]')?.addEventListener('click', openCartDialog);
+    root.querySelectorAll('[data-qty-line]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); adjustQty(Number(b.dataset.qtyLine), Number(b.dataset.delta)); }));
+    root.querySelectorAll('[data-edit-line]').forEach(el => el.addEventListener('click', () => openEditLineDialog(Number(el.dataset.editLine))));
+    root.querySelector('[data-act="trx-disc"]')?.addEventListener('click', openTrxDiscDialog);
+    root.querySelector('[data-act="go-pay"]')?.addEventListener('click', () => { view = 'payment'; onViewChange?.(view); render(); });
+  }
+
+  function renderPayment() {
+    const t = totals();
+    const emps = activeEmployees();
+    const change = cashReceived - t.grandTotal;
+    const canSubmit = payMethod !== 'Tunai' || cashReceived >= t.grandTotal;
+
+    root.innerHTML = `
+      <div class="formtop"><button type="button" class="back" data-act="back-list" aria-label="Kembali">${I('back')}</button><h1>Pembayaran</h1></div>
+      <div class="pos-pay-wrap">
+        <div class="pos-receipt">
+          <div class="pos-sum-row"><span>Subtotal</span><span>${rp(t.grossSubtotal)}</span></div>
+          ${t.totalDiscount > 0 ? `<div class="pos-sum-row"><span>Diskon</span><span class="disc-val">−${rp(t.totalDiscount)}</span></div>` : ''}
+          ${t.totalTips > 0 ? `<div class="pos-sum-row"><span>Tips</span><span>${rp(t.totalTips)}</span></div>` : ''}
+          <div class="pos-sum-row total"><span>Total Bayar</span><span>${rp(t.grandTotal)}</span></div>
+        </div>
+
+        <div class="pos-pay-card">
+          <div class="pos-sum-row"><strong style="color:var(--text,#242429)">Pelanggan</strong><button type="button" class="pos-link" data-act="toggle-cust">${showCustomer ? 'Tutup' : '+ Tambah'}</button></div>
+          ${showCustomer ? `
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div class="field"><input id="pos-cust-name" type="text" placeholder="Nama" value="${E(customer.name)}" /></div>
+              <div class="field"><input id="pos-cust-phone" type="text" placeholder="No. HP" value="${E(customer.phone)}" /></div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="pos-pay-card">
+          <div class="pos-sum-row"><strong style="color:var(--text,#242429)">Tips</strong><button type="button" class="pos-link" data-act="add-tip">+ Tambah</button></div>
+          ${tips.map((tip, i) => `
+            <div class="pos-tip-row">
+              <select data-tip-emp="${i}">
+                ${emps.map(e => `<option value="${e.id}" ${String(tip.employeeId) === String(e.id) ? 'selected' : ''}>${E(e.name)}</option>`).join('')}
+              </select>
+              <input type="number" min="0" placeholder="Rp" data-tip-amt="${i}" value="${tip.amount || ''}" />
+              <button type="button" class="icon-action ghost" data-tip-del="${i}" aria-label="Hapus tips">${I('close', 16)}</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="pos-pay-card">
+          <strong style="font-size:13px">Metode pembayaran</strong>
+          <div class="pos-pay-methods">
+            ${['Tunai', 'QRIS', 'Transfer'].map(m => `<button type="button" class="pos-pay-opt ${payMethod === m ? 'active' : ''}" data-pay="${m}">${m}</button>`).join('')}
+          </div>
+
+          ${payMethod === 'Tunai' ? `
+            <div class="field">
+              <label for="pos-cash-input">Uang diterima</label>
+              <input id="pos-cash-input" type="number" min="0" value="${cashReceived || ''}" placeholder="0" style="font-size:16px;font-weight:700" />
+            </div>
+            <div class="pos-quick-row">
+              <button type="button" class="pos-q-btn" data-cash="${t.grandTotal}">Pas</button>
+              <button type="button" class="pos-q-btn" data-cash="50000">50rb</button>
+              <button type="button" class="pos-q-btn" data-cash="100000">100rb</button>
+              <button type="button" class="pos-q-btn" data-cash="200000">200rb</button>
+              <button type="button" class="pos-q-btn" data-cash="500000">500rb</button>
+            </div>
+            <div class="pos-sum-row" style="font-weight:700;color:${change >= 0 ? '#39734D' : '#A33F35'}">
+              <span>${change >= 0 ? 'Kembalian' : 'Kurang'}</span>
+              <span>${rp(Math.abs(change))}</span>
+            </div>
+          ` : `
+            <div class="field">
+              <label>Bukti pembayaran (opsional)</label>
+              <div class="pos-proof-box">
+                ${proofDataUrl ? `
+                  <img class="pos-proof-preview" src="${E(proofDataUrl)}" alt="Bukti pembayaran" />
+                  <div style="flex:1;min-width:120px;font-size:12px;color:var(--text-secondary,#66716A)">${E(proofName)}</div>
+                  <button type="button" class="pos-link danger" data-act="clear-proof">Hapus</button>
+                ` : `
+                  <label class="btn" style="cursor:pointer">
+                    ${I('image', 16)} Pilih foto bukti
+                    <input id="pos-proof-file" type="file" accept="image/*" style="display:none" />
+                  </label>
+                `}
+              </div>
+            </div>
+          `}
+        </div>
+
+        <button type="button" class="btn primary" data-act="submit-pay" ${canSubmit ? '' : 'disabled'}>Selesaikan Transaksi</button>
+      </div>
+    `;
+
+    root.querySelector('[data-act="back-list"]').addEventListener('click', () => { view = 'list'; onViewChange?.(view); render(); });
+    root.querySelector('[data-act="toggle-cust"]').addEventListener('click', () => { showCustomer = !showCustomer; renderPayment(); });
+    root.querySelector('#pos-cust-name')?.addEventListener('input', e => { customer.name = e.target.value; });
+    root.querySelector('#pos-cust-phone')?.addEventListener('input', e => { customer.phone = e.target.value; });
+    root.querySelector('[data-act="add-tip"]').addEventListener('click', () => {
+      if (!emps.length) { notify('Belum ada pegawai aktif.'); return; }
+      tips.push({ employeeId: emps[0].id, amount: '' });
+      renderPayment();
+    });
+    root.querySelectorAll('[data-tip-emp]').forEach(s => s.addEventListener('change', e => { tips[Number(s.dataset.tipEmp)].employeeId = Number(e.target.value); }));
+    root.querySelectorAll('[data-tip-amt]').forEach(inp => inp.addEventListener('input', e => { tips[Number(inp.dataset.tipAmt)].amount = Math.max(0, Number(e.target.value) || 0); }));
+    root.querySelectorAll('[data-tip-amt]').forEach(inp => inp.addEventListener('blur', () => renderPayment()));
+    root.querySelectorAll('[data-tip-del]').forEach(b => b.addEventListener('click', () => { tips.splice(Number(b.dataset.tipDel), 1); renderPayment(); }));
+    root.querySelectorAll('[data-pay]').forEach(b => b.addEventListener('click', () => { payMethod = b.dataset.pay; renderPayment(); }));
+    root.querySelectorAll('[data-cash]').forEach(b => b.addEventListener('click', () => { cashReceived = Number(b.dataset.cash); renderPayment(); }));
+    root.querySelector('#pos-cash-input')?.addEventListener('input', e => {
+      cashReceived = Math.max(0, Math.round(Number(e.target.value) || 0));
+      const ch = cashReceived - totals().grandTotal;
+      const submitBtn = root.querySelector('[data-act="submit-pay"]');
+      if (submitBtn) submitBtn.disabled = cashReceived < totals().grandTotal;
+      const row = e.target.closest('.pos-pay-card')?.querySelector('.pos-sum-row:last-child');
+      if (row) {
+        row.style.color = ch >= 0 ? '#39734D' : '#A33F35';
+        row.innerHTML = `<span>${ch >= 0 ? 'Kembalian' : 'Kurang'}</span><span>${rp(Math.abs(ch))}</span>`;
+      }
+    });
+    root.querySelector('#pos-proof-file')?.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { proofDataUrl = String(reader.result || ''); proofName = file.name; renderPayment(); };
+      reader.readAsDataURL(file);
+    });
+    root.querySelector('[data-act="clear-proof"]')?.addEventListener('click', () => { proofDataUrl = ''; proofName = ''; renderPayment(); });
+
+    root.querySelector('[data-act="submit-pay"]').addEventListener('click', () => {
+      const res = posStore.commitSale({
+        cart, discountMode: discMode, trxDiscount: trxDisc,
+        customer, tips, paymentMethod: payMethod,
+        cashReceived, proofDataUrl, proofName
+      }, 'cashier');
+      if (!res.ok) { notify(res.error); return; }
+      lastSale = res.sale;
+      view = 'success';
+      onViewChange?.(view);
+      render();
+    });
+  }
+
+  function renderSuccess() {
+    const s = lastSale;
+    root.innerHTML = `
+      <div class="pos-success-wrap">
+        <div class="pos-success-icon">${I('check', 28)}</div>
+        <h1 style="margin:0;font-size:20px">Transaksi Selesai</h1>
+        <div class="pos-receipt">
+          <div class="pos-sum-row"><span>No. Transaksi</span><strong>${E(s?.id || '')}</strong></div>
+          <div class="pos-sum-row"><span>Metode</span><strong>${E(s?.paymentMethod || '')}</strong></div>
+          <div class="pos-sum-row total"><span>Total Bayar</span><span>${rp(s?.grandTotal || 0)}</span></div>
+          ${s?.paymentMethod === 'Tunai' ? `<div class="pos-sum-row"><span>Kembalian</span><strong style="color:#39734D">${rp(s?.change || 0)}</strong></div>` : ''}
+        </div>
+        <button type="button" class="btn primary" data-act="new-trx">Transaksi Baru</button>
+      </div>
+    `;
+    root.querySelector('[data-act="new-trx"]').addEventListener('click', () => {
+      cart = []; discMode = 'none'; trxDisc = { type: 'percent', value: 0 };
+      showCustomer = false; customer = { name: '', phone: '' };
+      tips = []; payMethod = 'Tunai'; cashReceived = 0;
+      proofDataUrl = ''; proofName = ''; lastSale = null;
+      view = 'list'; onViewChange?.(view); render();
+    });
+  }
+
+  function render() {
+    if (!isActive()) return;
+    onViewChange?.(view);
+    if (view === 'payment') renderPayment();
+    else if (view === 'success') renderSuccess();
+    else renderList();
+  }
+
+  return {
+    render,
+    leave: () => { if (view === 'success') { view = 'list'; } },
+    view: () => view
+  };
+}
+
+function createTransactionsPage(root, onView, isActive, getRole = () => 'owner') {
+  let view = 'list', query = '', period = 'month', statusFilter = 'all', methodFilter = 'all', from = '', to = '', selected = null, notice = '';
+  const todayISO = () => stockEngine.dateKey();
+  const fmtDate = s => stockEngine.formatDate(s);
+  const timeLabel = s => new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' }).format(new Date(s));
+  const option = (v, l, s) => `<option value="${E(v)}" ${v === s ? 'selected' : ''}>${E(l)}</option>`;
+  const isVoid = t => t.status === 'voided';
+  const statusMark = t => statusLabel(isVoid(t) ? 'Dibatalkan' : 'Tercatat', isVoid(t) ? 'error' : 'success', isVoid(t) ? '' : 'check');
+  const kindLabel = k => (k === 'product' ? 'Produk' : 'Layanan');
+  const shell = html => { root.innerHTML = `${notice ? toast(notice) : ''}${html}`; onView(view); };
+
+  function resetFilters() { query = ''; period = 'month'; statusFilter = 'all'; methodFilter = 'all'; from = todayISO().slice(0, 7) + '-01'; to = todayISO(); }
+
+  function filtered() {
+    const q = query.trim().toLowerCase(), today = todayISO();
+    return posStore.list().filter(t =>
+      (statusFilter === 'all' || (statusFilter === 'void' ? isVoid(t) : !isVoid(t))) &&
+      (methodFilter === 'all' || t.paymentMethod === methodFilter) &&
+      (period === 'all' || (period === 'today' && t.date === today) || (period === 'month' && t.date.slice(0, 7) === today.slice(0, 7)) ||
+        (period === 'custom' && from && to && from <= to && t.date >= from && t.date <= to)) &&
+      (!q || `${t.id} ${t.customer.name} ${t.items.map(i => i.name).join(' ')}`.toLowerCase().includes(q)));
+  }
+
+  const rangeInvalid = () => period === 'custom' && (!from || !to || from > to);
+
+  function summaryMarkup(rows) {
+    const ok = rows.filter(t => !isVoid(t));
+    const by = m => ok.filter(t => t.paymentMethod === m).reduce((s, t) => s + t.grandTotal, 0);
+    const card = (l, v, sub = '') => `<div class="trx-card"><span class="muted">${E(l)}</span><strong>${v}</strong>${sub ? `<span class="muted">${sub}</span>` : ''}</div>`;
+    return `<div class="trx-summary">${card('Total penjualan', rp(ok.reduce((s, t) => s + t.grandTotal, 0)), `${ok.length} transaksi`)}${card('Tunai', rp(by('Tunai')))}${card('QRIS', rp(by('QRIS')))}${card('Transfer', rp(by('Transfer')))}</div>`;
+  }
+
+  const action = t => iconButton('trx-detail', 'eye', 'Detail ' + t.id, `data-id="${t.id}"`);
+
+  function listBody() {
+    if (rangeInvalid()) return `<div class="stock-list-error">${notification('error', 'Pilih tanggal awal dan akhir yang valid.', 'Rentang tanggal tidak valid')}</div>`;
+    const rows = filtered();
+    if (!rows.length) return emptyState('Tidak ada transaksi.', B('trx-reset', 'Reset filter')) + '<div class="foot">0 transaksi</div>';
+    return `${summaryMarkup(rows)}<div class="desktop-data tablewrap"><table class="stock-table"><thead><tr><th>Transaksi</th><th>Pelanggan</th><th>Total bayar</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${rows.map(t => `<tr><td><button class="namebutton" type="button" data-a="trx-detail" data-id="${t.id}">${t.id}</button><div class="muted">${E(timeLabel(t.postedAt))}</div></td><td>${t.customer.name ? E(t.customer.name) : '-'}</td><td><strong>${rp(t.grandTotal)}</strong></td><td>${E(t.paymentMethod)}</td><td>${statusMark(t)}</td><td>${action(t)}</td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${rows.map(t => `<div class="compact-item"><div class="grow"><div class="itemname">${t.id}</div><div class="muted">${E(timeLabel(t.postedAt))}${t.customer.name ? ' · ' + E(t.customer.name) : ''}</div><div class="compact-meta"><strong>${rp(t.grandTotal)}</strong><span class="muted">${E(t.paymentMethod)}</span>${statusMark(t)}</div></div>${action(t)}</div>`).join('')}</div><div class="foot">${rows.length} transaksi</div>`;
+  }
+
+  function list() {
+    shell(`<h1 class="route-title">Transaksi</h1><section class="panel"><div class="toolbar stock-toolbar"><div class="search">${I('search', 18)}<input id="trx-search" type="search" value="${E(query)}" placeholder="Cari nomor, pelanggan, atau item..." aria-label="Cari transaksi"></div><div class="filter stock-period"><select id="trx-period" aria-label="Filter tanggal">${[['month', 'Bulan ini'], ['today', 'Hari ini'], ['all', 'Semua tanggal'], ['custom', 'Rentang tanggal']].map(([v, l]) => option(v, l, period)).join('')}</select></div><div class="filter stock-status"><select id="trx-status" aria-label="Filter status">${[['all', 'Semua status'], ['recorded', 'Tercatat'], ['void', 'Dibatalkan']].map(([v, l]) => option(v, l, statusFilter)).join('')}</select></div><div class="filter stock-status"><select id="trx-method" aria-label="Filter metode bayar">${[['all', 'Semua metode'], ['Tunai', 'Tunai'], ['QRIS', 'QRIS'], ['Transfer', 'Transfer']].map(([v, l]) => option(v, l, methodFilter)).join('')}</select></div></div>${period === 'custom' ? `<div class="two stock-date-range">${F('Dari', 'trx-from', from, 'date', `max="${todayISO()}"`)}${F('Sampai', 'trx-to', to, 'date', `min="${E(from)}" max="${todayISO()}"`)}</div>` : ''}<div id="trx-rows">${listBody()}</div></section>`);
+  }
+
+  const back = () => `<button type="button" class="back" data-a="trx-back" aria-label="Kembali">${I('back')}</button>`;
+
+  function itemsMarkup(t) {
+    const line = i => {
+      const disc = (i.itemDiscount || 0) + (i.allocatedTrxDiscount || 0);
+      return { name: i.name, meta: `${kindLabel(i.kind)}${i.employeeName ? ' · ' + E(i.employeeName) : ''}`, qty: i.qty, price: i.price, master: i.masterPrice !== i.price ? ` <span class="muted">(master ${rp(i.masterPrice)})</span>` : '', disc, net: i.net };
+    };
+    const ls = t.items.map(line);
+    return `<div class="desktop-data tablewrap"><table class="stock-detail-table"><thead><tr><th>Item</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>${ls.map(l => `<tr><td><div class="itemname">${E(l.name)}</div><div class="muted">${l.meta}</div></td><td>${l.qty}</td><td>${rp(l.price)}${l.master}</td><td>${l.disc ? '−' + rp(l.disc) : '-'}</td><td><strong>${rp(l.net)}</strong></td></tr>`).join('')}</tbody></table></div><div class="mobile-data">${ls.map(l => `<div class="compact-item stock-detail-item"><div class="grow"><div class="itemname">${E(l.name)}</div><div class="muted">${l.meta}</div><div class="muted">${l.qty} × ${rp(l.price)}${l.master}${l.disc ? ' · diskon −' + rp(l.disc) : ''}</div></div><div class="stock-detail-amount"><strong>${rp(l.net)}</strong></div></div>`).join('')}</div>`;
+  }
+
+  const sumRow = (l, v, cls = '') => `<div class="trx-sum-row ${cls}"><span>${l}</span><strong>${v}</strong></div>`;
+
+  function totalsMarkup(t) {
+    const modeLabel = t.discountMode === 'trx' ? 'Diskon transaksi' : t.discountMode === 'item' ? 'Diskon item' : 'Diskon';
+    return `<div class="trx-totals">${sumRow('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? sumRow(modeLabel, '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => sumRow('Tips · ' + E(x.employeeName), rp(x.amount))).join('')}${sumRow('Total bayar', rp(t.grandTotal), 'grand')}</div>`;
+  }
+
+  function paymentMarkup(t) {
+    const cash = t.paymentMethod === 'Tunai';
+    const proof = t.proof ? `<div class="trx-proof"><div class="muted">Bukti pembayaran</div><img src="${E(t.proof.dataUrl)}" alt="Bukti pembayaran ${E(t.id)}"></div>` : '';
+    return `<div class="detailgrid">${D('Metode bayar', E(t.paymentMethod))}${cash ? D('Uang diterima', rp(t.cashReceived)) + D('Kembalian', rp(t.change)) : ''}</div>${proof}`;
+  }
+
+  function detail() {
+    const t = posStore.find(selected);
+    if (!t) { toList(); return; }
+    const owner = getRole() === 'owner';
+    shell(`<div class="formtop">${back()}<h1>Detail Transaksi</h1></div><section class="formpanel stock-detail"><div class="detailhead stock-detail-head"><div><h2>${t.id}</h2><div class="muted">${E(timeLabel(t.postedAt))}</div></div>${statusMark(t)}</div><div class="detailgrid stock-meta">${D('Dicatat oleh', E(t.actor))}${t.customer.name || t.customer.phone ? D('Pelanggan', E([t.customer.name, t.customer.phone].filter(Boolean).join(' · '))) : ''}</div><div class="section stock-detail-lines"><h3>Daftar item</h3>${itemsMarkup(t)}</div><div class="section">${totalsMarkup(t)}</div><div class="section"><h3>Pembayaran</h3>${paymentMarkup(t)}</div>${t.note ? `<div class="section">${D('Catatan', E(t.note))}</div>` : ''}${isVoid(t) ? `<div class="section">${notification('error', 'Alasan: ' + t.voidReason, 'Transaksi dibatalkan')}<div class="muted stock-void-meta">${E(t.voidedBy)} · ${E(timeLabel(t.voidedAt))}</div></div>` : ''}<div class="section trx-actions">${B('trx-print', I('receipt', 16) + ' Cetak / Simpan PDF')}${owner && !isVoid(t) ? B('trx-void', 'Batalkan Transaksi', 'danger-outline') : ''}</div></section>`);
+  }
+
+  function receiptHtml(t) {
+    const rows = t.items.map(i => `<div class="r-item"><div>${E(i.name)}${i.employeeName ? ` <small>(${E(i.employeeName)})</small>` : ''}</div><div class="r-line"><span>${i.qty} × ${rp(i.price)}</span><span>${rp(i.gross)}</span></div>${(i.itemDiscount + i.allocatedTrxDiscount) > 0 ? `<div class="r-line"><span>Diskon</span><span>−${rp(i.itemDiscount + i.allocatedTrxDiscount)}</span></div>` : ''}</div>`).join('');
+    const line = (l, v, b = false) => `<div class="r-line${b ? ' r-bold' : ''}"><span>${l}</span><span>${v}</span></div>`;
+    return `<div class="receipt"><div class="r-center"><strong>SalonPOS</strong><div>Studio Barbershop</div></div>${isVoid(t) ? '<div class="r-void">DIBATALKAN</div>' : ''}<hr><div>${t.id}</div><div>${E(timeLabel(t.postedAt))}</div><div>Kasir: ${E(t.actor)}</div>${t.customer.name ? `<div>Pelanggan: ${E(t.customer.name)}</div>` : ''}<hr>${rows}<hr>${line('Subtotal', rp(t.grossSubtotal))}${t.totalDiscount > 0 ? line('Diskon', '−' + rp(t.totalDiscount)) : ''}${t.tips.map(x => line('Tips ' + E(x.employeeName), rp(x.amount))).join('')}${line('TOTAL', rp(t.grandTotal), true)}<hr>${line('Metode', E(t.paymentMethod))}${t.paymentMethod === 'Tunai' ? line('Diterima', rp(t.cashReceived)) + line('Kembalian', rp(t.change)) : ''}<hr><div class="r-center">Terima kasih</div></div>`;
+  }
+
+  function printReceipt(t) {
+    const node = document.createElement('div');
+    node.id = 'receipt-print';
+    node.innerHTML = receiptHtml(t);
+    document.body.append(node);
+    document.body.classList.add('printing-receipt');
+    const done = () => { document.body.classList.remove('printing-receipt'); node.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    window.print();
+  }
+
+  function blocked(message) {
+    showDialog({ title: 'Transaksi tidak dapat dibatalkan', content: `<p>${E(message)}</p>`, confirmLabel: 'Tutup', onlyConfirm: true });
+  }
+
+  function requestVoid() {
+    const role = getRole();
+    if (!posStore.canVoid(selected, role)) { blocked('Transaksi tidak dapat dibatalkan karena sudah terdapat pergerakan stok berikutnya pada produk dalam transaksi ini.'); return; }
+    showReasonDialog({
+      title: 'Batalkan transaksi?',
+      content: '<p>Seluruh transaksi akan dibatalkan. Stok dan nilai persediaan dikembalikan; komisi dan tips tidak dihitung lagi.</p>',
+      onConfirm: reason => {
+        const r = posStore.voidSale(selected, reason, role);
+        if (!r.ok) { blocked(r.error); return; }
+        notice = 'Transaksi berhasil dibatalkan.';
+        detail();
+      }
+    });
+  }
+
+  function toList() { notice = ''; view = 'list'; list(); window.scrollTo(0, 0); }
+  const refreshRows = () => { const n = root.querySelector('#trx-rows'); if (n) n.innerHTML = listBody(); };
+
+  root.addEventListener('click', ev => {
+    if (!isActive()) return;
+    const b = ev.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'dismiss-toast') { notice = ''; b.closest('.toast')?.remove(); return; }
+    if (!a.startsWith('trx-')) return;
+    if (a === 'trx-reset') { resetFilters(); period = 'all'; list(); return; }
+    if (a === 'trx-detail') { selected = b.dataset.id; view = 'detail'; notice = ''; detail(); window.scrollTo(0, 0); return; }
+    if (a === 'trx-back') { toList(); return; }
+    if (a === 'trx-print') { const t = posStore.find(selected); if (t) printReceipt(t); return; }
+    if (a === 'trx-void') requestVoid();
+  });
+  root.addEventListener('input', ev => {
+    if (!isActive() || view !== 'list') return;
+    if (ev.target.id === 'trx-search') { query = ev.target.value; refreshRows(); }
+  });
+  root.addEventListener('change', ev => {
+    if (!isActive() || view !== 'list') return;
+    const t = ev.target;
+    if (t.id === 'trx-period') { period = t.value; list(); return; }
+    if (t.id === 'trx-status') { statusFilter = t.value; refreshRows(); return; }
+    if (t.id === 'trx-method') { methodFilter = t.value; refreshRows(); return; }
+    if (t.name === 'trx-from' || t.name === 'trx-to') {
+      if (t.name === 'trx-from') { from = t.value; const n = root.querySelector('[name="trx-to"]'); if (n) n.min = from; } else to = t.value;
+      refreshRows();
+    }
+  });
+
+  return { open() { view = 'list'; notice = ''; selected = null; resetFilters(); list(); }, render() { view === 'detail' ? detail() : list(); }, view: () => view };
 }
 
 function initKit(root){
